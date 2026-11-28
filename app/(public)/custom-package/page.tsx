@@ -54,11 +54,11 @@ const POPULAR_NATIONALITIES = [
 ];
 
 const QUICK_PICKUPS = [
-  "Hotel in Banyuwangi Area",
-  "Banyuwangi Airport (BWX)",
-  "Ketapang Train Station",
-  "Banyuwangi Kota Train Station",
-  "Ketapang Ferry Port (from Bali)",
+  "Hotel in Malang City",
+  "Surabaya Airport (SUB)",
+  "Surabaya Gubeng Station",
+  "Malang Kota Baru Station",
+  "Cemoro Lawang / Probolinggo",
 ];
 
 function CustomPackageBuilderContent() {
@@ -364,9 +364,9 @@ function CustomPackageBuilderContent() {
       <section className="relative h-[38vh] min-h-72 flex items-center justify-center text-center">
         <div
           className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url('/images/pkg-crater.png')" }}
+          style={{ backgroundImage: "url('/images/bromo/bromo-sea-of-sand.jpg')" }}
         >
-          <div className="absolute inset-0 bg-gradient-to-b from-secondary-950/85 via-secondary-950/75 to-secondary-950/90" />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#17191C]/85 via-[#17191C]/75 to-[#17191C]/90" />
         </div>
 
         <div className="relative z-10 max-w-4xl mx-auto px-4 mt-8 space-y-3">
@@ -374,12 +374,12 @@ function CustomPackageBuilderContent() {
             <Sparkles className="w-3.5 h-3.5" />
             <span>Build Your Own Trip</span>
           </div>
-          <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
-            Custom Tour Package Builder
+          <h1 className="font-heading text-3xl sm:text-5xl font-black text-white tracking-tight">
+            Custom Mount Bromo Trip Builder
           </h1>
-          <p className="text-xs sm:text-sm text-secondary-200 max-w-2xl mx-auto leading-relaxed">
-            Personalize your dream expedition across Mount Ijen and East Java. Select your
-            destinations, travel duration, private transport, and local guides with transparent
+          <p className="text-xs sm:text-sm text-white/80 max-w-2xl mx-auto leading-relaxed">
+            Personalize your dream expedition across Mount Bromo and East Java. Select your
+            destinations, travel duration, 4WD jeep transport, and local guides with transparent
             cost estimations.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-2 pt-1">
@@ -402,7 +402,7 @@ function CustomPackageBuilderContent() {
             <div className="flex items-center gap-3">
               <Sparkles className="w-5 h-5 text-amber-600 shrink-0" />
               <p className="text-xs sm:text-sm font-bold">
-                ✨ Synchronized with Ijen Tour Assistant:
+                Synchronized with Mount Bromo Trip Assistant:
                 <span className="font-normal text-secondary-700 ml-1">
                   Your destination, date, transport, and participant preferences have been prefilled into the custom builder.
                 </span>

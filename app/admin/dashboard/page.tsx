@@ -7,16 +7,22 @@ import {
   Compass,
   DollarSign,
   Clock,
-  CheckCircle2,
   Plus,
   ArrowRight,
-  Sparkles,
   Search,
-  Star,
-  ExternalLink,
+  MapPin,
+  Users,
+  TrendingUp,
 } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
 import { AdminDashboardSkeleton } from "@/app/component/ui/skeleton";
+
+const STATUS_STYLE: Record<string, string> = {
+  PENDING: "bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30",
+  CONFIRMED: "bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30",
+  COMPLETED: "bg-sky-500/15 text-sky-700 dark:text-sky-400 border-sky-500/30",
+  CANCELLED: "bg-red-500/15 text-red-700 dark:text-red-400 border-red-500/30",
+};
 
 export default function AdminDashboardPage() {
   const [bookings, setBookings] = useState<any[]>([]);
@@ -26,30 +32,19 @@ export default function AdminDashboardPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
 
-  const loadData = async () => {
-    try {
-      const [resBookings, resTrips, resDestinations] = await Promise.all([
-        fetch("/api/bookings"),
-        fetch("/api/trips"),
-        fetch("/api/destinations"),
-      ]);
-
-      const dataBookings = await resBookings.json();
-      const dataTrips = await resTrips.json();
-      const dataDestinations = await resDestinations.json();
-
-      if (dataBookings.success) setBookings(dataBookings.bookings || []);
-      if (dataTrips.success) setPackages(dataTrips.packages || []);
-      if (dataDestinations.success) setDestinations(dataDestinations.destinations || []);
-    } catch (e) {
-      console.error("Dashboard fetch error:", e);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    loadData();
+    Promise.all([
+      fetch("/api/bookings").then((r) => r.json()),
+      fetch("/api/trips").then((r) => r.json()),
+      fetch("/api/destinations").then((r) => r.json()),
+    ])
+      .then(([dataBookings, dataTrips, dataDestinations]) => {
+        if (dataBookings.success) setBookings(dataBookings.bookings || []);
+        if (dataTrips.success) setPackages(dataTrips.packages || []);
+        if (dataDestinations.success) setDestinations(dataDestinations.destinations || []);
+      })
+      .catch((e) => console.error("Dashboard fetch error:", e))
+      .finally(() => setLoading(false));
   }, []);
 
   const handleUpdateStatus = async (id: string, status: string) => {
@@ -69,14 +64,12 @@ export default function AdminDashboardPage() {
     }
   };
 
-  // Real statistics derived purely from database
   const confirmedBookings = bookings.filter((b) => b.status === "CONFIRMED" || b.status === "COMPLETED");
   const pendingBookings = bookings.filter((b) => b.status === "PENDING");
   const cancelledBookings = bookings.filter((b) => b.status === "CANCELLED");
   const totalRevenue = confirmedBookings.reduce((sum, b) => sum + (Number(b.totalPrice) || 0), 0);
   const totalTravelers = confirmedBookings.reduce((sum, b) => sum + (Number(b.numParticipants) || 1), 0);
 
-  // Filter recent bookings
   const filteredBookings = bookings.filter((b) => {
     const matchesStatus = statusFilter === "ALL" || b.status === statusFilter;
     const matchesSearch =
@@ -87,9 +80,6 @@ export default function AdminDashboardPage() {
     return matchesStatus && matchesSearch;
   });
 
-  // Calculate popular trips
-  const popularTrips = [...packages].sort((a, b) => (b.rating || 5) - (a.rating || 5)).slice(0, 4);
-
   if (loading) {
     return (
       <div className="space-y-8 pb-12 pt-4">
@@ -98,333 +88,300 @@ export default function AdminDashboardPage() {
     );
   }
 
+  const totalCount = Math.max(1, bookings.length);
+  const statusBars = [
+    { label: "Confirmed / Completed", count: confirmedBookings.length, color: "bg-emerald-500" },
+    { label: "Pending Review", count: pendingBookings.length, color: "bg-primary-500" },
+    { label: "Cancelled", count: cancelledBookings.length, color: "bg-red-500" },
+  ];
+
   return (
     <div className="space-y-8 pb-12">
-      {/* Header with Quick Actions */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* Welcome Header & Quick Actions */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-primary-600">
-            System Overview
+          <span className="text-xs font-bold uppercase tracking-[0.18em] text-primary-600 dark:text-primary-400">
+            Operations Overview
           </span>
-          <h1 className="text-2xl sm:text-3xl font-black text-secondary-950 tracking-tight">
-            Ijen Tour Management Dashboard
+          <h1 className="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight mt-1">
+            Mount Bromo Trip Console
           </h1>
-          <p className="text-xs sm:text-sm text-secondary-600 mt-1">
-            Live data from database: reservations, travelers, revenue, and tour catalogs.
+          <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-0.5">
+            Real-time reservations, expedition catalog, and destination insights.
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
           <Link
             href="/admin/trips/create"
-            className="px-4 py-2.5 rounded-2xl bg-primary-500 hover:bg-primary-400 text-secondary-950 font-black text-xs transition shadow-sm flex items-center gap-1.5"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-600 text-white text-xs font-bold transition shadow-sm"
           >
             <Plus className="w-4 h-4" />
-            <span>Add Tour Package</span>
+            <span>New Tour Package</span>
           </Link>
           <Link
-            href="/admin/bookings"
-            className="px-4 py-2.5 rounded-2xl bg-secondary-950 hover:bg-secondary-900 text-white font-bold text-xs transition shadow-sm"
+            href="/admin/destinations/create"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white dark:bg-[#22252A] border border-secondary-200 dark:border-[#32363E] hover:border-primary-500 text-xs font-bold transition"
           >
-            All Reservations ({bookings.length})
+            <MapPin className="w-4 h-4 text-primary-500" />
+            <span>Add Destination</span>
           </Link>
         </div>
       </div>
 
-      {/* STAT CARDS - 6 METRIC PRODUCTION GRID */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
-        {/* Total Destinations */}
-        <div className="bg-white rounded-2xl p-5 border border-secondary-200/80 shadow-xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold text-secondary-500 uppercase tracking-wider">
-              Destinations
-            </span>
-            <div className="w-8 h-8 rounded-xl bg-purple-100 text-purple-700 flex items-center justify-center">
-              <Sparkles className="w-4 h-4" />
-            </div>
-          </div>
-          <p className="text-2xl font-black text-secondary-950">{destinations.length}</p>
-          <p className="text-[10px] text-secondary-500 font-semibold mt-1">Ijen travel spots</p>
-        </div>
-
-        {/* Total Trips */}
-        <div className="bg-white rounded-2xl p-5 border border-secondary-200/80 shadow-xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold text-secondary-500 uppercase tracking-wider">
-              Total Trips
-            </span>
-            <div className="w-8 h-8 rounded-xl bg-sky-100 text-sky-700 flex items-center justify-center">
-              <Compass className="w-4 h-4" />
-            </div>
-          </div>
-          <p className="text-2xl font-black text-secondary-950">{packages.length}</p>
-          <p className="text-[10px] text-sky-600 font-semibold mt-1">Active packages</p>
-        </div>
-
-        {/* Total Bookings */}
-        <div className="bg-white rounded-2xl p-5 border border-secondary-200/80 shadow-xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold text-secondary-500 uppercase tracking-wider">
+      {/* KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="rounded-2xl bg-white dark:bg-[#22252A] border border-secondary-200 dark:border-[#32363E] p-5">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-xs font-bold uppercase tracking-wider text-secondary-500 dark:text-secondary-400">
               Total Bookings
             </span>
-            <div className="w-8 h-8 rounded-xl bg-secondary-100 text-secondary-800 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-primary-500/10 text-primary-600 dark:text-primary-400 flex items-center justify-center">
               <Calendar className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-black text-secondary-950">{bookings.length}</p>
-          <p className="text-[10px] text-secondary-500 font-semibold mt-1">All statuses</p>
+          <p className="font-heading text-3xl font-extrabold">{bookings.length}</p>
+          <p className="text-xs text-secondary-500 dark:text-secondary-400 mt-1">
+            {totalTravelers} confirmed travelers
+          </p>
         </div>
 
-        {/* Pending Bookings */}
-        <div className="bg-white rounded-2xl p-5 border border-secondary-200/80 shadow-xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold text-secondary-500 uppercase tracking-wider">
-              Pending
+        <div className="rounded-2xl bg-white dark:bg-[#22252A] border border-secondary-200 dark:border-[#32363E] p-5">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-xs font-bold uppercase tracking-wider text-secondary-500 dark:text-secondary-400">
+              Pending Bookings
             </span>
-            <div className="w-8 h-8 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
               <Clock className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-2xl font-black text-amber-600">{pendingBookings.length}</p>
-          <p className="text-[10px] text-amber-700 font-semibold mt-1">Requires confirmation</p>
+          <p className="font-heading text-3xl font-extrabold">{pendingBookings.length}</p>
+          <p className="text-xs text-secondary-500 dark:text-secondary-400 mt-1">
+            Awaiting confirmation
+          </p>
         </div>
 
-        {/* Confirmed Bookings */}
-        <div className="bg-white rounded-2xl p-5 border border-secondary-200/80 shadow-xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold text-secondary-500 uppercase tracking-wider">
-              Confirmed
+        <div className="rounded-2xl bg-white dark:bg-[#22252A] border border-secondary-200 dark:border-[#32363E] p-5">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-xs font-bold uppercase tracking-wider text-secondary-500 dark:text-secondary-400">
+              Confirmed Revenue
             </span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
-              <CheckCircle2 className="w-4 h-4" />
-            </div>
-          </div>
-          <p className="text-2xl font-black text-emerald-600">{confirmedBookings.length}</p>
-          <p className="text-[10px] text-emerald-700 font-semibold mt-1">Ready to depart</p>
-        </div>
-
-        {/* Real Revenue */}
-        <div className="bg-white rounded-2xl p-5 border border-secondary-200/80 shadow-xs">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-[11px] font-bold text-secondary-500 uppercase tracking-wider">
-              Total Revenue
-            </span>
-            <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
               <DollarSign className="w-4 h-4" />
             </div>
           </div>
-          <p className="text-lg font-black text-secondary-950 truncate">
+          <p className="font-heading text-2xl sm:text-3xl font-extrabold truncate">
             {formatCurrency(totalRevenue)}
           </p>
-          <p className="text-[10px] text-emerald-600 font-semibold mt-1">✓ Verified revenue</p>
+          <p className="text-xs text-secondary-500 dark:text-secondary-400 mt-1">
+            From {confirmedBookings.length} confirmed trips
+          </p>
+        </div>
+
+        <div className="rounded-2xl bg-white dark:bg-[#22252A] border border-secondary-200 dark:border-[#32363E] p-5">
+          <div className="flex items-center justify-between mb-3">
+            <span className="text-xs font-bold uppercase tracking-wider text-secondary-500 dark:text-secondary-400">
+              Catalog Inventory
+            </span>
+            <div className="w-9 h-9 rounded-xl bg-primary-500/10 text-primary-600 dark:text-primary-400 flex items-center justify-center">
+              <Compass className="w-4 h-4" />
+            </div>
+          </div>
+          <p className="font-heading text-3xl font-extrabold">{packages.length}</p>
+          <p className="text-xs text-secondary-500 dark:text-secondary-400 mt-1">
+            Packages • {destinations.length} destinations
+          </p>
         </div>
       </div>
 
-      {/* POPULAR TRIPS + REVENUE SUMMARY */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Popular Trips Section */}
-        <div className="lg:col-span-2 bg-white rounded-3xl p-6 sm:p-7 border border-secondary-200/80 shadow-xs">
-          <div className="flex items-center justify-between mb-6">
+      {/* Booking Status Breakdown + Quick Links */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-7 rounded-2xl bg-white dark:bg-[#22252A] border border-secondary-200 dark:border-[#32363E] p-6">
+          <div className="flex items-center justify-between mb-5">
             <div>
-              <span className="text-xs font-bold text-primary-600 uppercase tracking-wider block">
-                Featured Catalog
-              </span>
-              <h2 className="text-lg font-black text-secondary-950">Popular Trips</h2>
+              <h2 className="font-heading text-base font-extrabold flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-primary-500" />
+                Booking Status Distribution
+              </h2>
+              <p className="text-xs text-secondary-500 dark:text-secondary-400">
+                Live breakdown from database reservations
+              </p>
             </div>
             <Link
-              href="/admin/trips"
-              className="text-xs font-bold text-primary-600 hover:text-primary-700 inline-flex items-center gap-1"
+              href="/admin/bookings"
+              className="text-xs font-bold text-primary-600 dark:text-primary-400 hover:underline inline-flex items-center gap-1"
             >
-              <span>Manage All Packages</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+              Manage All <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {popularTrips.map((pkg) => (
-              <div
-                key={pkg.id}
-                className="group flex gap-3.5 p-3 rounded-2xl border border-secondary-100 bg-secondary-50/50 hover:bg-white hover:border-primary-400 hover:shadow-xs transition"
-              >
-                <div className="relative w-20 h-20 rounded-xl overflow-hidden shrink-0 bg-secondary-200">
-                  <img
-                    src={pkg.coverImage || pkg.image || "/images/pkg-bluefire.png"}
-                    alt={pkg.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition"
-                  />
-                </div>
-                <div className="flex flex-col justify-between min-w-0 flex-1">
-                  <div>
-                    <span className="text-[10px] font-bold text-primary-600 uppercase tracking-wider block">
-                      {pkg.category} • {pkg.duration}
+          <div className="space-y-4">
+            {statusBars.map((bar) => {
+              const pct = Math.round((bar.count / totalCount) * 100);
+              return (
+                <div key={bar.label}>
+                  <div className="flex items-center justify-between text-xs font-semibold mb-1.5">
+                    <span>{bar.label}</span>
+                    <span className="text-secondary-500 dark:text-secondary-400">
+                      {bar.count} ({bookings.length === 0 ? 0 : pct}%)
                     </span>
-                    <h3 className="font-bold text-xs text-secondary-950 truncate mt-0.5" title={pkg.title}>
-                      {pkg.title}
-                    </h3>
                   </div>
-                  <div className="flex items-center justify-between mt-1">
-                    <span className="font-black text-xs text-secondary-950">{pkg.price}</span>
-                    <div className="flex items-center text-[10px] font-bold text-amber-500 gap-0.5">
-                      <Star className="w-3 h-3 fill-amber-400 text-amber-400" />
-                      <span>{pkg.rating || 5.0}</span>
-                    </div>
+                  <div className="h-2.5 rounded-full bg-secondary-100 dark:bg-[#17191C] overflow-hidden">
+                    <div
+                      className={`h-full rounded-full ${bar.color} transition-all duration-500`}
+                      style={{ width: `${bookings.length === 0 ? 0 : pct}%` }}
+                    />
                   </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
-        {/* Performance & Travelers Insight */}
-        <div className="bg-white rounded-3xl p-6 sm:p-7 border border-secondary-200/80 shadow-xs flex flex-col justify-between">
+        <div className="lg:col-span-5 rounded-2xl bg-white dark:bg-[#22252A] border border-secondary-200 dark:border-[#32363E] p-6 flex flex-col justify-between">
           <div>
-            <span className="text-xs font-bold text-primary-600 uppercase tracking-wider block mb-1">
-              Traveler Statistics
-            </span>
-            <h2 className="text-lg font-black text-secondary-950 mb-4">Total Tour Travelers</h2>
-
-            <div className="p-4 rounded-2xl bg-secondary-50 border border-secondary-100 space-y-3">
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-secondary-600 font-medium">Confirmed Travelers:</span>
-                <span className="font-black text-secondary-950 text-base">{totalTravelers} Pax</span>
-              </div>
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-secondary-600 font-medium">Average Booking Value:</span>
-                <span className="font-bold text-primary-600">
-                  {confirmedBookings.length > 0
-                    ? formatCurrency(Math.round(totalRevenue / confirmedBookings.length))
-                    : "Rp 0"}
-                </span>
-              </div>
-              <div className="flex items-center justify-between text-xs">
-                <span className="text-secondary-600 font-medium">Confirmation Rate:</span>
-                <span className="font-bold text-emerald-600">
-                  {bookings.length > 0
-                    ? `${Math.round((confirmedBookings.length / bookings.length) * 100)}%`
-                    : "0%"}
-                </span>
-              </div>
+            <h2 className="font-heading text-base font-extrabold mb-1">Quick Management</h2>
+            <p className="text-xs text-secondary-500 dark:text-secondary-400 mb-4">
+              Jump directly to key CMS &amp; operations modules
+            </p>
+            <div className="grid grid-cols-2 gap-2.5">
+              {[
+                { label: "Reservations", href: "/admin/bookings", icon: Calendar },
+                { label: "Tour Packages", href: "/admin/trips", icon: Compass },
+                { label: "Destinations", href: "/admin/destinations", icon: MapPin },
+                { label: "Admin Accounts", href: "/admin/users", icon: Users },
+              ].map((q) => {
+                const Icon = q.icon;
+                return (
+                  <Link
+                    key={q.href}
+                    href={q.href}
+                    className="flex items-center gap-2.5 p-3 rounded-xl bg-secondary-50 dark:bg-[#17191C] border border-secondary-200 dark:border-[#32363E] hover:border-primary-500 text-xs font-bold transition"
+                  >
+                    <Icon className="w-4 h-4 text-primary-500 shrink-0" />
+                    <span className="truncate">{q.label}</span>
+                  </Link>
+                );
+              })}
             </div>
-          </div>
-
-          <div className="mt-4 pt-4 border-t border-secondary-100 flex items-center justify-between text-xs">
-            <span className="text-secondary-500">Ijen Maximum Quota</span>
-            <span className="font-bold text-secondary-950">Official BBKSDA Quota</span>
           </div>
         </div>
       </div>
 
-      {/* RECENT BOOKINGS TABLE WITH FILTER & SEARCH */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-secondary-200/80 shadow-xs">
-        <div className="flex flex-col md:flex-row md:items-center justify-between pb-6 border-b border-secondary-100 gap-4 mb-6">
+      {/* Recent Bookings Table */}
+      <div className="rounded-2xl bg-white dark:bg-[#22252A] border border-secondary-200 dark:border-[#32363E] overflow-hidden">
+        <div className="p-5 sm:p-6 border-b border-secondary-200 dark:border-[#32363E] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <span className="text-xs font-bold text-primary-600 uppercase tracking-wider block">
-              Recent Transactions
-            </span>
-            <h2 className="text-xl font-black text-secondary-950">Recent Bookings</h2>
+            <h2 className="font-heading text-lg font-extrabold">Recent Bookings</h2>
+            <p className="text-xs text-secondary-500 dark:text-secondary-400">
+              Latest customer reservations and status updates
+            </p>
           </div>
 
-          {/* Search & Filter Toolbar */}
           <div className="flex flex-wrap items-center gap-2.5">
             <div className="relative">
-              <Search className="w-3.5 h-3.5 text-secondary-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-secondary-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="Search booking code / name..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="pl-8 pr-3 py-1.5 rounded-xl bg-secondary-50 border border-secondary-200 text-xs text-secondary-950 outline-none focus:ring-2 focus:ring-primary-500 w-48 sm:w-56"
+                placeholder="Search guest or code..."
+                className="h-9 pl-9 pr-3 rounded-xl bg-secondary-50 dark:bg-[#17191C] border border-secondary-200 dark:border-[#32363E] text-xs focus:outline-none focus:border-primary-500"
               />
             </div>
 
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="px-3 py-1.5 rounded-xl bg-secondary-50 border border-secondary-200 text-xs font-bold text-secondary-800 outline-none focus:ring-2 focus:ring-primary-500"
+              className="h-9 px-3 rounded-xl bg-secondary-50 dark:bg-[#17191C] border border-secondary-200 dark:border-[#32363E] text-xs font-semibold focus:outline-none focus:border-primary-500"
             >
-              <option value="ALL">All Statuses</option>
-              <option value="PENDING">Pending ({pendingBookings.length})</option>
-              <option value="CONFIRMED">Confirmed ({confirmedBookings.length})</option>
-              <option value="CANCELLED">Cancelled ({cancelledBookings.length})</option>
+              <option value="ALL">All Status</option>
+              <option value="PENDING">Pending</option>
+              <option value="CONFIRMED">Confirmed</option>
+              <option value="COMPLETED">Completed</option>
+              <option value="CANCELLED">Cancelled</option>
             </select>
           </div>
         </div>
 
-        {filteredBookings.length === 0 ? (
-          <div className="py-12 text-center text-secondary-400 text-xs">
-            No reservation transactions match your search
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-secondary-100 text-[11px] font-bold text-secondary-500 uppercase tracking-wider">
-                  <th className="pb-3">Code / Customer</th>
-                  <th className="pb-3">Tour Package</th>
-                  <th className="pb-3">Date</th>
-                  <th className="pb-3 text-center">Pax</th>
-                  <th className="pb-3">Total Price</th>
-                  <th className="pb-3">Status</th>
-                  <th className="pb-3 text-right">Quick Actions</th>
+        {/* Desktop Table */}
+        <div className="hidden md:block overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-secondary-50 dark:bg-[#17191C] text-secondary-500 dark:text-secondary-400 uppercase tracking-wider">
+              <tr>
+                <th className="px-6 py-3.5 font-bold">Code</th>
+                <th className="px-6 py-3.5 font-bold">Guest</th>
+                <th className="px-6 py-3.5 font-bold">Package</th>
+                <th className="px-6 py-3.5 font-bold">Departure</th>
+                <th className="px-6 py-3.5 font-bold">Total</th>
+                <th className="px-6 py-3.5 font-bold">Status</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-secondary-100 dark:divide-[#32363E]">
+              {filteredBookings.slice(0, 8).map((b) => (
+                <tr key={b.id} className="hover:bg-secondary-50/70 dark:hover:bg-[#17191C]/50 transition">
+                  <td className="px-6 py-4 font-mono font-bold text-primary-600 dark:text-primary-400">
+                    {b.bookingCode}
+                  </td>
+                  <td className="px-6 py-4">
+                    <p className="font-bold">{b.customerName}</p>
+                    <p className="text-[11px] text-secondary-500 dark:text-secondary-400">{b.whatsappNumber}</p>
+                  </td>
+                  <td className="px-6 py-4 max-w-[220px] truncate">{b.packageName}</td>
+                  <td className="px-6 py-4">{b.departureDate}</td>
+                  <td className="px-6 py-4 font-bold">{formatCurrency(Number(b.totalPrice) || 0)}</td>
+                  <td className="px-6 py-4">
+                    <select
+                      value={b.status}
+                      onChange={(e) => handleUpdateStatus(b.id, e.target.value)}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-bold border cursor-pointer focus:outline-none ${
+                        STATUS_STYLE[b.status] || "bg-secondary-100 text-secondary-700"
+                      }`}
+                    >
+                      <option value="PENDING">PENDING</option>
+                      <option value="CONFIRMED">CONFIRMED</option>
+                      <option value="COMPLETED">COMPLETED</option>
+                      <option value="CANCELLED">CANCELLED</option>
+                    </select>
+                  </td>
                 </tr>
-              </thead>
-              <tbody className="divide-y divide-secondary-100">
-                {filteredBookings.slice(0, 8).map((b) => (
-                  <tr key={b.id} className="hover:bg-secondary-50/70 transition">
-                    <td className="py-3.5">
-                      <div className="font-bold text-secondary-950">{b.customerName}</div>
-                      <span className="font-mono text-[10px] text-primary-600">{b.bookingCode}</span>
-                    </td>
-                    <td className="py-3.5 font-medium text-secondary-800">{b.packageName}</td>
-                    <td className="py-3.5 text-secondary-600">{b.departureDate}</td>
-                    <td className="py-3.5 text-center font-bold text-secondary-950">{b.numParticipants}</td>
-                    <td className="py-3.5 font-black text-primary-600">{formatCurrency(b.totalPrice)}</td>
-                    <td className="py-3.5">
-                      <span
-                        className={`inline-block px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase ${
-                          b.status === "CONFIRMED"
-                            ? "bg-emerald-100 text-emerald-800"
-                            : b.status === "COMPLETED"
-                            ? "bg-blue-100 text-blue-800"
-                            : b.status === "CANCELLED"
-                            ? "bg-red-100 text-red-800"
-                            : "bg-amber-100 text-amber-800"
-                        }`}
-                      >
-                        {b.status}
-                      </span>
-                    </td>
-                    <td className="py-3.5 text-right space-x-1.5">
-                      {b.status === "PENDING" && (
-                        <button
-                          onClick={() => handleUpdateStatus(b.id, "CONFIRMED")}
-                          className="px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-[10px] cursor-pointer transition shadow-2xs"
-                        >
-                          Confirm
-                        </button>
-                      )}
-                      {b.status === "CONFIRMED" && (
-                        <button
-                          onClick={() => handleUpdateStatus(b.id, "COMPLETED")}
-                          className="px-2.5 py-1 rounded-lg bg-blue-500 hover:bg-blue-600 text-white font-bold text-[10px] cursor-pointer transition shadow-2xs"
-                        >
-                          Complete
-                        </button>
-                      )}
-                      <Link
-                        href={`/admin/bookings?search=${b.bookingCode}`}
-                        className="px-2 py-1 rounded-lg bg-secondary-100 hover:bg-secondary-200 text-secondary-700 font-bold text-[10px] inline-flex items-center"
-                        title="View Full Details"
-                      >
-                        <ExternalLink className="w-3 h-3" />
-                      </Link>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
+              ))}
+              {filteredBookings.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="px-6 py-10 text-center text-secondary-500 dark:text-secondary-400">
+                    No bookings found.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        {/* Mobile Cards */}
+        <div className="md:hidden divide-y divide-secondary-100 dark:divide-[#32363E]">
+          {filteredBookings.slice(0, 8).map((b) => (
+            <div key={b.id} className="p-4 space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-xs font-bold text-primary-600 dark:text-primary-400">
+                  {b.bookingCode}
+                </span>
+                <span
+                  className={`px-2.5 py-0.5 rounded-full text-[10px] font-bold border ${
+                    STATUS_STYLE[b.status] || ""
+                  }`}
+                >
+                  {b.status}
+                </span>
+              </div>
+              <p className="text-sm font-bold">{b.customerName}</p>
+              <p className="text-xs text-secondary-500 dark:text-secondary-400 truncate">{b.packageName}</p>
+              <div className="flex items-center justify-between text-xs pt-1">
+                <span>{b.departureDate}</span>
+                <span className="font-bold">{formatCurrency(Number(b.totalPrice) || 0)}</span>
+              </div>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   );

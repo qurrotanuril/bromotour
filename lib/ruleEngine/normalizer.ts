@@ -58,9 +58,10 @@ export function normalizeText(text: string): string {
 
   // Normalize common colloquial abbreviations
   const slangReplacements: Array<[RegExp, string]> = [
-    [/\bbrp\b/g, "berapa"],
+    [/\bbrp\b|\bbrpa\b/g, "berapa"],
     [/\bhrg\b/g, "harga"],
-    [/\bpkt\b/g, "paket"],
+    [/\bpkt\b|\bpket\b/g, "paket"],
+    [/\bijn\b/g, "ijen"],
     [/\brekom\b/g, "rekomendasi"],
     [/\brecom\b/g, "recommend"],
     [/\brecommendation\b/g, "recommend"],

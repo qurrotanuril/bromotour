@@ -1,166 +1,112 @@
 'use client';
 
-import React, { useRef, useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { defaultDestinations, Destination } from '../../lib/destinationsStorage';
+import { ArrowUpRight, MapPin } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { defaultDestinations, Destination } from '@/app/lib/destinationsStorage';
 
 export default function DestinationInspiration() {
   const [destinations, setDestinations] = useState<Destination[]>(defaultDestinations);
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const [canScrollLeft, setCanScrollLeft] = useState(false);
-  const [canScrollRight, setCanScrollRight] = useState(true);
 
-  // Sync data dari Database API jika tersedia
   useEffect(() => {
     fetch('/api/destinations')
       .then((res) => res.json())
       .then((data) => {
-        if (data.success && data.destinations && data.destinations.length > 0) {
+        if (data.success && Array.isArray(data.destinations) && data.destinations.length > 0) {
           setDestinations(data.destinations);
         }
       })
       .catch(() => {});
   }, []);
 
-  const checkScroll = () => {
-    if (!scrollRef.current) return;
-    const { scrollLeft, scrollWidth, clientWidth } = scrollRef.current;
-    setCanScrollLeft(scrollLeft > 10);
-    setCanScrollRight(scrollLeft + clientWidth < scrollWidth - 10);
-  };
-
-  useEffect(() => {
-    const el = scrollRef.current;
-    if (!el) return;
-    checkScroll();
-    el.addEventListener('scroll', checkScroll, { passive: true });
-    window.addEventListener('resize', checkScroll);
-    return () => {
-      el.removeEventListener('scroll', checkScroll);
-      window.removeEventListener('resize', checkScroll);
-    };
-  }, [destinations]);
-
-  const handleScroll = (direction: 'left' | 'right') => {
-    if (!scrollRef.current) return;
-    const scrollAmount = scrollRef.current.clientWidth * 0.75;
-    scrollRef.current.scrollBy({
-      left: direction === 'left' ? -scrollAmount : scrollAmount,
-      behavior: 'smooth',
-    });
-  };
+  const visibleDestinations = destinations.slice(0, 7);
 
   return (
-    <section className="relative w-full overflow-hidden bg-white py-14 sm:py-18 lg:py-20 text-secondary-950">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        
-        {/* Heading Section */}
-        <div className="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
-          <div>
-            <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black text-secondary-950 tracking-tight">
-              Get inspired for your next trip
+    <section className="py-20 lg:py-24 bg-[#FCFAF6] dark:bg-[#17191C]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {/* Section Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div className="max-w-2xl">
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary-600 dark:text-primary-400">
+              Popular Destinations
+            </span>
+            <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-extrabold text-secondary-950 dark:text-white tracking-tight mt-2">
+              Iconic Landscapes of the{' '}
+              <span className="font-editorial italic font-normal text-primary-500">
+                Tengger Caldera
+              </span>
             </h2>
-            <p className="mt-1 text-xs sm:text-sm text-secondary-600">
-              Explore breathtaking natural landscapes and magical spots across Banyuwangi and surrounding areas.
-            </p>
           </div>
           <Link
             href="/destinations"
-            className="hidden sm:inline-flex items-center text-xs sm:text-sm font-bold text-primary-600 hover:text-primary-700 transition-colors shrink-0"
+            className="inline-flex items-center gap-2 text-sm font-bold text-secondary-950 dark:text-white hover:text-primary-600 dark:hover:text-primary-400 transition group self-start md:self-auto"
           >
-            View all destinations →
+            <span>Explore All Destinations</span>
+            <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
           </Link>
         </div>
 
-        {/* Carousel Slider */}
-        <div className="relative group">
-          {/* Previous Scroll Button */}
-          <button
-            type="button"
-            onClick={() => handleScroll('left')}
-            disabled={!canScrollLeft}
-            aria-label="Scroll left"
-            className={`absolute -left-3 sm:-left-5 top-1/2 -translate-y-1/2 z-20 flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-white text-secondary-950 shadow-xl transition-all duration-200 cursor-pointer ${
-              canScrollLeft
-                ? 'opacity-100 hover:bg-primary-500 hover:scale-105 active:scale-95'
-                : 'opacity-0 pointer-events-none'
-            }`}
-          >
-            <ChevronLeft className="h-5 w-5 stroke-[2.5]" />
-          </button>
+        {/* Varying Vertical & Editorial Photography Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-5">
+          {visibleDestinations.map((dest, idx) => {
+            // Varying column spans & heights for editorial composition
+            const layoutClass =
+              idx === 0
+                ? 'lg:col-span-5 aspect-[4/5] sm:aspect-[4/5]'
+                : idx === 1 || idx === 2
+                ? 'lg:col-span-3 sm:aspect-[3/4] aspect-[4/5]'
+                : idx === 3
+                ? 'lg:col-span-4 aspect-[4/4]'
+                : 'lg:col-span-4 aspect-[4/4]';
 
-          {/* Next Scroll Button */}
-          <button
-            type="button"
-            onClick={() => handleScroll('right')}
-            disabled={!canScrollRight}
-            aria-label="Scroll right"
-            className={`absolute -right-3 sm:-right-5 top-1/2 -translate-y-1/2 z-20 flex h-10 w-10 sm:h-11 sm:w-11 items-center justify-center rounded-full bg-white text-secondary-950 shadow-xl transition-all duration-200 cursor-pointer ${
-              canScrollRight
-                ? 'opacity-100 hover:bg-primary-500 hover:scale-105 active:scale-95'
-                : 'opacity-0 pointer-events-none'
-            }`}
-          >
-            <ChevronRight className="h-5 w-5 stroke-[2.5]" />
-          </button>
+            const slug = dest.slug || dest.id.replace('dest-', '');
 
-          {/* Destination Cards Horizontal List */}
-          <div
-            ref={scrollRef}
-            className="flex gap-4 overflow-x-auto pb-4 pt-1 hide-scrollbar scroll-smooth snap-x snap-mandatory"
-            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
-          >
-            {destinations.map((dest) => {
-              const slug = (dest as any).slug || dest.id.replace('dest-', '');
-              return (
-                <Link
-                  key={dest.id}
-                  href={`/destinations/${slug}`}
-                  className="group/card relative h-48 sm:h-56 w-[260px] sm:w-[310px] shrink-0 snap-start overflow-hidden rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 select-none block"
-                >
-                  {/* Destination Photo */}
-                  <img
-                    src={dest.image || '/images/pkg-bluefire.png'}
-                    alt={dest.name}
-                    onError={(e) => {
-                      (e.target as HTMLImageElement).src = '/images/pkg-bluefire.png';
-                    }}
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 ease-out group-hover/card:scale-110"
-                  />
+            return (
+              <motion.div
+                key={dest.id}
+                initial={{ opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.45, delay: idx * 0.05 }}
+                className={`group relative rounded-3xl overflow-hidden bg-[#22252A] ${layoutClass}`}
+              >
+                <Image
+                  src={dest.image || '/images/bromo/bromo-hero-sunrise.jpg'}
+                  alt={dest.name}
+                  fill
+                  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                  className="object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#17191C]/95 via-[#17191C]/35 to-transparent" />
 
-                  {/* Gradient Overlay */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/25 to-transparent" />
+                <div className="absolute top-4 left-4">
+                  <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[#17191C]/75 backdrop-blur-md border border-white/15 text-[11px] font-semibold text-primary-300">
+                    <MapPin className="w-3 h-3 text-primary-400" />
+                    {dest.tag || 'East Java'}
+                  </span>
+                </div>
 
-                  {/* Category Tag Badge */}
-                  <div className="absolute left-3.5 top-3.5 z-10">
-                    <span className="inline-block rounded-md bg-white/90 backdrop-blur-md px-2.5 py-1 text-[11px] font-bold text-secondary-950 shadow-xs">
-                      {dest.tag || 'Destination'}
-                    </span>
-                  </div>
-
-                  {/* Destination Name */}
-                  <div className="absolute bottom-3.5 left-3.5 right-3.5 z-10">
-                    <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight leading-tight drop-shadow-md group-hover/card:text-primary-300 transition-colors">
-                      {dest.name}
-                    </h3>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
+                <div className="absolute inset-x-0 bottom-0 p-5 sm:p-6">
+                  <h3 className="font-heading text-xl font-extrabold text-white mb-1.5">
+                    {dest.name}
+                  </h3>
+                  <p className="text-xs sm:text-sm text-white/80 line-clamp-2 mb-4 leading-relaxed">
+                    {dest.description}
+                  </p>
+                  <Link
+                    href={`/destinations/${slug}`}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary-400 hover:text-primary-300 transition"
+                  >
+                    <span>View Details</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+              </motion.div>
+            );
+          })}
         </div>
-
-        {/* View All Link for Mobile */}
-        <div className="mt-4 text-center sm:hidden">
-          <Link
-            href="/destinations"
-            className="inline-flex items-center text-xs font-bold text-primary-600 hover:text-primary-700"
-          >
-            View all destinations →
-          </Link>
-        </div>
-
       </div>
     </section>
   );

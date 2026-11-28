@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
+import Image from "next/image";
 import {
   Lock,
   Mail,
@@ -12,7 +13,7 @@ import {
   ShieldCheck,
   AlertCircle,
   Loader2,
-  Compass,
+  Mountain,
 } from "lucide-react";
 
 export default function AdminLoginPage() {
@@ -36,7 +37,7 @@ export default function AdminLoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !password) {
-      setError("Silakan masukkan email dan kata sandi.");
+      setError("Please enter your administrator email and password.");
       return;
     }
 
@@ -52,155 +53,162 @@ export default function AdminLoginPage() {
 
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.error || "Login gagal. Silakan periksa kredensial Anda.");
+        throw new Error(data.error || "Sign in failed. Please verify your credentials.");
       }
 
-      // Successful login -> redirect to destination
       router.push(from);
       router.refresh();
     } catch (err: any) {
-      setError(err.message || "Terjadi kesalahan saat masuk.");
+      setError(err.message || "An error occurred while signing in.");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-secondary-950 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8 relative overflow-hidden select-none">
-      {/* Background with Ambient Glow */}
-      <div
-        className="absolute inset-0 bg-cover bg-center opacity-25 filter blur-[1px] scale-105 pointer-events-none"
-        style={{ backgroundImage: "url('/images/the-best-view-of-kawah.webp')" }}
-      />
-      <div className="absolute inset-0 bg-gradient-to-t from-secondary-950 via-secondary-950/85 to-secondary-950/70" />
+    <div className="min-h-screen bg-[#17191C] text-white grid grid-cols-1 lg:grid-cols-12">
+      {/* Left Cinematic Mount Bromo Panel */}
+      <div className="hidden lg:flex lg:col-span-6 relative flex-col justify-between p-12 overflow-hidden">
+        <Image
+          src="/images/bromo/bromo-hero-sunrise.jpg"
+          alt="Mount Bromo golden sunrise"
+          fill
+          priority
+          className="object-cover opacity-60"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#17191C] via-[#17191C]/50 to-[#17191C]/70" />
 
-      {/* Decorative Orbs */}
-      <div className="absolute top-1/4 -left-20 w-96 h-96 bg-primary-500/10 rounded-full filter blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/4 -right-20 w-96 h-96 bg-sky-500/10 rounded-full filter blur-3xl pointer-events-none" />
-
-      <div className="relative z-10 sm:mx-auto sm:w-full sm:max-w-md">
-        {/* Brand Header */}
-        <div className="text-center mb-8">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-2 text-2xl font-black text-white tracking-tight group transition"
-          >
-            <div className="w-10 h-10 rounded-2xl bg-primary-500 text-secondary-950 flex items-center justify-center font-black shadow-lg shadow-primary-500/30 group-hover:scale-105 transition">
-              <Compass className="w-5 h-5 stroke-[2.5]" />
+        <div className="relative z-10">
+          <Link href="/" className="inline-flex items-center gap-3 group">
+            <div className="w-10 h-10 rounded-xl bg-primary-500 flex items-center justify-center text-white shadow-lg">
+              <Mountain className="w-5 h-5" />
             </div>
-            <span>
-              Ijen<span className="text-primary-500">Tour</span>
-            </span>
+            <div>
+              <span className="font-heading text-xl font-extrabold tracking-tight text-white">
+                Mount Bromo <span className="text-primary-500">Trip</span>
+              </span>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/70">
+                Operations &amp; CMS Portal
+              </p>
+            </div>
           </Link>
-          <div className="mt-3 inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-500/15 border border-primary-500/30 text-primary-300 text-[11px] font-bold uppercase tracking-widest">
-            <ShieldCheck className="w-3.5 h-3.5 text-primary-400" />
-            <span>Portal Administrator Resmi</span>
-          </div>
-          <h2 className="mt-4 text-2xl sm:text-3xl font-black text-white tracking-tight">
-            Masuk ke Panel Admin
-          </h2>
-          <p className="mt-1 text-xs text-secondary-400">
-            Kelola katalog tur, destinasi, ulasan, dan seluruh konten website Ijen Tour.
-          </p>
         </div>
 
-        {/* Card Container */}
-        <div className="bg-white/95 backdrop-blur-xl rounded-3xl p-7 sm:p-9 shadow-2xl border border-white/20 text-secondary-950">
-          {error && (
-            <div className="mb-5 p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2.5 animate-in fade-in duration-200">
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
-              <span className="font-semibold leading-relaxed">{error}</span>
-            </div>
-          )}
+        <div className="relative z-10 max-w-md">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-500/20 border border-primary-500/35 text-primary-300 text-[11px] font-bold uppercase tracking-wider mb-4">
+            <ShieldCheck className="w-3.5 h-3.5" />
+            Authorized Staff Only
+          </span>
+          <h1 className="font-heading text-3xl xl:text-4xl font-extrabold leading-tight mb-3">
+            Manage Expeditions, 4WD Fleets &amp; Bookings
+          </h1>
+          <p className="text-sm text-white/75 leading-relaxed">
+            Centralized operations console for Mount Bromo Trip administrators to oversee reservations, tour packages, destinations, editorial content, and customer inquiries.
+          </p>
+        </div>
+      </div>
 
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Email Field */}
-            <div>
-              <label className="block text-xs font-black uppercase tracking-wider text-secondary-800 mb-1.5">
-                Email Administrator
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-secondary-400">
-                  <Mail className="w-4 h-4" />
-                </div>
-                <input
-                  type="email"
-                  required
-                  autoFocus
-                  autoComplete="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin@ijentour.com"
-                  className="w-full pl-10 pr-4 py-3 bg-secondary-50 border border-secondary-200 rounded-2xl text-xs sm:text-sm font-medium text-secondary-950 placeholder:text-secondary-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white transition"
-                />
+      {/* Right Login Form */}
+      <div className="lg:col-span-6 flex flex-col justify-center items-center p-6 sm:p-12 bg-[#FCFAF6] dark:bg-[#17191C]">
+        <div className="w-full max-w-md">
+          <div className="lg:hidden flex items-center justify-between mb-8">
+            <Link href="/" className="inline-flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-primary-500 flex items-center justify-center text-white">
+                <Mountain className="w-5 h-5" />
               </div>
+              <span className="font-heading text-lg font-extrabold text-secondary-950 dark:text-white">
+                Mount Bromo <span className="text-primary-500">Trip</span>
+              </span>
+            </Link>
+            <Link
+              href="/"
+              className="text-xs font-bold text-secondary-600 dark:text-secondary-400 hover:text-primary-500 inline-flex items-center gap-1"
+            >
+              <ArrowLeft className="w-3.5 h-3.5" />
+              Website
+            </Link>
+          </div>
+
+          <div className="rounded-3xl bg-white dark:bg-[#22252A] border border-secondary-200 dark:border-[#32363E] p-7 sm:p-9 shadow-xl text-secondary-950 dark:text-white">
+            <div className="mb-7">
+              <span className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary-600 dark:text-primary-400">
+                Admin Authentication
+              </span>
+              <h2 className="font-heading text-2xl font-extrabold mt-1">
+                Sign in to Console
+              </h2>
+              <p className="text-xs text-secondary-500 dark:text-secondary-400 mt-1">
+                Enter your administrator credentials to access the dashboard.
+              </p>
             </div>
 
-            {/* Password Field */}
-            <div>
-              <label className="block text-xs font-black uppercase tracking-wider text-secondary-800 mb-1.5">
-                Kata Sandi
-              </label>
-              <div className="relative">
-                <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-secondary-400">
-                  <Lock className="w-4 h-4" />
-                </div>
-                <input
-                  type={showPassword ? "text" : "password"}
-                  required
-                  autoComplete="current-password"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder="••••••••••••"
-                  className="w-full pl-10 pr-11 py-3 bg-secondary-50 border border-secondary-200 rounded-2xl text-xs sm:text-sm font-medium text-secondary-950 placeholder:text-secondary-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white transition"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3.5 flex items-center text-secondary-400 hover:text-secondary-700 transition cursor-pointer"
-                  title={showPassword ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
-                >
-                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                </button>
+            {error && (
+              <div className="mb-5 p-3.5 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs flex items-center gap-2.5">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span className="font-semibold leading-relaxed">{error}</span>
               </div>
-            </div>
+            )}
 
-            {/* Submit Button */}
-            <div className="pt-2">
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-secondary-700 dark:text-secondary-300 mb-1.5">
+                  Administrator Email
+                </label>
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-secondary-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="admin@mountbromotrip.com"
+                    className="w-full h-11 pl-10 pr-4 rounded-xl bg-secondary-50 dark:bg-[#17191C] border border-secondary-200 dark:border-[#32363E] text-sm text-secondary-950 dark:text-white focus:outline-none focus:border-primary-500"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold uppercase tracking-wider text-secondary-700 dark:text-secondary-300 mb-1.5">
+                  Password
+                </label>
+                <div className="relative">
+                  <Lock className="w-4 h-4 text-secondary-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full h-11 pl-10 pr-11 rounded-xl bg-secondary-50 dark:bg-[#17191C] border border-secondary-200 dark:border-[#32363E] text-sm text-secondary-950 dark:text-white focus:outline-none focus:border-primary-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    aria-label={showPassword ? "Hide password" : "Show password"}
+                    className="absolute right-3.5 top-1/2 -translate-y-1/2 text-secondary-400 hover:text-secondary-700 dark:hover:text-white cursor-pointer"
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3.5 px-4 rounded-2xl bg-primary-500 hover:bg-primary-400 active:scale-[0.99] text-secondary-950 font-black text-xs sm:text-sm tracking-wide shadow-lg shadow-primary-500/25 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                className="w-full h-12 mt-2 rounded-xl bg-primary-500 hover:bg-primary-600 disabled:opacity-60 text-white font-bold text-sm transition flex items-center justify-center gap-2 shadow-md cursor-pointer"
               >
-                {loading ? (
-                  <>
-                    <Loader2 className="w-4 h-4 animate-spin" />
-                    <span>Memverifikasi Kredensial...</span>
-                  </>
-                ) : (
-                  <span>Masuk ke Dashboard Admin →</span>
-                )}
+                {loading && <Loader2 className="w-4 h-4 animate-spin" />}
+                <span>{loading ? "Authenticating..." : "Sign In to Dashboard"}</span>
               </button>
+            </form>
+
+            <div className="mt-6 pt-5 border-t border-secondary-100 dark:border-[#32363E] flex items-center justify-between text-xs text-secondary-500 dark:text-secondary-400">
+              <span>Protected by JWT &amp; RBAC</span>
+              <Link href="/" className="font-bold text-primary-600 dark:text-primary-400 hover:underline">
+                ← Public Website
+              </Link>
             </div>
-          </form>
-
-          {/* Security Disclaimer */}
-          <div className="mt-6 pt-5 border-t border-secondary-100 text-center">
-            <p className="text-[11px] text-secondary-500 leading-relaxed">
-              Autentikasi dilindungi dengan sesi terenkripsi JWT (HttpOnly). Akses ini dikhususkan bagi staf administrator resmi Ijen Tour.
-            </p>
           </div>
-        </div>
-
-        {/* Back Link */}
-        <div className="text-center mt-6">
-          <Link
-            href="/"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-secondary-400 hover:text-white transition"
-          >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Kembali ke Website Publik</span>
-          </Link>
         </div>
       </div>
     </div>

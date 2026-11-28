@@ -1,10 +1,11 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, Clock } from 'lucide-react';
+import { Calendar, ArrowUpRight } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { defaultArticles, articlesStorageKey, type Article } from '../../lib/articlesStorage';
+import { defaultArticles, Article } from '@/app/lib/articlesStorage';
 
 export default function ArticleSection() {
   const [articles, setArticles] = useState<Article[]>(defaultArticles);
@@ -13,85 +14,93 @@ export default function ArticleSection() {
     fetch('/api/articles')
       .then((res) => res.json())
       .then((data) => {
-        if (data.success && data.articles && data.articles.length > 0) {
+        if (data.success && Array.isArray(data.articles) && data.articles.length > 0) {
           setArticles(data.articles);
         }
       })
       .catch(() => {});
-
-    const saved = window.localStorage.getItem(articlesStorageKey);
-    if (saved) {
-      try {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          setArticles((prev) => {
-            const existingSlugs = new Set(prev.map((a: any) => a.slug || a.id));
-            const newFromSaved = parsed.filter((p: any) => !existingSlugs.has(p.slug || p.id));
-            return [...prev, ...newFromSaved];
-          });
-        }
-      } catch (e) {
-        console.error('Error loading articles from localStorage:', e);
-      }
-    }
   }, []);
 
-  const displayArticles = articles.slice(0, 3);
+  const visibleArticles = articles.slice(0, 3);
 
   return (
-    <section id="articles" aria-labelledby="articles-heading" className="relative w-full overflow-hidden bg-white px-4 py-20 sm:px-8 sm:py-24 lg:py-28">
-      <div className="relative z-10 mx-auto max-w-7xl">
-        <div className="mb-10 flex flex-col items-center justify-between gap-5 text-center sm:flex-row sm:items-end sm:text-left">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-[0.3em] text-primary-600">Travel journal</p>
-            <h2 id="articles-heading" className="mt-3 text-2xl sm:text-4xl lg:text-5xl font-black leading-tight tracking-tight text-secondary-950">
-              Travel stories and guides.
+    <section className="py-20 lg:py-24 bg-[#F7F1E8] dark:bg-[#22252A]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div className="max-w-2xl">
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary-600 dark:text-primary-400">
+              Travel Journal
+            </span>
+            <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-extrabold text-secondary-950 dark:text-white tracking-tight mt-2">
+              Stories &amp; Guides from{' '}
+              <span className="font-editorial italic font-normal text-primary-600 dark:text-primary-400">
+                Mount Bromo
+              </span>
             </h2>
           </div>
+
           <Link
             href="/blog"
-            className="inline-flex items-center gap-2 rounded-full border border-secondary-300 bg-secondary-50 px-5 py-3 text-sm font-bold text-secondary-800 transition hover:border-primary-500 hover:bg-primary-500 hover:text-secondary-950"
+            className="inline-flex items-center gap-2 text-sm font-bold text-secondary-950 dark:text-white hover:text-primary-600 dark:hover:text-primary-400 transition self-start md:self-auto"
           >
-            View all articles <ArrowRight className="h-4 w-4" />
+            <span>Read All Articles</span>
+            <ArrowUpRight className="w-4 h-4" />
           </Link>
         </div>
 
-        <div className="grid gap-6 md:grid-cols-3">
-          {displayArticles.map((article, index) => {
-            const targetSlug = (article as any).slug || article.id;
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {visibleArticles.map((article, idx) => {
+            const slug = article.slug || article.id;
             return (
               <motion.article
-                key={article.id || article.title}
-                initial={{ opacity: 0, y: 20 }}
+                key={article.id}
+                initial={{ opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.45, delay: index * 0.08 }}
-                whileHover={{ y: -6 }}
-                className="overflow-hidden rounded-3xl border border-secondary-200/80 bg-secondary-50 shadow-xs group hover:shadow-xl hover:border-primary-500/50 transition-all"
+                viewport={{ once: true }}
+                transition={{ duration: 0.45, delay: idx * 0.06 }}
+                className="group rounded-3xl overflow-hidden bg-white dark:bg-[#17191C] border border-secondary-200 dark:border-[#32363E] flex flex-col justify-between hover:border-primary-500/50 transition-all"
               >
-                <Link href={`/blog/${targetSlug}`} className="block">
-                  <div className="aspect-16/10 overflow-hidden bg-secondary-100">
-                    <img
-                      src={article.image}
-                      onError={(e) => { (e.target as HTMLImageElement).src = '/images/pkg-bluefire.png'; }}
-                      alt={`${article.title} - Banyuwangi travel guide`}
-                      className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
+                <div>
+                  <Link href={`/blog/${slug}`} className="block relative aspect-[16/10] overflow-hidden">
+                    <Image
+                      src={article.image || '/images/bromo/bromo-penanjakan.jpg'}
+                      alt={article.title}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      className="object-cover transition-transform duration-700 group-hover:scale-105"
                     />
-                  </div>
-                  <div className="p-5 sm:p-6 text-center sm:text-left">
-                    <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary-600">{article.category}</p>
-                    <h3 className="mt-2 text-base sm:text-lg font-extrabold leading-snug text-secondary-950 group-hover:text-primary-600 transition">
-                      {article.title}
+                    <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-[#17191C]/80 backdrop-blur-md text-primary-400 text-[11px] font-bold uppercase tracking-wider">
+                      {article.category}
+                    </span>
+                  </Link>
+
+                  <div className="p-6">
+                    <div className="flex items-center gap-2 text-xs text-secondary-500 dark:text-secondary-400 mb-3">
+                      <Calendar className="w-3.5 h-3.5 text-primary-500" />
+                      <span>{article.date}</span>
+                      <span>•</span>
+                      <span>{article.readTime}</span>
+                    </div>
+
+                    <h3 className="font-heading text-lg font-extrabold text-secondary-950 dark:text-white leading-snug mb-2.5 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
+                      <Link href={`/blog/${slug}`}>{article.title}</Link>
                     </h3>
-                    <p className="mt-2 text-xs sm:text-sm leading-relaxed text-secondary-700 line-clamp-2">
+
+                    <p className="text-xs sm:text-sm text-secondary-500 dark:text-secondary-400 line-clamp-3 leading-relaxed">
                       {article.excerpt}
                     </p>
-                    <div className="mt-5 flex items-center justify-between text-xs text-secondary-500 border-t border-secondary-200/60 pt-3">
-                      <span className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5" /> {article.readTime}</span>
-                      <span className="font-bold text-primary-600 flex items-center gap-1 group-hover:translate-x-1 transition-transform">Read →</span>
-                    </div>
                   </div>
-                </Link>
+                </div>
+
+                <div className="px-6 pb-6">
+                  <Link
+                    href={`/blog/${slug}`}
+                    className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary-600 dark:text-primary-400 hover:underline"
+                  >
+                    <span>Read More</span>
+                    <ArrowUpRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
               </motion.article>
             );
           })}
@@ -100,4 +109,3 @@ export default function ArticleSection() {
     </section>
   );
 }
-

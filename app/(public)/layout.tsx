@@ -11,7 +11,7 @@ export default function PublicLayout({
   return (
     <>
       <Navbar />
-      <main className="grow pt-16">
+      <main className="grow">
         {children}
       </main>
       <Footer />

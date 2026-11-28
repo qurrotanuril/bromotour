@@ -1,22 +1,25 @@
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Compass } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-secondary-50 flex flex-col items-center justify-center p-6 text-center">
-      <h1 className="text-6xl font-black text-secondary-950">404</h1>
-      <h2 className="text-xl font-bold text-secondary-800 mt-2">Page Not Found</h2>
-      <p className="text-sm text-secondary-600 mt-1 max-w-md">
-        The page you are looking for doesn't exist or has been moved.
+    <div className="min-h-screen bg-secondary-50 dark:bg-[#17191C] flex flex-col items-center justify-center p-6 text-center">
+      <div className="w-16 h-16 rounded-2xl bg-primary-500/15 border border-primary-500/30 flex items-center justify-center mb-6">
+        <Compass className="w-8 h-8 text-primary-500" />
+      </div>
+      <h1 className="text-7xl font-black text-secondary-950 dark:text-white tracking-tight">404</h1>
+      <h2 className="text-xl font-bold text-secondary-800 dark:text-secondary-200 mt-3">Trail Not Found</h2>
+      <p className="text-sm text-secondary-500 dark:text-secondary-400 mt-2 max-w-md leading-relaxed">
+        The page or expedition route you are looking for doesn&apos;t exist or has been relocated.
       </p>
       <Link
         href="/"
-        className="mt-6 inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary-500 hover:bg-primary-400 text-secondary-950 font-bold text-sm transition"
+        className="mt-8 inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary-500 hover:bg-primary-600 text-white font-bold text-sm transition shadow-sm"
       >
         <ArrowLeft className="w-4 h-4" />
-        <span>Return to Homepage</span>
+        <span>Return to Mount Bromo Trip</span>
       </Link>
     </div>
   );

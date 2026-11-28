@@ -20,6 +20,7 @@ import {
   Layers,
   AlertCircle,
 } from "lucide-react";
+import { FaWhatsapp } from "react-icons/fa";
 import MarkdownRenderer from "./MarkdownRenderer";
 import { useBookingModal } from "@/lib/bookingModalStore";
 import { LivePackage } from "@/lib/travelAssistant";
@@ -36,6 +37,13 @@ interface ChatMessage {
     isCustomTrip: boolean;
     targetUrl: string;
     formattedSummary: string;
+  } | null;
+  handoff?: {
+    action: "explore_packages" | "whatsapp" | "both" | "none";
+    packageLink?: string;
+    packageTitle?: string;
+    whatsAppLink?: string;
+    whatsAppPromptText?: string;
   } | null;
   suggestedPrompts?: string[];
   timestamp: Date;
@@ -150,6 +158,7 @@ export default function TravelAssistantModal({
             recommendedPackages: data.recommendedPackages || [],
             comparisonPackages: data.comparisonPackages || [],
             customTrip: data.customTrip || null,
+            handoff: data.handoff || null,
             suggestedPrompts: data.suggestedPrompts || [],
             timestamp: new Date(),
           };
@@ -256,7 +265,7 @@ export default function TravelAssistantModal({
               <p className="text-[11px] text-secondary-400 flex items-center gap-1">
                 <span>Customer Service</span>
                 <span>•</span>
-                <span>Live Database</span>
+                <span>Hybrid AI + Live DB</span>
               </p>
             </div>
           </div>
@@ -320,6 +329,34 @@ export default function TravelAssistantModal({
                     <p className="whitespace-pre-wrap">{msg.content}</p>
                   )}
                 </div>
+
+                {/* Smart Handoff Action Buttons (Section 10) */}
+                {msg.handoff && msg.handoff.action !== "none" && (
+                  <div className="flex flex-wrap items-center gap-2 mt-2 px-1">
+                    {(msg.handoff.action === "explore_packages" || msg.handoff.action === "both") && (
+                      <Link
+                        href={msg.handoff.packageLink || "/packages"}
+                        target="_blank"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary-500 hover:bg-primary-600 text-secondary-950 font-black text-xs transition shadow-2xs"
+                      >
+                        <Compass className="w-3.5 h-3.5 text-secondary-950" />
+                        <span>{msg.handoff.packageTitle ? `Explore ${msg.handoff.packageTitle}` : "Explore Packages"}</span>
+                        <ArrowRight className="w-3 h-3 ml-0.5" />
+                      </Link>
+                    )}
+                    {(msg.handoff.action === "whatsapp" || msg.handoff.action === "both") && (
+                      <a
+                        href={msg.handoff.whatsAppLink || "https://wa.me/6282268177188"}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs transition shadow-2xs"
+                      >
+                        <FaWhatsapp className="w-3.5 h-3.5" />
+                        <span>Chat on WhatsApp</span>
+                      </a>
+                    )}
+                  </div>
+                )}
 
                 {/* Error Retry Button */}
                 {msg.isError && lastFailedQuery && (
@@ -539,7 +576,7 @@ export default function TravelAssistantModal({
                   style={{ animationDelay: "300ms" }}
                 />
                 <span className="text-xs text-secondary-500 font-medium ml-1">
-                  Searching official tour database...
+                  AI Assistant is thinking...
                 </span>
               </div>
             </div>
@@ -577,7 +614,7 @@ export default function TravelAssistantModal({
           </form>
           <div className="flex items-center justify-between text-[10px] text-secondary-400 mt-1.5 px-1">
             <span>Accurate answers directly from our official database</span>
-            <span>Rule-Based Assistant</span>
+            <span>Full Hybrid AI Assistant</span>
           </div>
         </div>
       </motion.div>

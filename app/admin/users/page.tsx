@@ -209,8 +209,8 @@ export default function AdminUsersPage() {
         </div>
       ) : (
         <div className="bg-white rounded-3xl border border-secondary-200/80 shadow-xs overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+          <div className="overflow-x-auto -mx-2 sm:mx-0 px-2 sm:px-0">
+            <table className="w-full text-left text-xs min-w-[650px]">
               <thead>
                 <tr className="bg-secondary-50 border-b border-secondary-100 text-[11px] font-bold text-secondary-500 uppercase tracking-wider">
                   <th className="py-4 px-6">Nama & Email</th>
@@ -266,23 +266,27 @@ export default function AdminUsersPage() {
                       <td className="py-4 px-6 text-secondary-500">
                         {new Date(u.createdAt).toLocaleDateString("id-ID")}
                       </td>
-                      <td className="py-4 px-6 text-right space-x-2 whitespace-nowrap">
-                        <button
-                          onClick={() => openEditModal(u)}
-                          className="p-2 rounded-xl bg-primary-100 hover:bg-primary-200 text-primary-800 inline-block transition cursor-pointer"
-                          title="Sunting Akun"
-                        >
-                          <Edit3 className="w-4 h-4" />
-                        </button>
-                        {!isSelf && (
+                      <td className="py-4 px-6 text-right whitespace-nowrap align-middle">
+                        <div className="inline-flex items-center justify-end gap-1.5">
                           <button
-                            onClick={() => handleDelete(u.id, u.name)}
-                            className="p-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 transition cursor-pointer"
-                            title="Hapus Akun"
+                            type="button"
+                            onClick={() => openEditModal(u)}
+                            className="w-8 h-8 rounded-xl bg-primary-100 hover:bg-primary-200 text-primary-800 hover:text-primary-950 inline-flex items-center justify-center transition cursor-pointer shrink-0"
+                            title="Sunting Akun"
                           >
-                            <Trash2 className="w-4 h-4" />
+                            <Edit3 className="w-4 h-4 shrink-0" />
                           </button>
-                        )}
+                          {!isSelf && (
+                            <button
+                              type="button"
+                              onClick={() => handleDelete(u.id, u.name)}
+                              className="w-8 h-8 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700 inline-flex items-center justify-center transition cursor-pointer shrink-0"
+                              title="Hapus Akun"
+                            >
+                              <Trash2 className="w-4 h-4 shrink-0" />
+                            </button>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   );

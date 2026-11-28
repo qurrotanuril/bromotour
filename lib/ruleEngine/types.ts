@@ -19,7 +19,13 @@ export type ChatbotIntent =
   | "FAQ_QUESTION"
   | "CONTACT_SUPPORT"
   | "AMBIGUOUS_CLARIFICATION"
-  | "OUT_OF_SCOPE";
+  | "OUT_OF_SCOPE"
+  | "CORRECTION_LANGUAGE"
+  | "GENERAL_KNOWLEDGE_IJEN"
+  | "GENERAL_KNOWLEDGE_BLUE_FIRE"
+  | "GENERAL_KNOWLEDGE_LOCATION"
+  | "SAFETY_INFO"
+  | "WEATHER_INFO";
 
 export interface ConversationContext {
   lastPackageId?: string;

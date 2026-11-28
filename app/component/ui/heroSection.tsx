@@ -1,161 +1,279 @@
 'use client';
 
+import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowLeft, ArrowRight, Compass } from 'lucide-react';
-import { FaWhatsapp } from 'react-icons/fa';
-import { AnimatePresence, motion } from 'framer-motion';
-import { useEffect, useState } from 'react';
-import { defaultHeroStats, defaultDestinations } from '../../lib/destinationsStorage';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  ArrowRight,
+  Play,
+  Calendar,
+  Users,
+  MapPin,
+  ChevronDown,
+  X,
+  Compass,
+} from 'lucide-react';
 import { useBookingModal } from '@/lib/bookingModalStore';
 
 export default function HeroSection() {
   const { openBookingModal } = useBookingModal();
-  const [destinations, setDestinations] = useState<any[]>(defaultDestinations);
-  const [activeDestination, setActiveDestination] = useState(0);
+  const [pickup, setPickup] = useState('Malang');
+  const [date, setDate] = useState('');
+  const [guests, setGuests] = useState(2);
+  const [videoOpen, setVideoOpen] = useState(false);
 
-  useEffect(() => {
-    fetch('/api/destinations')
-      .then((res) => res.json())
-      .then((data) => {
-        if (data.success && data.destinations && data.destinations.length > 0) {
-          setDestinations(data.destinations);
-        }
-      })
-      .catch(() => {});
-  }, []);
+  const todayStr = new Date().toISOString().split('T')[0];
 
-  const destList = destinations.length > 0 ? destinations : defaultDestinations;
-  const destination = destList[activeDestination % destList.length] || defaultDestinations[0];
-
-  const changeDestination = (direction: number) => {
-    setActiveDestination((current) => (current + direction + destList.length) % destList.length);
+  const handleQuickBook = (e: React.FormEvent) => {
+    e.preventDefault();
+    openBookingModal({
+      pickupLocation: `${pickup} City / Hotel`,
+      tourDate: date || todayStr,
+      participants: guests,
+    });
   };
 
-  useEffect(() => {
-    if (destList.length <= 1) return;
-    const autoplay = window.setInterval(() => {
-      setActiveDestination((current) => (current + 1) % destList.length);
-    }, 5000);
-    return () => window.clearInterval(autoplay);
-  }, [destList.length]);
-
   return (
-    <section
-      id="hero"
-      className="group relative isolate overflow-hidden bg-secondary-50 px-5 pb-16 pt-28 sm:px-8 sm:pb-20 sm:pt-32 lg:-mt-16 lg:h-screen lg:px-12 lg:pb-6 lg:pt-24"
-    >
-      <div className="pointer-events-none absolute right-0 top-0 -z-10 hidden h-136 w-1/2 rounded-bl-[8rem] bg-primary-50 lg:block" />
-
-      <div className="mx-auto grid max-w-7xl items-center gap-8 lg:grid-cols-[1.08fr_0.92fr] lg:gap-12">
-        <motion.div
-          initial={{ opacity: 0, x: -32, y: 15 }}
-          animate={{ opacity: 1, x: 0, y: 0 }}
-          transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-          className="relative z-10 max-w-xl text-center sm:text-left mx-auto sm:mx-0"
-        >
-          <h1 className="text-3xl font-black leading-tight tracking-tight text-secondary-950 sm:text-5xl lg:text-5xl">
-            Explore Mount Ijen and <span translate="no" className="notranslate">Banyuwangi</span>.
-          </h1>
-          <p className="mt-4 max-w-md mx-auto sm:mx-0 text-sm leading-relaxed text-secondary-700 sm:text-base">
-            Discover the wild wonders of East Java alongside licensed local guides who know when to pause, trek, and immerse you in the magical Blue Fire phenomenon.
-          </p>
-
-          <div className="mt-5 flex flex-wrap items-center justify-center sm:justify-start gap-3">
-            <Link href="/packages" className="inline-flex items-center gap-2 rounded-full bg-primary-500 px-6 py-3.5 text-sm font-bold text-secondary-950 transition hover:-translate-y-0.5 hover:bg-primary-400 hover:shadow-lg hover:shadow-primary-500/20">
-              Explore Tour Packages <ArrowRight className="h-4 w-4" />
-            </Link>
-            <button
-              type="button"
-              onClick={() => openBookingModal()}
-              className="inline-flex items-center gap-2 rounded-full border border-secondary-300 bg-white/70 px-5 py-3.5 text-sm font-bold text-secondary-800 transition hover:border-[#25D366] hover:bg-white hover:text-[#25D366] cursor-pointer"
-            >
-              <FaWhatsapp className="h-4 w-4 text-[#25D366]" /> Chat on WhatsApp
-            </button>
-          </div>
-
-          {/* Trust Badges */}
-          <div className="mt-4 flex flex-wrap items-center justify-center sm:justify-start gap-2.5 text-[11px] font-semibold text-secondary-600">
-            <button
-              type="button"
-              onClick={() => window.dispatchEvent(new CustomEvent('open-ai-assistant'))}
-              className="px-3 py-1 rounded-full bg-primary-100/80 border border-primary-300 text-secondary-900 shadow-2xs hover:bg-primary-200 transition cursor-pointer flex items-center gap-1.5"
-            >
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              <span className="font-bold text-secondary-950">AI Travel Assistant (Live)</span>
-            </button>
-            <span className="px-3 py-1 rounded-full bg-white border border-secondary-200 shadow-2xs">✓ Licensed Local Guides</span>
-            <span className="px-3 py-1 rounded-full bg-white border border-secondary-200 shadow-2xs">✓ Free Gas Masks & Headlamps</span>
-            <span className="px-3 py-1 rounded-full bg-white border border-secondary-200 shadow-2xs">✓ 24/7 WhatsApp Support</span>
-          </div>
-
-          <div className="mx-auto mt-7 grid max-w-lg grid-cols-3 gap-4 border-t border-secondary-200 pt-4 text-center sm:text-left sm:mx-0">
-            {defaultHeroStats.map((stat) => (
-              <div key={stat.value}>
-                <p className="text-xl font-black text-secondary-950 sm:text-2xl">{stat.value}</p>
-                <p className="mt-1 max-w-24 mx-auto sm:mx-0 text-[10px] leading-relaxed text-secondary-600 sm:text-xs">{stat.label}</p>
-              </div>
-            ))}
-          </div>
-
-        </motion.div>
-
-        <motion.div
-          initial={{ opacity: 0, scale: 0.96, x: 24, y: 25 }}
-          animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
-          whileHover={{ scale: 1.015 }}
-          transition={{ duration: 0.8, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-          className="relative h-80 sm:h-112 lg:h-[min(72svh,38rem)]"
-        >
-          <div className="absolute inset-0 rounded-[2.5rem] bg-secondary-100 sm:rounded-[3.5rem]" />
-          <div className="absolute -bottom-4 -left-4 -z-10 h-32 w-32 rounded-4xl bg-primary-200 sm:-bottom-6 sm:-left-6" />
-          <div className="absolute -right-3 top-8 z-20 flex items-center gap-2 rounded-full border border-white/70 bg-white/90 px-4 py-3 text-xs font-bold text-secondary-950 shadow-xl shadow-secondary-950/10 backdrop-blur sm:-right-5 sm:top-14">
-            <Compass className="h-4 w-4 text-primary-600" /> Local guide, real stories
-          </div>
-          <div className="absolute inset-3 overflow-hidden rounded-[2.2rem] sm:inset-5 sm:rounded-[3rem]">
-            <AnimatePresence mode="wait" initial={false}>
-              <motion.div
-                key={destination.name}
-                drag="x"
-                dragConstraints={{ left: 0, right: 0 }}
-                dragElastic={0.18}
-                onDragEnd={(_, info) => {
-                  if (Math.abs(info.offset.x) > 70 || Math.abs(info.velocity.x) > 400) {
-                    changeDestination(info.offset.x < 0 ? 1 : -1);
-                  }
-                }}
-                initial={{ opacity: 0, x: 70 }}
-                animate={{ opacity: 1, x: 0 }}
-                exit={{ opacity: 0, x: -70 }}
-                transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                className="absolute inset-0 cursor-grab active:cursor-grabbing"
-              >
-                <Image
-                  src={destination.image}
-                  alt={`${destination.name}, Banyuwangi travel destination`}
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 60vw"
-                  className="pointer-events-none object-cover object-center"
-                />
-              </motion.div>
-            </AnimatePresence>
-          </div>
-          <div className="absolute bottom-8 right-8 z-20 flex gap-2 sm:bottom-12 sm:right-12">
-            <button type="button" onClick={() => changeDestination(-1)} aria-label="Previous destination" className="flex h-9 w-9 items-center justify-center rounded-full border border-white/50 bg-secondary-950/70 text-white backdrop-blur transition hover:bg-primary-500 hover:text-secondary-950">
-              <ArrowLeft className="h-4 w-4" />
-            </button>
-            <button type="button" onClick={() => changeDestination(1)} aria-label="Next destination" className="flex h-9 w-9 items-center justify-center rounded-full border border-white/50 bg-secondary-950/70 text-white backdrop-blur transition hover:bg-primary-500 hover:text-secondary-950">
-              <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
-          <div className="absolute bottom-8 left-8 z-20 max-w-52 rounded-2xl bg-secondary-950/90 p-4 text-white shadow-2xl sm:bottom-12 sm:left-12">
-            <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-primary-300"><span translate="no" className="notranslate">Banyuwangi</span>{' '}destination</p>
-            <p className="mt-1 text-[10px] font-bold uppercase tracking-[0.18em] text-primary-300">{destination.name}</p>
-            <p className="mt-1 text-sm font-bold leading-snug">{destination.description}</p>
-          </div>
-        </motion.div>
+    <section className="relative min-h-[92vh] lg:min-h-[96vh] flex items-center bg-[#17191C] text-white overflow-hidden pt-28 pb-24 lg:pb-28">
+      {/* Full-bleed Panoramic Mount Bromo Sunrise Photograph */}
+      <div className="absolute inset-0 z-0">
+        <Image
+          src="/images/bromo/bromo-hero-sunrise.jpg"
+          alt="Panoramic golden sunrise over Mount Bromo, Mount Batok, and Mount Semeru in East Java"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center scale-[1.02]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-r from-[#17191C]/90 via-[#17191C]/65 to-[#17191C]/45" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#17191C] via-transparent to-[#17191C]/50" />
       </div>
+
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-end">
+          {/* Editorial Headline & CTAs */}
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, ease: 'easeOut' }}
+            className="lg:col-span-7 xl:col-span-8"
+          >
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md text-xs font-semibold tracking-wider uppercase text-primary-300 mb-6">
+              <span className="w-2 h-2 rounded-full bg-primary-500 animate-pulse" />
+              Tengger Caldera • East Java, Indonesia
+            </div>
+
+            <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl xl:text-[4.25rem] font-extrabold tracking-tight leading-[1.08] text-white mb-6">
+              Explore the{' '}
+              <span className="font-editorial italic font-normal text-primary-400">
+                Majestic
+              </span>{' '}
+              <br className="hidden sm:block" />
+              <span className="text-primary-500">Mount Bromo</span>
+            </h1>
+
+            <p className="text-base sm:text-lg text-white/85 max-w-2xl leading-relaxed mb-8">
+              Witness breathtaking sunrises, vast seas of sand, and unforgettable 4WD jeep adventures in the heart of East Java with licensed local expedition guides.
+            </p>
+
+            <div className="flex flex-wrap items-center gap-4">
+              <Link
+                href="/packages"
+                className="inline-flex items-center gap-2.5 px-7 py-4 rounded-full bg-primary-500 hover:bg-primary-600 text-white font-bold text-sm sm:text-base transition-all shadow-lg hover:translate-y-[-1px]"
+              >
+                <span>Explore Tour Packages</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+
+              <button
+                type="button"
+                onClick={() => setVideoOpen(true)}
+                className="inline-flex items-center gap-3 px-6 py-4 rounded-full bg-white/10 hover:bg-white/20 border border-white/25 backdrop-blur-md text-white font-semibold text-sm sm:text-base transition-all cursor-pointer"
+              >
+                <span className="w-7 h-7 rounded-full bg-primary-500 flex items-center justify-center text-white">
+                  <Play className="w-3.5 h-3.5 fill-current ml-0.5" />
+                </span>
+                <span>Watch Video</span>
+              </button>
+            </div>
+          </motion.div>
+
+          {/* Floating Trip Search / Quick Reservation Panel */}
+          <motion.div
+            initial={{ opacity: 0, y: 28 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.75, delay: 0.15, ease: 'easeOut' }}
+            className="lg:col-span-5 xl:col-span-4"
+          >
+            <form
+              onSubmit={handleQuickBook}
+              className="rounded-3xl bg-[#22252A]/90 backdrop-blur-xl border border-white/15 p-6 shadow-2xl"
+            >
+              <div className="flex items-center justify-between mb-5">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary-400">
+                    Quick Expedition Planner
+                  </p>
+                  <h2 className="font-heading text-lg font-bold text-white mt-0.5">
+                    Reserve Your 4WD Jeep
+                  </h2>
+                </div>
+                <div className="w-10 h-10 rounded-xl bg-primary-500/15 border border-primary-500/30 flex items-center justify-center text-primary-400">
+                  <Compass className="w-5 h-5" />
+                </div>
+              </div>
+
+              <div className="space-y-3.5">
+                <div>
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/70 mb-1.5">
+                    Pickup City
+                  </label>
+                  <div className="relative">
+                    <MapPin className="w-4 h-4 text-primary-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    <select
+                      value={pickup}
+                      onChange={(e) => setPickup(e.target.value)}
+                      className="w-full h-11 pl-10 pr-4 rounded-xl bg-[#17191C] border border-white/15 text-sm text-white focus:outline-none focus:border-primary-500"
+                    >
+                      <option value="Malang">Malang City / Station</option>
+                      <option value="Surabaya">Surabaya Airport / Hotel</option>
+                      <option value="Probolinggo">Probolinggo / Cemoro Lawang</option>
+                      <option value="Banyuwangi">Banyuwangi / Ijen Overland</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/70 mb-1.5">
+                      Departure Date
+                    </label>
+                    <div className="relative">
+                      <Calendar className="w-4 h-4 text-primary-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <input
+                        type="date"
+                        min={todayStr}
+                        value={date}
+                        onChange={(e) => setDate(e.target.value)}
+                        className="w-full h-11 pl-10 pr-3 rounded-xl bg-[#17191C] border border-white/15 text-sm text-white focus:outline-none focus:border-primary-500"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/70 mb-1.5">
+                      Travelers
+                    </label>
+                    <div className="relative">
+                      <Users className="w-4 h-4 text-primary-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      <select
+                        value={guests}
+                        onChange={(e) => setGuests(Number(e.target.value))}
+                        className="w-full h-11 pl-10 pr-3 rounded-xl bg-[#17191C] border border-white/15 text-sm text-white focus:outline-none focus:border-primary-500"
+                      >
+                        {[1, 2, 3, 4, 5, 6, 8, 10].map((num) => (
+                          <option key={num} value={num}>
+                            {num} {num === 1 ? 'Guest' : 'Guests'}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <button
+                  type="submit"
+                  className="w-full h-12 mt-1 rounded-xl bg-primary-500 hover:bg-primary-600 text-white font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <span>Check Availability</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+              </div>
+
+              <p className="text-[11px] text-white/60 text-center mt-3.5">
+                Instant confirmation • Free reschedule up to 48h prior
+              </p>
+            </form>
+          </motion.div>
+        </div>
+      </div>
+
+      {/* Scroll Indicator */}
+      <a
+        href="#highlights"
+        aria-label="Scroll to experience highlights"
+        className="hidden sm:flex absolute bottom-16 left-1/2 -translate-x-1/2 z-10 flex-col items-center gap-1 text-white/65 hover:text-primary-400 transition"
+      >
+        <span className="text-[10px] font-bold uppercase tracking-[0.22em]">Scroll</span>
+        <ChevronDown className="w-4 h-4 animate-bounce" />
+      </a>
+
+      {/* Expedition Reel / Preview Modal */}
+      <AnimatePresence>
+        {videoOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-[100] bg-[#17191C]/90 backdrop-blur-md flex items-center justify-center p-4"
+            onClick={() => setVideoOpen(false)}
+          >
+            <motion.div
+              initial={{ scale: 0.95, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.95, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-3xl rounded-3xl overflow-hidden bg-[#22252A] border border-white/15 shadow-2xl"
+            >
+              <button
+                type="button"
+                onClick={() => setVideoOpen(false)}
+                aria-label="Close video preview"
+                className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-[#17191C]/80 text-white hover:bg-primary-500 transition flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+
+              <div className="relative aspect-video w-full">
+                <Image
+                  src="/images/bromo/bromo-penanjakan.jpg"
+                  alt="Mount Bromo Penanjakan sunrise expedition preview"
+                  fill
+                  className="object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#17191C] via-[#17191C]/30 to-transparent flex flex-col justify-end p-6 sm:p-8">
+                  <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary-400 mb-2">
+                    Mount Bromo Expedition Reel
+                  </span>
+                  <h3 className="font-heading text-2xl sm:text-3xl font-extrabold text-white mb-2">
+                    03:30 AM Jeep Ascent to Golden Dawn
+                  </h3>
+                  <p className="text-sm text-white/80 max-w-xl mb-5">
+                    Experience the full circuit from Mount Penanjakan&apos;s 2,770m ridge across the volcanic Sea of Sand to the smoking Bromo crater rim and emerald Savanna Teletubbies.
+                  </p>
+                  <div className="flex flex-wrap gap-3">
+                    <Link
+                      href="/packages"
+                      onClick={() => setVideoOpen(false)}
+                      className="px-6 py-2.5 rounded-full bg-primary-500 hover:bg-primary-600 text-white text-sm font-bold transition"
+                    >
+                      Explore All Packages
+                    </Link>
+                    <Link
+                      href="/gallery"
+                      onClick={() => setVideoOpen(false)}
+                      className="px-6 py-2.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-sm font-semibold border border-white/20 transition"
+                    >
+                      Open Photo Gallery
+                    </Link>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </section>
   );
 }

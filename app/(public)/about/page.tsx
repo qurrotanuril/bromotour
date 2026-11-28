@@ -1,107 +1,160 @@
-import React from 'react';
-import {
-  ShieldCheck, Map, HeartHandshake, Award
-} from 'lucide-react';
-import { defaultFeatures } from '../../lib/featuresStorage';
-import FaqSection from '@/app/component/ui/faqSection';
-import FinalCta from '@/app/component/ui/finalCta';
+'use client';
 
-const iconMap = {
-  Map: <Map size={32} className="text-secondary-600" />,
-  Award: <Award size={32} className="text-primary-600" />,
-  HeartHandshake: <HeartHandshake size={32} className="text-secondary-600" />,
-  ShieldCheck: <ShieldCheck size={32} className="text-primary-600" />
-};
+import Image from 'next/image';
+import Link from 'next/link';
+import { Mountain, ShieldCheck, Truck, Compass, HeartHandshake, ArrowRight } from 'lucide-react';
+import { useBookingModal } from '@/lib/bookingModalStore';
+
+const VALUES = [
+  {
+    icon: Compass,
+    title: 'Authentic Local Expertise',
+    desc: 'Our guides and 4WD jeep drivers live around the Tengger Caldera and know every sunrise ridge, ash trail, and hidden viewpoint.',
+  },
+  {
+    icon: Truck,
+    title: 'Reliable 4WD Fleet',
+    desc: 'Well-maintained Toyota Land Cruisers and private air-conditioned transfers ensure safe, comfortable travel across mountain terrain.',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Transparent Operations',
+    desc: 'Clear itineraries, official National Park entry tickets, and straightforward pricing with zero surprise fees.',
+  },
+  {
+    icon: HeartHandshake,
+    title: 'Respect for Tengger Culture',
+    desc: 'We partner directly with local Cemoro Lawang families and highland communities to support sustainable mountain tourism.',
+  },
+];
 
 export default function AboutPage() {
-  return (
-    <div className="text-secondary-950 bg-secondary-50 min-h-screen">
+  const { openBookingModal } = useBookingModal();
 
-      {/* HERO SECTION */}
-      <section className="relative h-[50vh] min-h-[400px] flex items-center justify-center text-center">
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url('/images/HeroSection.webp')" }}
-        >
-          <div className="absolute inset-0 bg-secondary-950/70"></div>
+  return (
+    <div className="min-h-screen bg-[#FCFAF6] dark:bg-[#17191C]">
+      {/* Hero */}
+      <section className="relative pt-32 pb-20 bg-[#17191C] text-white overflow-hidden">
+        <div className="absolute inset-0">
+          <Image
+            src="/images/bromo/tengger-village.jpg"
+            alt="Cemoro Lawang highland village at Mount Bromo"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover opacity-45"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#17191C]/80 via-[#17191C]/65 to-[#17191C]" />
         </div>
 
-        <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 w-full mt-16">
-          <h1 className="text-4xl md:text-5xl font-black text-white mb-4 leading-tight">
-            Our Journey & Story
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-primary-500/20 border border-primary-500/35 text-primary-300 text-xs font-bold uppercase tracking-[0.18em] mb-4">
+            <Mountain className="w-3.5 h-3.5" />
+            About Mount Bromo Trip
+          </span>
+          <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight max-w-3xl">
+            Guiding Travelers Across the{' '}
+            <span className="font-editorial italic font-normal text-primary-400">
+              Tengger Caldera
+            </span>
           </h1>
-          <p className="text-lg text-white/80 max-w-2xl mx-auto">
-            Bringing you closer to the magical wonders of Mount Ijen and East Java's eastern frontier with safety, comfort, and authenticity.
+          <p className="text-base sm:text-lg text-white/80 max-w-2xl mt-4 leading-relaxed">
+            Dedicated to crafting safe, memorable, and deeply authentic Mount Bromo and East Java adventures for international travelers.
           </p>
         </div>
       </section>
 
-      {/* MAIN CONTENT */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 space-y-20">
-
-        {/* STORY & VISION SECTION */}
-        <section className="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-          <div className="order-2 lg:order-1 space-y-6">
-            <h2 className="text-3xl font-black text-secondary-950">
-              More Than Just <span className="text-primary-600">Tour Guides</span>
+      {/* Editorial Intro */}
+      <section className="py-16 lg:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+          <div className="lg:col-span-6 space-y-5">
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary-600 dark:text-primary-400">
+              Who We Are
+            </span>
+            <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-secondary-950 dark:text-white leading-tight">
+              A Local Expedition Team Built Around{' '}
+              <span className="text-primary-500">Mount Bromo</span>
             </h2>
-            <p className="text-secondary-700 leading-relaxed">
-              Based in <span translate="no" className="notranslate">Banyuwangi</span>, Ijen Tour was founded out of a deep passion for our local volcanic landscapes and a desire to share them with travelers worldwide. We are not just a travel agency; we are local residents who know every trail, sunrise vantage, and historic story behind Mount Ijen.
+            <p className="text-secondary-600 dark:text-secondary-400 leading-relaxed">
+              Mount Bromo Trip connects international travelers with the dramatic volcanic landscapes of East Java. From pre-dawn 4WD Land Cruiser ascents up Mount Penanjakan to quiet walks across the Sea of Sand and Savanna Teletubbies, every itinerary is designed for comfort, timing, and safety.
             </p>
-            <p className="text-secondary-700 leading-relaxed">
-              Our vision is to deliver authentic and sustainable eco-tourism experiences. We are dedicated to empowering local communities—including sulfur miners and licensed regional guides—while protecting Mount Ijen's fragile volcanic environment for generations to come.
+            <p className="text-secondary-600 dark:text-secondary-400 leading-relaxed">
+              Whether you are departing from Surabaya, Malang, Probolinggo, or continuing overland across East Java, our responsive team handles logistics seamlessly so you can focus on the sunrise.
             </p>
-            <div className="grid grid-cols-2 gap-6 pt-4">
-              <div className="border-l-4 border-primary-500 pl-4">
-                <p className="text-3xl font-black text-secondary-950">5+</p>
-                <p className="text-sm text-secondary-600 font-medium">Years Experience</p>
-              </div>
-              <div className="border-l-4 border-secondary-500 pl-4">
-                <p className="text-3xl font-black text-secondary-950">2K+</p>
-                <p className="text-sm text-secondary-600 font-medium">Happy Travelers</p>
-              </div>
+            <div className="pt-3 flex flex-wrap gap-3">
+              <Link
+                href="/packages"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary-500 hover:bg-primary-600 text-white text-sm font-bold transition"
+              >
+                <span>Explore Tour Packages</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <button
+                type="button"
+                onClick={() => openBookingModal()}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-secondary-200 dark:border-[#32363E] bg-white dark:bg-[#22252A] text-secondary-950 dark:text-white text-sm font-bold hover:border-primary-500 transition cursor-pointer"
+              >
+                Plan Your Trip
+              </button>
             </div>
           </div>
 
-          <div className="order-1 lg:order-2">
-            <div className="relative rounded-3xl overflow-hidden shadow-xl aspect-[4/3] border border-secondary-100 bg-secondary-100">
-              <img
-                src="/images/ijen-expedition-tour.webp"
-                alt="Mount Ijen trekking"
-                className="w-full h-full object-cover"
+          <div className="lg:col-span-6 grid grid-cols-2 gap-4">
+            <div className="relative aspect-[3/4] rounded-3xl overflow-hidden bg-[#22252A]">
+              <Image
+                src="/images/bromo/bromo-jeep-adventure.jpg"
+                alt="4WD Land Cruiser Jeep at Mount Bromo"
+                fill
+                className="object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-secondary-950/40 to-transparent"></div>
+            </div>
+            <div className="relative aspect-[3/4] rounded-3xl overflow-hidden bg-[#22252A] mt-8">
+              <Image
+                src="/images/bromo/madakaripura-waterfall.jpg"
+                alt="Madakaripura Waterfall in East Java"
+                fill
+                className="object-cover"
+              />
             </div>
           </div>
-        </section>
+        </div>
+      </section>
 
-        {/* WHY CHOOSE US SECTION */}
-        <section className="bg-white rounded-3xl p-8 md:p-12 shadow-sm border border-secondary-100">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-black text-secondary-950 mb-4">Why Choose Us?</h2>
-            <p className="text-secondary-700 max-w-2xl mx-auto">
-              We ensure every detail of your expedition is seamlessly planned, prioritizing safety without compromising the thrill of exploration.
-            </p>
+      {/* Core Values */}
+      <section className="py-16 lg:py-24 bg-[#F7F1E8] dark:bg-[#22252A]">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-2xl mb-12">
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary-600 dark:text-primary-400">
+              Our Principles
+            </span>
+            <h2 className="font-heading text-3xl sm:text-4xl font-extrabold text-secondary-950 dark:text-white mt-2">
+              Why Travelers Trust Us
+            </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-            {defaultFeatures.map((feature) => (
-              <div key={feature.id || feature.title} className="flex flex-col items-center text-center p-4">
-                <div className="w-16 h-16 rounded-2xl bg-secondary-50 flex items-center justify-center mb-4 border border-secondary-200/60 shadow-xs">
-                  {iconMap[feature.iconName] || <ShieldCheck size={32} className="text-primary-600" />}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {VALUES.map((val) => {
+              const Icon = val.icon;
+              return (
+                <div
+                  key={val.title}
+                  className="rounded-3xl bg-white dark:bg-[#17191C] border border-secondary-200 dark:border-[#32363E] p-6"
+                >
+                  <div className="w-11 h-11 rounded-xl bg-primary-500/10 border border-primary-500/20 flex items-center justify-center text-primary-600 dark:text-primary-400 mb-5">
+                    <Icon className="w-5 h-5" />
+                  </div>
+                  <h3 className="font-heading text-lg font-bold text-secondary-950 dark:text-white mb-2">
+                    {val.title}
+                  </h3>
+                  <p className="text-sm text-secondary-500 dark:text-secondary-400 leading-relaxed">
+                    {val.desc}
+                  </p>
                 </div>
-                <h3 className="font-bold text-secondary-950 mb-2">{feature.title}</h3>
-                <p className="text-sm text-secondary-700 leading-relaxed">{feature.description}</p>
-              </div>
-            ))}
+              );
+            })}
           </div>
-        </section>
-
-        {/* FAQ ACCORDION SECTION */}
-        <FaqSection />
-      </main>
-
-      <FinalCta />
+        </div>
+      </section>
     </div>
   );
 }

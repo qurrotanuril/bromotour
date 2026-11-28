@@ -1,156 +1,206 @@
-"use client";
+'use client';
 
-import { ArrowRight, X } from "lucide-react";
-import Link from "next/link";
-import { motion } from "framer-motion";
-import { useEffect, useState } from "react";
-import { defaultStories, storiesStorageKey, type Story } from "../../lib/stories";
+import { useState, useEffect } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { ArrowUpRight, Maximize2, X } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
+
+interface GalleryPhoto {
+  id: string;
+  title: string;
+  image: string;
+  category?: string;
+  caption?: string;
+}
+
+const FALLBACK_GALLERY: GalleryPhoto[] = [
+  {
+    id: 'gal-1',
+    title: 'Golden Dawn Over Mount Bromo & Semeru',
+    image: '/images/bromo/bromo-hero-sunrise.jpg',
+    category: 'Sunrise',
+    caption: 'First light illuminating the Tengger Caldera above the morning sea of clouds.',
+  },
+  {
+    id: 'gal-2',
+    title: '4WD Land Cruiser in the Sea of Sand',
+    image: '/images/bromo/bromo-sea-of-sand.jpg',
+    category: 'Jeep',
+    caption: 'Crossing the volcanic ash desert toward Luhur Poten Temple.',
+  },
+  {
+    id: 'gal-3',
+    title: 'Emerald Hills of Savanna Teletubbies',
+    image: '/images/bromo/bromo-savanna.jpg',
+    category: 'Savanna',
+    caption: 'Lush green meadows tucked behind the volcanic crater rim.',
+  },
+  {
+    id: 'gal-4',
+    title: 'Madakaripura Sacred Canyon',
+    image: '/images/bromo/madakaripura-waterfall.jpg',
+    category: 'Waterfall',
+    caption: 'Sunbeams piercing through the 200-meter waterfall mist.',
+  },
+  {
+    id: 'gal-5',
+    title: 'Crater Rim Sulfur Mist',
+    image: '/images/bromo/bromo-crater-rim.jpg',
+    category: 'Crater',
+    caption: 'Walking along Mount Bromo’s dramatic volcanic ridge.',
+  },
+  {
+    id: 'gal-6',
+    title: 'Cemoro Lawang Twilight',
+    image: '/images/bromo/tengger-village.jpg',
+    category: 'Culture',
+    caption: 'The highland Tenggerese village perched above the caldera.',
+  },
+];
 
 export default function GallerySection() {
-  const [stories, setStories] = useState<Story[]>(defaultStories);
-  const [selectedStory, setSelectedStory] = useState<Story | null>(null);
+  const [items, setItems] = useState<GalleryPhoto[]>(FALLBACK_GALLERY);
+  const [lightboxItem, setLightboxItem] = useState<GalleryPhoto | null>(null);
 
   useEffect(() => {
-    let isMounted = true;
-    const fetchGallery = async () => {
-      try {
-        const res = await fetch('/api/gallery');
-        if (res.ok) {
-          const data = await res.json();
-          if (data.gallery && Array.isArray(data.gallery) && data.gallery.length > 0) {
-            const mapped = data.gallery.map((g: any) => ({
-              id: g.id,
-              title: g.title,
-              category: g.category || 'Landscape',
-              image: g.imageUrl || g.image,
-              location: g.location || 'Kawah Ijen',
-              description: g.description || ''
-            }));
-            if (isMounted) setStories(mapped);
-            return;
-          }
+    fetch('/api/gallery')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && Array.isArray(data.items) && data.items.length > 0) {
+          setItems(data.items.slice(0, 6));
         }
-      } catch (e) {
-        console.warn('Could not fetch /api/gallery, falling back:', e);
-      }
-
-      const stored = window.localStorage.getItem(storiesStorageKey);
-      if (stored && isMounted) {
-        try {
-          setStories(JSON.parse(stored));
-        } catch (error) {
-          console.error("Failed to load gallery from localStorage:", error);
-        }
-      }
-    };
-
-    fetchGallery();
-    return () => {
-      isMounted = false;
-    };
+      })
+      .catch(() => {});
   }, []);
 
-  useEffect(() => {
-    if (!selectedStory) return;
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setSelectedStory(null);
-    };
-
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [selectedStory]);
+  const displayItems = items.slice(0, 6);
 
   return (
-    <motion.section
-      id="gallery"
-      aria-labelledby="gallery-heading"
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.6 }}
-      className="relative w-full overflow-hidden bg-white px-4 py-20 sm:px-8 sm:py-24 lg:py-28"
-    >
-      <div className="relative z-10 mx-auto max-w-7xl">
-        <div className="mb-12 flex flex-col items-center justify-between gap-5 text-center sm:text-left sm:flex-row sm:items-end">
-          <div>
-            <h2 id="gallery-heading" className="text-2xl sm:text-4xl lg:text-5xl font-black leading-tight tracking-tight text-secondary-950">
-              Mount Ijen and Banyuwangi Travel Gallery.
+    <section className="py-20 lg:py-24 bg-[#FCFAF6] dark:bg-[#17191C]">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+          <div className="max-w-2xl">
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary-600 dark:text-primary-400">
+              Immersive Travel Gallery
+            </span>
+            <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-extrabold text-secondary-950 dark:text-white tracking-tight mt-2">
+              Captured Across{' '}
+              <span className="text-primary-500">East Java</span>
             </h2>
           </div>
+
           <Link
             href="/gallery"
-            className="inline-flex items-center gap-2 rounded-full border border-secondary-300 bg-secondary-50 px-5 py-3 text-sm font-bold text-secondary-800 transition hover:border-primary-500 hover:bg-primary-500 hover:text-secondary-950 mx-auto sm:mx-0 shrink-0"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-secondary-200 dark:border-[#32363E] bg-white dark:bg-[#22252A] text-sm font-bold text-secondary-950 dark:text-white hover:border-primary-500 hover:text-primary-600 transition self-start md:self-auto"
           >
-            View all photos
-            <ArrowRight className="h-4 w-4" />
+            <span>View All Gallery</span>
+            <ArrowUpRight className="w-4 h-4" />
           </Link>
         </div>
 
-        {stories.length === 0 ? (
-          <p className="rounded-2xl border border-dashed border-secondary-200 p-12 text-center text-sm text-secondary-500">
-            No gallery photos added yet.
-          </p>
-        ) : (
-          <div className="grid auto-rows-40 grid-cols-2 gap-3 sm:auto-rows-52 sm:grid-cols-4 sm:gap-5">
-            {stories.map((story, index) => (
+        {/* Asymmetrical Editorial Masonry Grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-4 auto-rows-[220px] sm:auto-rows-[240px]">
+          {displayItems.map((item, idx) => {
+            // Asymmetrical spans
+            const spanClass =
+              idx === 0
+                ? 'lg:col-span-6 lg:row-span-2'
+                : idx === 1
+                ? 'lg:col-span-3 lg:row-span-1'
+                : idx === 2
+                ? 'lg:col-span-3 lg:row-span-2'
+                : idx === 3
+                ? 'lg:col-span-3 lg:row-span-1'
+                : idx === 4
+                ? 'lg:col-span-6 lg:row-span-1'
+                : 'lg:col-span-6 lg:row-span-1';
+
+            return (
               <motion.button
+                key={item.id}
                 type="button"
-                onClick={() => setSelectedStory(story)}
-                key={story.id}
-                initial={{ opacity: 0, y: 24 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.2 }}
-                transition={{ duration: 0.45, delay: index * 0.08 }}
-                whileHover={{ y: -6 }}
-                className={`group relative overflow-hidden rounded-3xl bg-secondary-100 text-left cursor-pointer ${index === 0 ? 'col-span-2 row-span-2' : ''} ${index === 1 ? 'sm:col-start-3 sm:row-start-1' : ''} ${index === 2 ? 'sm:col-start-4 sm:row-start-1 sm:row-span-2' : ''} ${index === 3 ? 'sm:col-start-3 sm:row-start-2' : ''}`}
+                initial={{ opacity: 0, scale: 0.98 }}
+                whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true }}
+                transition={{ duration: 0.4, delay: idx * 0.05 }}
+                onClick={() => setLightboxItem(item)}
+                className={`group relative rounded-2xl overflow-hidden bg-[#22252A] text-left cursor-pointer ${spanClass}`}
               >
-                {story.image ? (
-                  <img
-                    src={story.image}
-                    onError={(e) => { (e.target as HTMLImageElement).src = '/images/pkg-bluefire.png'; }}
-                    alt={`${story.title} - Banyuwangi travel gallery`}
-                    className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
-                  />
-                ) : (
-                  <div className="flex h-full items-center justify-center p-4 text-center text-xs text-secondary-400">No image available</div>
-                )}
-                <div className="absolute inset-0 flex items-end bg-linear-to-t from-secondary-950/80 via-transparent to-transparent p-4 opacity-90 transition group-hover:from-secondary-950/90 sm:p-5">
-                  <div>
-                    <p className="mb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-primary-300"><span translate="no" className="notranslate">Banyuwangi</span></p>
-                    <h3 className="text-sm font-bold text-white sm:text-base">{story.title}</h3>
-                  </div>
+                <Image
+                  src={item.image}
+                  alt={item.title}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 50vw"
+                  className="object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#17191C]/85 via-transparent to-transparent opacity-80 group-hover:opacity-100 transition-opacity" />
+
+                <div className="absolute top-3.5 right-3.5 w-9 h-9 rounded-full bg-[#17191C]/60 backdrop-blur-md text-white flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                  <Maximize2 className="w-4 h-4" />
                 </div>
-                <span className="absolute right-4 top-4 rounded-full bg-white/85 px-3 py-1 text-[10px] font-bold text-secondary-950 opacity-0 backdrop-blur transition group-hover:opacity-100">
-                  View photo
-                </span>
+
+                <div className="absolute inset-x-0 bottom-0 p-4 sm:p-5">
+                  {item.category && (
+                    <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-primary-400 mb-1">
+                      {item.category}
+                    </span>
+                  )}
+                  <h3 className="font-heading text-sm sm:text-base font-bold text-white line-clamp-1">
+                    {item.title}
+                  </h3>
+                </div>
               </motion.button>
-            ))}
-          </div>
-        )}
+            );
+          })}
+        </div>
       </div>
 
-      {selectedStory && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-5 backdrop-blur-sm" onClick={() => setSelectedStory(null)}>
-          <motion.div initial={{ opacity: 0, scale: 0.94 }} animate={{ opacity: 1, scale: 1 }} className="relative max-h-[90vh] w-full max-w-4xl overflow-hidden rounded-3xl bg-secondary-950 text-white shadow-2xl border border-secondary-800" onClick={(event) => event.stopPropagation()}>
-            <button type="button" onClick={() => setSelectedStory(null)} aria-label="Close photo" className="absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-secondary-950 transition hover:bg-primary-500 cursor-pointer">
-              <X className="h-5 w-5" />
-            </button>
-            {selectedStory.image && (
-              <img
-                src={selectedStory.image}
-                onError={(e) => { (e.target as HTMLImageElement).src = '/images/pkg-bluefire.png'; }}
-                alt={`${selectedStory.title} - Mount Ijen Banyuwangi travel photo`}
-                className="max-h-[75vh] w-full object-contain"
-              />
-            )}
-            <div className="px-5 py-4">
-              <h3 className="font-bold text-white text-lg">{selectedStory.title}</h3>
-              <p className="mt-1 text-xs text-secondary-300"><span translate="no" className="notranslate">Banyuwangi</span>, East Java</p>
+      {/* Lightbox Modal */}
+      <AnimatePresence>
+        {lightboxItem && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={() => setLightboxItem(null)}
+            className="fixed inset-0 z-[100] bg-[#17191C]/95 backdrop-blur-md flex items-center justify-center p-4"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative max-w-4xl w-full rounded-3xl overflow-hidden bg-[#22252A] border border-white/15 shadow-2xl"
+            >
+              <button
+                type="button"
+                onClick={() => setLightboxItem(null)}
+                aria-label="Close lightbox"
+                className="absolute top-4 right-4 z-10 w-10 h-10 rounded-full bg-[#17191C]/80 text-white hover:bg-primary-500 transition flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+              <div className="relative aspect-[16/10] w-full bg-black">
+                <Image
+                  src={lightboxItem.image}
+                  alt={lightboxItem.title}
+                  fill
+                  className="object-contain"
+                />
+              </div>
+              <div className="p-5 sm:p-6">
+                <span className="text-xs font-bold uppercase tracking-wider text-primary-400">
+                  {lightboxItem.category || 'Mount Bromo'}
+                </span>
+                <h3 className="font-heading text-xl font-bold text-white mt-1">
+                  {lightboxItem.title}
+                </h3>
+                {lightboxItem.caption && (
+                  <p className="text-sm text-secondary-400 mt-1">{lightboxItem.caption}</p>
+                )}
+              </div>
             </div>
           </motion.div>
-        </div>
-      )}
-    </motion.section>
+        )}
+      </AnimatePresence>
+    </section>
   );
 }

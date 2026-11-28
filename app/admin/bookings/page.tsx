@@ -229,8 +229,8 @@ export default function AdminBookingsPage() {
         </div>
       ) : (
         <div className="bg-white rounded-3xl border border-secondary-200/80 shadow-xs overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+          <div className="overflow-x-auto -mx-2 sm:mx-0 px-2 sm:px-0">
+            <table className="w-full text-left text-xs min-w-[720px]">
               <thead>
                 <tr className="bg-secondary-50 border-b border-secondary-100 text-[11px] font-bold text-secondary-500 uppercase tracking-wider">
                   <th className="py-4 px-6">Code & Customer</th>
@@ -319,45 +319,52 @@ export default function AdminBookingsPage() {
                           {b.status}
                         </span>
                       </td>
-                      <td className="py-4 px-6 text-right space-x-1.5 whitespace-nowrap">
-                        {b.status === "PENDING" && (
+                      <td className="py-4 px-6 text-right whitespace-nowrap align-middle">
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          {b.status === "PENDING" && (
+                            <button
+                              type="button"
+                              onClick={() => handleUpdateStatus(b.id, "CONFIRMED")}
+                              className="px-2.5 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-xl font-bold text-[10px] inline-flex items-center justify-center transition cursor-pointer shadow-2xs"
+                            >
+                              Confirm
+                            </button>
+                          )}
+                          {b.status === "CONFIRMED" && (
+                            <button
+                              type="button"
+                              onClick={() => handleUpdateStatus(b.id, "COMPLETED")}
+                              className="px-2.5 py-1.5 bg-blue-500 hover:bg-blue-600 text-white rounded-xl font-bold text-[10px] inline-flex items-center justify-center transition cursor-pointer shadow-2xs"
+                            >
+                              Complete
+                            </button>
+                          )}
+                          {b.status !== "CANCELLED" && (
+                            <button
+                              type="button"
+                              onClick={() => handleUpdateStatus(b.id, "CANCELLED")}
+                              className="px-2.5 py-1.5 bg-secondary-100 hover:bg-red-50 hover:text-red-600 text-secondary-700 rounded-xl font-bold text-[10px] inline-flex items-center justify-center transition cursor-pointer"
+                            >
+                              Cancel
+                            </button>
+                          )}
                           <button
-                            onClick={() => handleUpdateStatus(b.id, "CONFIRMED")}
-                            className="px-2.5 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-lg font-bold text-[10px] transition cursor-pointer"
+                            type="button"
+                            onClick={() => setSelectedBooking(b)}
+                            className="w-8 h-8 rounded-xl bg-secondary-100 hover:bg-secondary-200 text-secondary-700 hover:text-secondary-950 inline-flex items-center justify-center transition cursor-pointer shrink-0"
+                            title="Lihat Rincian & Kelola Biaya"
                           >
-                            Confirm
+                            <Eye className="w-4 h-4 shrink-0" />
                           </button>
-                        )}
-                        {b.status === "CONFIRMED" && (
                           <button
-                            onClick={() => handleUpdateStatus(b.id, "COMPLETED")}
-                            className="px-2.5 py-1.5 bg-blue-500 hover:bg-blue-600 text-white rounded-lg font-bold text-[10px] transition cursor-pointer"
+                            type="button"
+                            onClick={() => handleDelete(b.id, b.bookingCode)}
+                            className="w-8 h-8 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700 inline-flex items-center justify-center transition cursor-pointer shrink-0"
+                            title="Hapus Reservasi"
                           >
-                            Complete
+                            <Trash2 className="w-4 h-4 shrink-0" />
                           </button>
-                        )}
-                        {b.status !== "CANCELLED" && (
-                          <button
-                            onClick={() => handleUpdateStatus(b.id, "CANCELLED")}
-                            className="px-2.5 py-1.5 bg-secondary-100 hover:bg-red-50 hover:text-red-600 text-secondary-700 rounded-lg font-bold text-[10px] transition cursor-pointer"
-                          >
-                            Cancel
-                          </button>
-                        )}
-                        <button
-                          onClick={() => setSelectedBooking(b)}
-                          className="p-1.5 rounded-lg bg-secondary-100 hover:bg-secondary-200 text-secondary-800 transition cursor-pointer inline-block"
-                          title="View Full Details & Manage Pricing"
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          onClick={() => handleDelete(b.id, b.bookingCode)}
-                          className="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 transition cursor-pointer inline-block"
-                          title="Delete Reservation"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                        </div>
                       </td>
                     </tr>
                   );

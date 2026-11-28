@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Plus_Jakarta_Sans, Inter, Playfair_Display } from "next/font/google";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -8,28 +8,44 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   variable: "--font-plus-jakarta-sans",
 });
 
+const inter = Inter({
+  subsets: ["latin"],
+  display: "swap",
+  variable: "--font-inter",
+});
+
+const playfair = Playfair_Display({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  display: "swap",
+  variable: "--font-playfair",
+});
+
+const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://mountbromotrip.com";
+
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "https://ijentour.vercel.app"),
+  metadataBase: new URL(baseUrl),
   title: {
-    default: "Ijen Tour | Mount Ijen Crater & Blue Fire Banyuwangi",
-    template: "%s | Ijen Tour Banyuwangi",
+    default: "Mount Bromo Trip | Cinematic Sunrise Tours & 4WD Jeep Expeditions",
+    template: "%s | Mount Bromo Trip",
   },
-  description: "Mount Ijen Crater tour packages in Banyuwangi, rare electric blue fire phenomenon, golden sunrise, Baluran National Park, and De Djawatan Forest with licensed local guides.",
+  description:
+    "Curated Mount Bromo sunrise tours, 4WD Land Cruiser jeep expeditions across the Sea of Sand, Savanna Teletubbies, Penanjakan viewpoint, and Madakaripura Waterfall in East Java.",
   keywords: [
-    "Mount Ijen tour",
-    "Banyuwangi tour",
-    "Ijen blue fire",
-    "Ijen midnight trip",
-    "Kawah Wurung",
-    "Baluran National Park",
-    "De Djawatan forest",
-    "Banyuwangi travel package",
-    "Ijen crater open trip",
-    "Ijen private tour",
+    "Mount Bromo tour",
+    "Mount Bromo sunrise",
+    "Bromo 4WD jeep tour",
+    "Sea of Sand Bromo",
+    "Penanjakan viewpoint",
+    "Savanna Teletubbies Bromo",
+    "Madakaripura Waterfall",
+    "East Java adventure travel",
+    "Bromo private tour",
+    "Tengger caldera expedition",
   ],
-  authors: [{ name: "Ijen Tour Expedition" }],
-  creator: "Ijen Tour",
-  publisher: "Ijen Tour",
+  authors: [{ name: "Mount Bromo Trip" }],
+  creator: "Mount Bromo Trip",
+  publisher: "Mount Bromo Trip",
   robots: {
     index: true,
     follow: true,
@@ -42,16 +58,17 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title: "Ijen Tour | Mount Ijen Crater & Blue Fire Banyuwangi",
-    description: "Explore the wonder of Mount Ijen's electric blue fire and the best landscapes of Banyuwangi with licensed local guides.",
-    url: "https://ijentour.vercel.app",
-    siteName: "Ijen Tour Banyuwangi",
+    title: "Mount Bromo Trip | Cinematic Sunrise Tours & 4WD Jeep Expeditions",
+    description:
+      "Witness breathtaking golden sunrises, vast volcanic seas of sand, and unforgettable 4WD jeep adventures in the heart of East Java.",
+    url: baseUrl,
+    siteName: "Mount Bromo Trip",
     images: [
       {
-        url: "https://ijentour.vercel.app/images/HeroSection.webp",
+        url: `${baseUrl}/images/bromo/bromo-hero-sunrise.png`,
         width: 1200,
         height: 630,
-        alt: "Mount Ijen Crater Exploration Banyuwangi",
+        alt: "Mount Bromo Golden Sunrise Expedition in East Java",
       },
     ],
     locale: "en_US",
@@ -59,9 +76,10 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Ijen Tour | Mount Ijen Crater & Blue Fire Banyuwangi",
-    description: "Official Mount Ijen tour packages with gas respirators, certified local guides, and hotel pickup.",
-    images: ["https://ijentour.vercel.app/images/HeroSection.webp"],
+    title: "Mount Bromo Trip | Cinematic Sunrise Tours & 4WD Jeep Expeditions",
+    description:
+      "Premium Mount Bromo sunrise tours with 4WD Land Cruiser jeeps, licensed local guides, and hotel pickup across East Java.",
+    images: [`${baseUrl}/images/bromo/bromo-hero-sunrise.png`],
   },
 };
 
@@ -71,8 +89,13 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={plusJakartaSans.variable} data-scroll-behavior="smooth" suppressHydrationWarning>
-      <body className={`${plusJakartaSans.className} font-sans text-secondary-950 bg-secondary-50 min-h-screen flex flex-col antialiased`}>
+    <html
+      lang="en"
+      className={`${plusJakartaSans.variable} ${inter.variable} ${playfair.variable}`}
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
+      <body className="font-sans text-secondary-950 bg-secondary-50 min-h-screen flex flex-col antialiased">
         {children}
       </body>
     </html>

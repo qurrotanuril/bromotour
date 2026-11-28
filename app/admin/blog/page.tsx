@@ -602,8 +602,8 @@ export default function AdminBlogPage() {
             </span>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+          <div className="overflow-x-auto -mx-2 sm:mx-0 px-2 sm:px-0">
+            <table className="w-full text-left text-xs min-w-[550px]">
             <thead>
               <tr className="border-b border-secondary-100 text-[11px] font-bold text-secondary-500 uppercase tracking-wider">
                 <th className="pb-3">Article Title</th>
@@ -627,37 +627,38 @@ export default function AdminBlogPage() {
                       </span>
                     </td>
                     <td className="py-3.5 text-secondary-600">{art.author || "Ijen Tour Team"}</td>
-                    <td className="py-3.5 text-secondary-500">{art.date}</td>
-                    <td className="py-3.5 text-right space-x-1.5 whitespace-nowrap">
-                      {/* View on Blog */}
-                      <Link
-                        href={`/blog/${articleSlug}`}
-                        target="_blank"
-                        className="p-1.5 rounded-lg bg-secondary-100 hover:bg-secondary-200 text-secondary-800 inline-block transition"
-                        title="View on Public Site"
-                      >
-                        <Eye className="w-3.5 h-3.5" />
-                      </Link>
+                    <td className="py-3.5 text-right whitespace-nowrap align-middle">
+                      <div className="inline-flex items-center justify-end gap-1.5">
+                        {/* View on Blog */}
+                        <Link
+                          href={`/blog/${articleSlug}`}
+                          target="_blank"
+                          className="w-8 h-8 rounded-xl bg-secondary-100 hover:bg-secondary-200 text-secondary-700 hover:text-secondary-950 inline-flex items-center justify-center transition shrink-0"
+                          title="Lihat Tampilan Publik"
+                        >
+                          <Eye className="w-4 h-4 shrink-0" />
+                        </Link>
 
-                      {/* Edit */}
-                      <button
-                        type="button"
-                        onClick={() => handleStartEdit(art)}
-                        className="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 inline-block transition cursor-pointer border border-amber-200/60"
-                        title="Edit Article"
-                      >
-                        <Edit3 className="w-3.5 h-3.5" />
-                      </button>
+                        {/* Edit */}
+                        <button
+                          type="button"
+                          onClick={() => handleStartEdit(art)}
+                          className="w-8 h-8 rounded-xl bg-primary-100 hover:bg-primary-200 text-primary-800 hover:text-primary-950 inline-flex items-center justify-center transition cursor-pointer shrink-0"
+                          title="Sunting Artikel"
+                        >
+                          <Edit3 className="w-4 h-4 shrink-0" />
+                        </button>
 
-                      {/* Delete */}
-                      <button
-                        type="button"
-                        onClick={() => handleDeleteArticle(art.id, art.title)}
-                        className="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 inline-block transition cursor-pointer border border-red-200/60"
-                        title="Delete Article"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                        {/* Delete */}
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteArticle(art.id, art.title)}
+                          className="w-8 h-8 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700 inline-flex items-center justify-center transition cursor-pointer shrink-0"
+                          title="Hapus Artikel"
+                        >
+                          <Trash2 className="w-4 h-4 shrink-0" />
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 );

@@ -93,12 +93,12 @@ export default function AdminGalleryPage() {
           Manage Moments Gallery
         </h1>
         <p className="text-xs sm:text-sm text-secondary-600 mt-1">
-          Upload or update documentation photos of Mount Ijen stored directly in Supabase Storage.
+          Upload or update documentation photos of Mount Bromo stored directly in Supabase Storage.
         </p>
       </div>
 
       {/* Add New Photo Card */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-secondary-200/80 shadow-xs">
+      <div className="bg-white rounded-3xl p-4 sm:p-8 border border-secondary-200/80 shadow-xs">
         <h2 className="text-base font-black text-secondary-950 uppercase tracking-wider pb-3 border-b border-secondary-100 mb-6">
           Add New Gallery Photo
         </h2>
@@ -120,7 +120,7 @@ export default function AdminGalleryPage() {
                   required
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  placeholder="e.g. Turquoise Crater Lake of Mount Ijen"
+                  placeholder="e.g. Golden Sunrise at Mount Penanjakan"
                   className="w-full px-4 py-2.5 bg-secondary-50 border border-secondary-200 rounded-xl text-xs text-secondary-950 focus:outline-none focus:ring-2 focus:ring-primary-500"
                 />
               </div>
@@ -136,7 +136,7 @@ export default function AdminGalleryPage() {
                   <option value="crater">Crater Lake</option>
                   <option value="sunrise">Sunrise</option>
                   <option value="miners">Sulfur Miners</option>
-                  <option value="destination">Banyuwangi Destinations</option>
+                  <option value="destination">Mount Bromo Destinations</option>
                 </select>
               </div>
 
@@ -179,7 +179,7 @@ export default function AdminGalleryPage() {
       </div>
 
       {/* Gallery Grid */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-secondary-200/80 shadow-xs">
+      <div className="bg-white rounded-3xl p-4 sm:p-8 border border-secondary-200/80 shadow-xs">
         <h2 className="text-base font-black text-secondary-950 uppercase tracking-wider pb-3 border-b border-secondary-100 mb-6">
           Active Gallery Photos ({items.length})
         </h2>
@@ -191,7 +191,7 @@ export default function AdminGalleryPage() {
             No gallery photos added yet. Use the form above to add your first photo.
           </div>
         ) : (
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
           {items.map((item) => (
             <div
               key={item.id}
@@ -211,10 +211,10 @@ export default function AdminGalleryPage() {
               <button
                 type="button"
                 onClick={() => handleDelete(item.id)}
-                className="absolute top-2 right-2 p-1.5 rounded-full bg-red-600/80 hover:bg-red-600 text-white transition cursor-pointer"
-                title="Delete Photo"
+                className="absolute top-2 right-2 w-8 h-8 rounded-full bg-red-600/90 hover:bg-red-600 text-white inline-flex items-center justify-center transition cursor-pointer shadow-sm"
+                title="Hapus Foto Dokumentasi"
               >
-                <Trash2 className="w-3.5 h-3.5" />
+                <Trash2 className="w-4 h-4 shrink-0" />
               </button>
             </div>
           ))}

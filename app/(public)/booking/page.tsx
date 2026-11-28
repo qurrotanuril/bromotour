@@ -39,20 +39,20 @@ export default function BookingLookupPage() {
   return (
     <div className="bg-secondary-50 text-secondary-950 min-h-screen pb-24">
       {/* HERO */}
-      <section className="relative h-[35vh] min-h-64 flex items-center justify-center text-center">
+      <section className="relative pt-32 pb-20 bg-[#17191C] flex items-center justify-center text-center">
         <div
           className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url('/images/the-best-view-of-kawah.webp')" }}
+          style={{ backgroundImage: "url('/images/bromo/bromo-hero-sunrise.jpg')" }}
         >
-          <div className="absolute inset-0 bg-secondary-950/75"></div>
+          <div className="absolute inset-0 bg-[#17191C]/75"></div>
         </div>
 
-        <div className="relative z-10 max-w-3xl mx-auto px-4 mt-8">
-          <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
+        <div className="relative z-10 max-w-3xl mx-auto px-4">
+          <h1 className="font-heading text-3xl sm:text-5xl font-black text-white tracking-tight">
             Check Your Reservation Status
           </h1>
-          <p className="text-sm text-secondary-200 mt-2">
-            Enter your booking code to view your reservation details and trip schedule.
+          <p className="text-sm text-white/80 mt-2">
+            Enter your booking code to view your reservation details and Mount Bromo trip schedule.
           </p>
         </div>
       </section>

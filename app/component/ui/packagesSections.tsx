@@ -1,297 +1,149 @@
 'use client';
 
 import { useState, useEffect } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { motion, AnimatePresence, easeIn } from 'framer-motion';
-import {
-  ChevronLeftIcon,
-  ChevronRightIcon,
-  StarIcon,
-  ArrowRightIcon
-} from '@heroicons/react/24/outline';
-import { TourPackage, defaultPackages, packagesStorageKey } from '../../lib/packagesStorage';
+import { Clock, Star, Check, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { motion } from 'framer-motion';
+import { defaultPackages, TourPackage } from '@/app/lib/packagesStorage';
+import { useBookingModal } from '@/lib/bookingModalStore';
 
 export default function PackagesSections() {
-  const [packagesData, setPackagesData] = useState<TourPackage[]>(defaultPackages);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const [packages, setPackages] = useState<TourPackage[]>(defaultPackages);
+  const { openBookingModal } = useBookingModal();
 
-  // Sync package data from Database API / LocalStorage
   useEffect(() => {
-    let isMounted = true;
-    const loadPackages = async () => {
-      try {
-        const res = await fetch('/api/trips');
-        if (res.ok) {
-          const data = await res.json();
-          if (data.packages && Array.isArray(data.packages) && data.packages.length > 0) {
-            if (isMounted) setPackagesData(data.packages);
-            return;
-          }
+    fetch('/api/trips')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && Array.isArray(data.packages || data.trips) && (data.packages || data.trips).length > 0) {
+          setPackages(data.packages || data.trips);
         }
-      } catch (err) {
-        console.warn('Could not fetch /api/trips, falling back to local storage:', err);
-      }
-
-      // Fallback to local storage if API is unreachable
-      const savedPackages = window.localStorage.getItem(packagesStorageKey);
-      if (savedPackages && isMounted) {
-        try {
-          const parsed = JSON.parse(savedPackages);
-          if (Array.isArray(parsed) && parsed.length > 0) {
-            setPackagesData(parsed);
-          }
-        } catch (e) {
-          console.error('Error parsing stored packages:', e);
-        }
-      }
-    };
-
-    loadPackages();
-    return () => {
-      isMounted = false;
-    };
+      })
+      .catch(() => {});
   }, []);
 
-  const totalPackages = packagesData.length || 1;
-
-  // Safe Index Calculator
-  const getPackageByOffset = (offset: number): TourPackage => {
-    const rawIndex = activeIndex + offset;
-    const safeIndex = ((rawIndex % totalPackages) + totalPackages) % totalPackages;
-    return packagesData[safeIndex] || defaultPackages[0];
-  };
-
-  const activePackage = getPackageByOffset(0);
-
-  const handleNext = () => setActiveIndex((prev) => prev + 1);
-  const handlePrev = () => setActiveIndex((prev) => prev - 1);
-
-  // Motion Variants untuk animasi staggered
-  const containerVariants = {
-    hidden: { opacity: 0 },
-    visible: {
-      opacity: 1,
-      transition: {
-        staggerChildren: 0.12,
-        delayChildren: 0.1
-      }
-    }
-  };
-
-  const itemVariants = {
-    hidden: { opacity: 0, y: 25 },
-    visible: {
-      opacity: 1,
-      y: 0,
-      transition: { duration: 0.6, ease: easeIn }
-    }
-  };
+  const featuredPackages = packages.slice(0, 4);
 
   return (
-    <motion.section
-      id="packages"
-      aria-labelledby="packages-heading"
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
-      viewport={{ once: true, amount: 0.15 }}
-      transition={{ duration: 0.8, ease: easeIn }}
-      className="relative w-full overflow-hidden bg-secondary-50 text-secondary-950 flex items-center justify-center px-4 sm:px-8 py-20 sm:py-24 lg:py-28 select-none"
-    >
-      {/* 1. DYNAMIC FULL BACKGROUND */}
-      <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none flex">
-        {/* Sisi Kiri (Desktop Only): Solid bg-secondary-50, Sisi Kanan: Full foto */}
-        <div className="hidden lg:block lg:w-1/2 h-full bg-secondary-50" />
-
-        <div className="relative w-full lg:w-1/2 h-full overflow-hidden">
-          <AnimatePresence mode="popLayout">
-            <motion.img
-              key={activePackage?.id || activeIndex}
-              src={activePackage?.image || '/images/pkg-bluefire.png'}
-              alt=""
-              initial={{ opacity: 0, scale: 1.1 }}
-              animate={{ opacity: 0.24, scale: 1.02 }}
-              exit={{ opacity: 0, scale: 0.98 }}
-              transition={{ duration: 0.8, ease: easeIn }}
-              className="absolute inset-0 h-full w-full object-cover object-center saturate-110"
-            />
-          </AnimatePresence>
-          <div className="packages-gradient hidden lg:block absolute inset-y-0 left-0 w-1/2 bg-linear-to-r from-secondary-50 via-secondary-50/45 to-transparent" />
-        </div>
-      </div>
-
-      {/* 2. PACKAGES MAIN CONTENT WRAPPER */}
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, amount: 0.2 }}
-        className="relative z-10 mx-auto max-w-7xl w-full grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"
-      >
-        {/* LEFT COLUMN: Headline, Description, & View All Button */}
-        <div className="col-span-1 lg:col-span-5 flex flex-col justify-center items-center lg:items-start space-y-5 sm:space-y-6 text-center lg:text-left">
-          <div className="space-y-4">
-            <h2
-              id="packages-heading"
-              className="text-2xl sm:text-4xl lg:text-5xl font-black text-secondary-950 leading-tight tracking-tight"
-            >
-              Mount Ijen & Banyuwangi Tour Packages
+    <section className="py-20 lg:py-28 bg-[#17191C] text-white relative overflow-hidden">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        {/* Header */}
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-14">
+          <div className="max-w-2xl">
+            <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary-500">
+              Curated Expeditions
+            </span>
+            <h2 className="font-heading text-3xl sm:text-4xl lg:text-5xl font-extrabold text-white tracking-tight mt-2">
+              Popular Mount Bromo{' '}
+              <span className="text-primary-500">Tour Packages</span>
             </h2>
-
-            <p className="text-sm sm:text-base font-normal leading-relaxed text-secondary-700 max-w-lg mx-auto lg:mx-0">
-              Choose thoughtfully crafted tour packages to experience Mount Ijen, the electric Blue Fire, and the stunning landscapes of East Java up close.
+            <p className="text-sm sm:text-base text-secondary-400 mt-3 leading-relaxed">
+              From midnight 4WD sunrise runs to multi-day East Java overland journeys, every expedition is crafted for comfort, safety, and unforgettable light.
             </p>
           </div>
-
-          {/* View All Button */}
           <Link
             href="/packages"
-            className="inline-flex items-center justify-center gap-2 rounded-full bg-primary-500 px-6 py-3.5 text-secondary-950 text-sm font-bold transition-all hover:bg-primary-400 hover:shadow-lg cursor-pointer transform hover:-translate-y-0.5 mx-auto lg:mx-0"
+            className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#22252A] hover:bg-primary-500 border border-[#32363E] hover:border-primary-500 text-white text-sm font-bold transition-all self-start md:self-auto"
           >
             <span>View All Packages</span>
-            <ArrowRightIcon className="hidden sm:inline-block w-4 h-4 stroke-[2.5]" />
+            <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
 
-        {/* RIGHT COLUMN: Interactive 3D Package Carousel */}
-        <motion.div 
-          variants={itemVariants}
-          className="col-span-1 lg:col-span-7 flex flex-col items-center justify-center relative min-h-80 sm:min-h-95 lg:items-center lg:pr-14"
-        >
-          {/* Cards Stage Container */}
-          <div className="relative h-96 w-56 sm:h-112 sm:w-72 flex items-center justify-center">
-            
-            {/* Prev Nav Button */}
-            <motion.button
-              type="button"
-              onClick={handlePrev}
-              aria-label="Previous package"
-              title="Previous package"
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              transition={{ ease: easeIn, duration: 0.2 }}
-              className="absolute -left-12 sm:-left-16 top-1/2 -translate-y-1/2 z-40 flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white text-secondary-950 shadow-md hover:shadow-xl transition-all hover:bg-primary-500 cursor-pointer"
+        {/* Horizontal Editorial Package Cards */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {featuredPackages.map((pkg, idx) => (
+            <motion.article
+              key={pkg.id}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true }}
+              transition={{ duration: 0.45, delay: idx * 0.06 }}
+              className="group grid grid-cols-1 sm:grid-cols-12 rounded-3xl overflow-hidden bg-[#22252A] border border-[#32363E] hover:border-primary-500/50 transition-all"
             >
-              <ChevronLeftIcon className="w-5 h-5 stroke-[2.5]" />
-            </motion.button>
+              {/* Image */}
+              <div className="sm:col-span-5 relative min-h-[240px] sm:min-h-full overflow-hidden">
+                <Image
+                  src={pkg.image || '/images/bromo/bromo-hero-sunrise.jpg'}
+                  alt={pkg.title}
+                  fill
+                  sizes="(max-width: 640px) 100vw, 40vw"
+                  className="object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+                {pkg.badge && (
+                  <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-primary-500 text-white text-[11px] font-bold uppercase tracking-wider shadow-sm">
+                    {pkg.badge}
+                  </span>
+                )}
+              </div>
 
-            {/* Next Nav Button */}
-            <motion.button
-              type="button"
-              onClick={handleNext}
-              aria-label="Next package"
-              title="Next package"
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.9 }}
-              transition={{ ease: easeIn, duration: 0.2 }}
-              className="absolute -right-12 sm:-right-16 top-1/2 -translate-y-1/2 z-40 flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white text-secondary-950 shadow-md hover:shadow-xl transition-all hover:bg-primary-500 cursor-pointer"
-            >
-              <ChevronRightIcon className="w-5 h-5 stroke-[2.5]" />
-            </motion.button>
-
-            {/* Cards Loop */}
-            {[-1, 0, 1].map((offset) => {
-              const pkg = getPackageByOffset(offset);
-              const isCenter = offset === 0;
-
-              return (
-                <motion.div
-                  key={`${pkg.id}-${activeIndex + offset}`}
-                  initial={false}
-                  animate={{
-                    x: offset * 110,
-                    scale: isCenter ? 1 : 0.75,
-                    rotateY: offset * 15,
-                    opacity: isCenter ? 1 : 0.45,
-                    zIndex: isCenter ? 20 : 10
-                  }}
-                  transition={{ duration: 0.5, ease: easeIn }}
-                  whileHover={{ scale: isCenter ? 1.03 : 0.78 }}
-                  onClick={() => {
-                    if (!isCenter) {
-                      setActiveIndex((prev) => prev + offset);
-                    }
-                  }}
-                  className="absolute w-56 sm:w-72 overflow-hidden rounded-4xl border border-secondary-100 bg-white shadow-xl shadow-secondary-900/10 cursor-pointer"
-                >
-                  <div className="relative aspect-4/3 w-full bg-secondary-100">
-                    <img
-                      src={pkg.image || '/images/pkg-bluefire.png'}
-                      alt={`${pkg.title} - Mount Ijen and Banyuwangi tour`}
-                      className="w-full h-full object-cover"
-                    />
-                    <div className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1 text-[10px] font-bold text-secondary-950 backdrop-blur-sm">
-                      {pkg.badge || 'Ijen escape'}
-                    </div>
+              {/* Content */}
+              <div className="sm:col-span-7 p-6 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center justify-between gap-2 text-xs text-secondary-400 mb-2.5">
+                    <span className="inline-flex items-center gap-1.5 font-semibold text-primary-400">
+                      <Clock className="w-3.5 h-3.5" />
+                      {pkg.duration}
+                    </span>
+                    <span className="inline-flex items-center gap-1 font-semibold text-white">
+                      <Star className="w-3.5 h-3.5 text-primary-400 fill-primary-400" />
+                      {pkg.rating?.toFixed(1) || '5.0'}
+                    </span>
                   </div>
 
-                  <motion.div 
-                      initial={{ opacity: 0, y: 5 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ ease: easeIn, duration: 0.3 }}
-                      className="p-4 text-secondary-950 sm:p-5"
+                  <h3 className="font-heading text-xl font-extrabold text-white leading-snug mb-2 group-hover:text-primary-400 transition-colors">
+                    <Link href={`/packages/${pkg.id}`}>{pkg.title}</Link>
+                  </h3>
+
+                  <p className="text-xs sm:text-sm text-secondary-400 line-clamp-2 mb-4 leading-relaxed">
+                    {pkg.description}
+                  </p>
+
+                  {Array.isArray(pkg.highlights) && pkg.highlights.length > 0 && (
+                    <ul className="space-y-1.5 mb-5">
+                      {pkg.highlights.slice(0, 3).map((hl, i) => (
+                        <li key={i} className="flex items-start gap-2 text-xs text-secondary-300">
+                          <Check className="w-3.5 h-3.5 text-primary-500 shrink-0 mt-0.5" />
+                          <span className="line-clamp-1">{hl}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+
+                <div className="pt-4 border-t border-[#32363E] flex items-end justify-between gap-3">
+                  <div>
+                    <span className="block text-[10px] uppercase tracking-wider text-secondary-400">
+                      Starting from
+                    </span>
+                    <span className="font-heading text-lg font-extrabold text-white">
+                      {pkg.price}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <Link
+                      href={`/packages/${pkg.id}`}
+                      className="px-3.5 py-2 rounded-full border border-[#32363E] hover:border-white/40 text-xs font-semibold text-white transition"
                     >
-                      <div className="mb-3 flex items-center justify-between gap-2 text-xs">
-                        <div className="flex items-center gap-1.5 text-primary-500">
-                        {[0, 1, 2, 3, 4].map((star) => (
-                          <StarIcon
-                            key={star}
-                            className={`h-3 w-3 ${star < Math.round(pkg.rating || 4.9) ? 'fill-primary-500' : 'fill-transparent'}`}
-                          />
-                        ))}
-                        <span className="ml-1 font-bold text-secondary-700">
-                          {(pkg.rating || 4.9).toFixed(1)}
-                        </span>
-                        </div>
-                        <span className="text-secondary-500">{pkg.duration}</span>
-                      </div>
-
-                      <h3 className="mb-3 line-clamp-2 text-sm font-extrabold leading-snug sm:text-base">
-                        {pkg.title}
-                      </h3>
-                      <div className="flex items-end justify-between gap-3 border-t border-secondary-100 pt-3">
-                        <div>
-                          <p className="text-[10px] text-secondary-500">Starts from</p>
-                          <p className="mt-0.5 text-sm font-black text-primary-600">{pkg.price}</p>
-                        </div>
-                        <Link
-                          href={`/packages/${pkg.id}`}
-                          onClick={(e) => e.stopPropagation()}
-                          className="text-xs font-bold text-primary-600 hover:text-primary-700 hover:underline px-2 py-1 rounded-md bg-primary-50 hover:bg-primary-100 transition"
-                        >
-                          View details →
-                        </Link>
-                      </div>
-                  </motion.div>
-                </motion.div>
-              );
-            })}
-          </div>
-
-          {/* Dots Indicator */}
-          <motion.div 
-            variants={itemVariants}
-            className="flex items-center gap-1.5 mt-4 sm:mt-6"
-          >
-            {packagesData.map((_, i) => {
-              const currentActive = ((activeIndex % totalPackages) + totalPackages) % totalPackages;
-              return (
-                <motion.button
-                  key={i}
-                  type="button"
-                  onClick={() => setActiveIndex(i)}
-                  whileHover={{ scale: 1.2 }}
-                  whileTap={{ scale: 0.8 }}
-                  className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                    currentActive === i ? 'w-6 bg-amber-400' : 'w-2 bg-secondary-400 hover:bg-secondary-300'
-                  }`}
-                />
-              );
-            })}
-          </motion.div>
-
-        </motion.div>
-
-      </motion.div>
-    </motion.section>
+                      Details
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => openBookingModal({ packageName: pkg.title })}
+                      className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-primary-500 hover:bg-primary-600 text-white text-xs font-bold transition cursor-pointer"
+                    >
+                      <span>Book Now</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </motion.article>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }

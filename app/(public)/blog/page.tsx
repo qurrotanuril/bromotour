@@ -1,305 +1,224 @@
 'use client';
 
-import React, { useState, useEffect, Suspense } from 'react';
+import { useState, useEffect, useMemo } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
-import {
-  Search, Calendar, Clock, ArrowRight, ChevronLeft, ChevronRight
-} from 'lucide-react';
-import {
-  defaultArticles,
-  articleCategories,
-  type Article
-} from '../../lib/articlesStorage';
+import { BookOpen, Calendar, Search, ArrowUpRight } from 'lucide-react';
+import { defaultArticles, Article, articleCategories } from '@/app/lib/articlesStorage';
 
-function ArticlesContent() {
-  const searchParams = useSearchParams();
-  const categoryFromUrl = searchParams.get('category');
-
-  const [articlesList, setArticlesList] = useState<Article[]>(defaultArticles);
-  const [selectedCategory, setSelectedCategory] = useState<string>(categoryFromUrl || 'All');
-  const [searchQuery, setSearchQuery] = useState<string>('');
-  const [currentPage, setCurrentPage] = useState<number>(1);
-  const itemsPerPage = 3;
+export default function BlogPage() {
+  const [articles, setArticles] = useState<Article[]>(defaultArticles);
+  const [selectedCategory, setSelectedCategory] = useState('All');
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
-    if (categoryFromUrl) {
-      setSelectedCategory(categoryFromUrl);
-    }
-  }, [categoryFromUrl]);
-
-  useEffect(() => {
-    // Fetch real blog posts from database
     fetch('/api/articles')
       .then((res) => res.json())
       .then((data) => {
-        if (data.success && data.articles && data.articles.length > 0) {
-          setArticlesList(data.articles);
+        if (data.success && Array.isArray(data.articles) && data.articles.length > 0) {
+          setArticles(data.articles);
         }
       })
       .catch(() => {});
   }, []);
 
-  const featuredArticle = articlesList.find((a) => a.isFeatured) || articlesList[0];
+  const filteredArticles = useMemo(() => {
+    return articles.filter((art) => {
+      if (selectedCategory !== 'All' && art.category.toLowerCase() !== selectedCategory.toLowerCase()) {
+        return false;
+      }
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        return (
+          art.title.toLowerCase().includes(q) ||
+          art.excerpt.toLowerCase().includes(q) ||
+          art.category.toLowerCase().includes(q)
+        );
+      }
+      return true;
+    });
+  }, [articles, selectedCategory, searchQuery]);
 
-  const filteredArticles = articlesList.filter((article) => {
-    const matchesCategory =
-      selectedCategory === 'All' || article.category.toLowerCase().includes(selectedCategory.toLowerCase());
-    const matchesSearch =
-      searchQuery === '' ||
-      article.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      article.excerpt.toLowerCase().includes(searchQuery.toLowerCase());
-    return matchesCategory && matchesSearch;
-  });
-
-  // Reset to page 1 on filter/search change
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [selectedCategory, searchQuery]);
-
-  const totalPages = Math.max(1, Math.ceil(filteredArticles.length / itemsPerPage));
-  const paginatedArticles = filteredArticles.slice(
-    (currentPage - 1) * itemsPerPage,
-    currentPage * itemsPerPage
-  );
-
-  const handlePageChange = (page: number) => {
-    if (page < 1 || page > totalPages || page === currentPage) return;
-    setCurrentPage(page);
-    const targetElement = document.getElementById('articles-grid-container');
-    if (targetElement) {
-      targetElement.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-  };
+  const featuredArticle = filteredArticles[0];
+  const gridArticles = filteredArticles.slice(1);
 
   return (
-    <div className="articles-page min-h-screen bg-secondary-50 text-secondary-950">
-
-      {/* HERO SECTION */}
-      <section aria-labelledby="articles-heading" className="relative flex h-[45vh] min-h-87.5 items-center justify-center text-center">
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: "url('/images/HeroSection.webp')" }}
-        >
-          <div className="absolute inset-0 bg-secondary-950/70"></div>
+    <div className="min-h-screen bg-[#FCFAF6] dark:bg-[#17191C] articles-page">
+      {/* Magazine Hero */}
+      <section className="relative pt-32 pb-20 bg-[#17191C] text-white overflow-hidden">
+        <div className="absolute inset-0">
+          <Image
+            src="/images/bromo/tengger-village.jpg"
+            alt="Mount Bromo travel journal and guides"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover opacity-45"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#17191C]/80 via-[#17191C]/65 to-[#17191C]" />
         </div>
 
-        <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 w-full mt-16">
-          <h1 id="articles-heading" className="mb-4 text-4xl font-black leading-tight text-white md:text-5xl">
-            Articles & Travel Guides
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-primary-500/20 border border-primary-500/35 text-primary-300 text-xs font-bold uppercase tracking-[0.18em] mb-4">
+            <BookOpen className="w-3.5 h-3.5" />
+            Editorial Travel Magazine
+          </span>
+          <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight max-w-3xl">
+            The Mount Bromo{' '}
+            <span className="font-editorial italic font-normal text-primary-400">
+              Journal
+            </span>
           </h1>
-          <p className="text-lg text-white/80 max-w-2xl mx-auto">
-            Discover inspiration, travel tips, and stories around Mount Ijen and <span translate="no" className="notranslate">Banyuwangi</span>.
+          <p className="text-base sm:text-lg text-white/80 max-w-2xl mt-4 leading-relaxed">
+            In-depth sunrise guides, packing checklists, Tenggerese cultural stories, and photography dispatches from East Java.
           </p>
         </div>
       </section>
 
-      {/* MAIN CONTENT */}
-      <main className="mx-auto max-w-7xl px-4 py-12 text-center sm:px-6 lg:px-8 lg:text-left">
-
-        {/* Search & Filter Bar */}
-        <div className="flex flex-col md:flex-row justify-between items-center bg-white p-4 rounded-2xl shadow-sm border border-secondary-100 mb-12 gap-4">
-          <div className="flex space-x-2 overflow-x-auto w-full md:w-auto pb-2 md:pb-0 hide-scrollbar">
-            {articleCategories.map((cat, i) => (
+      {/* Search & Categories */}
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex flex-wrap gap-2">
+            {articleCategories.map((cat) => (
               <button
-                key={i}
+                key={cat}
+                type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`px-4 py-2 rounded-full text-sm font-bold whitespace-nowrap transition cursor-pointer ${
+                className={`px-4 py-2 rounded-full text-xs font-bold transition cursor-pointer ${
                   selectedCategory === cat
-                    ? "bg-secondary-950 text-white shadow-sm"
-                    : "bg-secondary-50 text-secondary-700 hover:bg-secondary-100"
+                    ? 'bg-primary-500 text-white'
+                    : 'bg-white dark:bg-[#22252A] border border-secondary-200 dark:border-[#32363E] text-secondary-700 dark:text-secondary-300 hover:border-primary-500'
                 }`}
               >
                 {cat}
               </button>
             ))}
           </div>
-          <div className="relative w-full md:w-64">
+
+          <div className="relative w-full md:w-72">
+            <Search className="w-4 h-4 text-secondary-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search articles..."
-              className="w-full pl-10 pr-4 py-2 bg-secondary-50 border border-secondary-200 rounded-full text-sm text-secondary-900 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition"
+              className="w-full h-10 pl-10 pr-4 rounded-full bg-white dark:bg-[#22252A] border border-secondary-200 dark:border-[#32363E] text-sm text-secondary-950 dark:text-white focus:outline-none focus:border-primary-500"
             />
-            <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-secondary-400" />
           </div>
         </div>
+      </section>
 
-        {/* FEATURED ARTICLE */}
-        {featuredArticle && (() => {
-          const featuredSlug = (featuredArticle as any).slug || featuredArticle.id;
-          return (
-            <article className="mb-16 flex flex-col overflow-hidden rounded-3xl border border-secondary-100 bg-white text-center shadow-sm lg:flex-row lg:text-left group">
-              <Link href={`/blog/${featuredSlug}`} className="lg:w-1/2 relative h-64 lg:h-auto min-h-64 bg-secondary-100 block overflow-hidden">
-                <img
-                  src={featuredArticle.image}
-                  onError={(e) => { (e.target as HTMLImageElement).src = '/images/pkg-bluefire.png'; }}
-                  alt={featuredArticle.title}
-                  className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition duration-700"
-                />
-              </Link>
-              <div className="flex flex-col justify-center p-8 md:p-12 lg:w-1/2">
-                <span className="mx-auto mb-4 w-max rounded-sm bg-primary-500 px-3 py-1 text-xs font-extrabold uppercase text-secondary-950 lg:mx-0">
-                  Featured Story
-                </span>
-                <Link href={`/blog/${featuredSlug}`}>
-                  <h2 className="text-2xl sm:text-3xl font-black text-secondary-950 mb-4 hover:text-primary-600 transition leading-tight">
-                    {featuredArticle.title}
-                  </h2>
-                </Link>
-                <p className="text-secondary-700 mb-6 leading-relaxed text-sm sm:text-base">
-                  {featuredArticle.excerpt}
-                </p>
-                <div className="flex items-center text-sm text-secondary-500 mb-8 space-x-4 justify-center lg:justify-start">
-                  <span className="flex items-center"><Calendar size={14} className="mr-1.5 text-primary-600" /> {featuredArticle.date}</span>
-                  <span className="flex items-center"><Clock size={14} className="mr-1.5 text-primary-600" /> {featuredArticle.readTime}</span>
-                </div>
-                <Link
-                  href={`/blog/${featuredSlug}`}
-                  className="group mx-auto flex w-max items-center font-extrabold text-secondary-950 transition hover:text-primary-600 lg:mx-0"
-                >
-                  <span>Read Full Story</span>
-                  <ArrowRight size={16} className="ml-2 group-hover:translate-x-1 transition-transform" />
-                </Link>
-              </div>
-            </article>
-          );
-        })()}
-
-        {/* ARTICLES GRID */}
-        {filteredArticles.length === 0 ? (
-          <div className="p-12 text-center rounded-3xl bg-white border border-dashed border-secondary-200">
-            <p className="text-secondary-500 font-medium">No articles match your search for "{searchQuery}".</p>
+      {/* Featured + Editorial Grid */}
+      <section className="py-12 pb-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        {!featuredArticle ? (
+          <div className="rounded-3xl bg-white dark:bg-[#22252A] border border-secondary-200 dark:border-[#32363E] p-12 text-center">
+            <p className="text-secondary-600 dark:text-secondary-400">No articles match your search.</p>
           </div>
         ) : (
-          <div id="articles-grid-container" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {paginatedArticles.map((article) => {
-              const targetSlug = (article as any).slug || article.id;
-              return (
-                <article key={article.id || article.title} className="group flex flex-col overflow-hidden rounded-2xl border border-secondary-100 bg-white text-center shadow-sm transition duration-300 hover:shadow-md lg:text-left justify-between">
-                  <div>
-                    <Link href={`/blog/${targetSlug}`} className="relative aspect-video overflow-hidden bg-secondary-100 block">
-                      <img
-                        src={article.image}
-                        onError={(e) => { (e.target as HTMLImageElement).src = '/images/pkg-bluefire.png'; }}
-                        alt={article.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                      />
-                      <div className="absolute top-4 left-4">
-                        <span className="bg-white/90 backdrop-blur-sm text-secondary-950 text-xs font-bold px-3 py-1.5 rounded-md shadow-xs">
-                          {article.category}
-                        </span>
-                      </div>
-                    </Link>
-                    <div className="p-6 pb-2">
-                      <div className="flex justify-between items-center text-xs text-secondary-500 mb-3">
-                        <span>{article.date}</span>
-                        <span className="flex items-center"><Clock size={12} className="mr-1" /> {article.readTime}</span>
-                      </div>
-                      <Link href={`/blog/${targetSlug}`}>
-                        <h3 className="text-xl font-extrabold text-secondary-950 mb-3 line-clamp-2 group-hover:text-primary-600 transition leading-snug">
-                          {article.title}
-                        </h3>
-                      </Link>
-                      <p className="text-secondary-700 text-sm mb-4 line-clamp-3">
-                        {article.excerpt}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="p-6 pt-0">
-                    <Link
-                      href={`/blog/${targetSlug}`}
-                      className="group/btn inline-flex items-center text-sm font-extrabold text-secondary-950 transition hover:text-primary-600 cursor-pointer pt-2 border-t border-secondary-100 w-full"
-                    >
-                      <span>Read Article</span>
-                      <ArrowRight size={14} className="ml-1.5 group-hover/btn:translate-x-1 transition-transform" />
-                    </Link>
-                  </div>
-                </article>
-              );
-            })}
-          </div>
-        )}
-
-        {/* Dynamic Pagination */}
-        {filteredArticles.length > 0 && totalPages > 1 && (
-          <div className="flex flex-col items-center justify-center mt-12 gap-3">
-            <div className="flex items-center justify-center space-x-2">
-              {/* Prev Button */}
-              <button
-                type="button"
-                onClick={() => handlePageChange(currentPage - 1)}
-                disabled={currentPage === 1}
-                aria-label="Previous page"
-                className={`flex items-center justify-center h-10 px-3 rounded-xl text-sm font-bold transition ${
-                  currentPage === 1
-                    ? 'bg-secondary-100 text-secondary-400 cursor-not-allowed opacity-50'
-                    : 'bg-white text-secondary-800 hover:bg-secondary-100 shadow-2xs cursor-pointer active:scale-95'
-                }`}
+          <div className="space-y-12">
+            {/* Featured Article */}
+            <article className="group grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden bg-white dark:bg-[#22252A] border border-secondary-200 dark:border-[#32363E] shadow-sm">
+              <Link
+                href={`/blog/${featuredArticle.slug || featuredArticle.id}`}
+                className="lg:col-span-7 relative min-h-[280px] lg:min-h-[400px] overflow-hidden"
               >
-                <ChevronLeft size={16} className="mr-1" />
-                <span className="hidden sm:inline">Prev</span>
-              </button>
+                <Image
+                  src={featuredArticle.image || '/images/bromo/bromo-penanjakan.jpg'}
+                  alt={featuredArticle.title}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 60vw"
+                  className="object-cover transition-transform duration-700 group-hover:scale-105"
+                />
+              </Link>
+              <div className="lg:col-span-5 p-7 sm:p-10 flex flex-col justify-between">
+                <div>
+                  <div className="flex items-center gap-3 text-xs mb-4">
+                    <span className="px-3 py-1 rounded-full bg-primary-500 text-white font-bold uppercase tracking-wider">
+                      {featuredArticle.category}
+                    </span>
+                    <span className="text-secondary-500 dark:text-secondary-400">
+                      {featuredArticle.date}
+                    </span>
+                  </div>
+                  <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-secondary-950 dark:text-white leading-snug mb-4 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
+                    <Link href={`/blog/${featuredArticle.slug || featuredArticle.id}`}>
+                      {featuredArticle.title}
+                    </Link>
+                  </h2>
+                  <p className="text-sm sm:text-base text-secondary-600 dark:text-secondary-400 leading-relaxed">
+                    {featuredArticle.excerpt}
+                  </p>
+                </div>
 
-              {/* Page Numbers */}
-              {Array.from({ length: totalPages }).map((_, index) => {
-                const pageNumber = index + 1;
-                const isActive = currentPage === pageNumber;
-                return (
-                  <button
-                    key={pageNumber}
-                    type="button"
-                    onClick={() => handlePageChange(pageNumber)}
-                    className={`w-10 h-10 rounded-xl font-bold text-sm flex items-center justify-center transition-all ${
-                      isActive
-                        ? 'bg-secondary-950 text-white shadow-md scale-105'
-                        : 'bg-white text-secondary-700 hover:bg-secondary-100 hover:text-secondary-950 shadow-2xs cursor-pointer active:scale-95'
-                    }`}
+                <div className="pt-6 mt-6 border-t border-secondary-100 dark:border-[#32363E] flex items-center justify-between">
+                  <span className="text-xs text-secondary-500 dark:text-secondary-400">
+                    {featuredArticle.readTime}
+                  </span>
+                  <Link
+                    href={`/blog/${featuredArticle.slug || featuredArticle.id}`}
+                    className="inline-flex items-center gap-1.5 text-sm font-bold text-primary-600 dark:text-primary-400 hover:underline"
                   >
-                    {pageNumber}
-                  </button>
-                );
-              })}
+                    <span>Read Story</span>
+                    <ArrowUpRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              </div>
+            </article>
 
-              {/* Next Button */}
-              <button
-                type="button"
-                onClick={() => handlePageChange(currentPage + 1)}
-                disabled={currentPage === totalPages}
-                aria-label="Next page"
-                className={`flex items-center justify-center h-10 px-3 rounded-xl text-sm font-bold transition ${
-                  currentPage === totalPages
-                    ? 'bg-secondary-100 text-secondary-400 cursor-not-allowed opacity-50'
-                    : 'bg-white text-secondary-800 hover:bg-secondary-100 shadow-2xs cursor-pointer active:scale-95'
-                }`}
-              >
-                <span className="hidden sm:inline">Next</span>
-                <ChevronRight size={16} className="ml-1" />
-              </button>
-            </div>
-
-            <p className="text-xs text-secondary-500 font-medium">
-              Showing {paginatedArticles.length} of {filteredArticles.length} articles (Page {currentPage} of {totalPages})
-            </p>
+            {/* Remaining Editorial Grid */}
+            {gridArticles.length > 0 && (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {gridArticles.map((article) => {
+                  const slug = article.slug || article.id;
+                  return (
+                    <article
+                      key={article.id}
+                      className="group rounded-3xl overflow-hidden bg-white dark:bg-[#22252A] border border-secondary-200 dark:border-[#32363E] flex flex-col justify-between"
+                    >
+                      <div>
+                        <Link href={`/blog/${slug}`} className="block relative aspect-[16/10] overflow-hidden">
+                          <Image
+                            src={article.image || '/images/bromo/bromo-penanjakan.jpg'}
+                            alt={article.title}
+                            fill
+                            className="object-cover transition-transform duration-700 group-hover:scale-105"
+                          />
+                          <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-[#17191C]/80 text-primary-400 text-[11px] font-bold uppercase">
+                            {article.category}
+                          </span>
+                        </Link>
+                        <div className="p-6">
+                          <div className="flex items-center gap-2 text-xs text-secondary-500 dark:text-secondary-400 mb-2.5">
+                            <Calendar className="w-3.5 h-3.5 text-primary-500" />
+                            <span>{article.date}</span>
+                            <span>•</span>
+                            <span>{article.readTime}</span>
+                          </div>
+                          <h3 className="font-heading text-lg font-extrabold text-secondary-950 dark:text-white leading-snug mb-2 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
+                            <Link href={`/blog/${slug}`}>{article.title}</Link>
+                          </h3>
+                          <p className="text-xs sm:text-sm text-secondary-500 dark:text-secondary-400 line-clamp-3 leading-relaxed">
+                            {article.excerpt}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="px-6 pb-6">
+                        <Link
+                          href={`/blog/${slug}`}
+                          className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary-600 dark:text-primary-400 hover:underline"
+                        >
+                          <span>Read More</span>
+                          <ArrowUpRight className="w-3.5 h-3.5" />
+                        </Link>
+                      </div>
+                    </article>
+                  );
+                })}
+              </div>
+            )}
           </div>
         )}
-
-      </main>
+      </section>
     </div>
-  );
-}
-
-export default function ArticlesPage() {
-  return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen bg-secondary-50 flex items-center justify-center p-8">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-500"></div>
-        </div>
-      }
-    >
-      <ArticlesContent />
-    </Suspense>
   );
 }

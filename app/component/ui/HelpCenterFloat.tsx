@@ -20,7 +20,7 @@ import {
 } from "react-icons/fa";
 import { getAdminWhatsAppNumber, getWhatsAppLink, WhatsAppTemplates } from "@/lib/whatsapp";
 import { OFFICIAL_SOCIAL_LINKS, OFFICIAL_EMAIL } from "@/lib/constants";
-import TravelAssistantModal from "./TravelAssistantModal";
+import MenuChatbot from "./MenuChatbot";
 
 export default function HelpCenterFloat() {
   const pathname = usePathname();
@@ -350,7 +350,7 @@ export default function HelpCenterFloat() {
       </aside>
 
       {/* Full Ijen Tour Assistant Window */}
-      <TravelAssistantModal
+      <MenuChatbot
         isOpen={isAssistantOpen}
         onClose={() => setIsAssistantOpen(false)}
         initialPrompt={initialAssistantPrompt}

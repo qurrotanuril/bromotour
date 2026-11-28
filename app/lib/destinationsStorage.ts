@@ -13,18 +13,68 @@ export interface HeroStat {
 }
 
 export const defaultHeroStats: HeroStat[] = [
-  { value: '2,769m', label: 'Mount Ijen summit altitude' },
-  { value: '02:00 AM', label: 'ideal trek start time' },
-  { value: '01 day', label: 'unforgettable expedition' }
+  { value: '2,329m', label: 'Mount Bromo summit altitude' },
+  { value: '03:30 AM', label: '4WD jeep sunrise departure' },
+  { value: '4.9 ★', label: 'verified traveler rating' },
 ];
 
 export const defaultDestinations: Destination[] = [
-  { id: 'dest-ijen', slug: 'kawah-ijen', name: 'Mount Ijen Crater', description: 'Electric blue fire and golden sunrise', image: '/images/the-best-view-of-kawah.webp', tag: 'Volcano' },
-  { id: 'dest-djawatan', slug: 'de-djawatan', name: 'De Djawatan Forest', description: 'Iconic ancient trembesi forest', image: '/images/djawatan.png', tag: 'Enchanted Woods' },
-  { id: 'dest-baluran', slug: 'tn-baluran', name: 'Baluran National Park', description: 'Wild savanna dubbed Africa van Java', image: '/images/pkg-crater.png', tag: 'Wildlife Safari' },
-  { id: 'dest-red-island', slug: 'red-island', name: 'Red Island (Pulau Merah)', description: 'Scenic beach and reddish coastal hill', image: '/images/pkg-bali.png', tag: 'Sunset Spot' },
-  { id: 'dest-green-island', slug: 'green-island', name: 'Green Bay (Teluk Ijo)', description: 'Pristine turquoise tropical coastline', image: '/images/pkg-waterfall.png', tag: 'Tropical Beach' },
-  { id: 'dest-kawah-wurung', slug: 'kawah-wurung', name: 'Kawah Wurung', description: 'Serene rolling highland savanna hills', image: '/images/pkg-bluefire.png', tag: 'Green Highlands' }
+  {
+    id: 'dest-bromo-viewpoint',
+    slug: 'mount-bromo-viewpoint',
+    name: 'Mount Bromo Viewpoint',
+    description: 'Panoramic golden dawn over Mount Bromo, Mount Batok, and distant Mount Semeru.',
+    image: '/images/bromo/bromo-hero-sunrise.jpg',
+    tag: 'Sunrise Panorama',
+  },
+  {
+    id: 'dest-sea-of-sand',
+    slug: 'sea-of-sand',
+    name: 'Sea of Sand',
+    description: 'Vast 10km volcanic ash caldera crossed by classic 4WD Land Cruiser jeeps.',
+    image: '/images/bromo/bromo-sea-of-sand.jpg',
+    tag: '4WD Caldera',
+  },
+  {
+    id: 'dest-savanna',
+    slug: 'savanna-teletubbies',
+    name: 'Savanna Teletubbies',
+    description: 'Lush emerald highland meadows and rolling volcanic hills behind the crater.',
+    image: '/images/bromo/bromo-savanna.jpg',
+    tag: 'Highland Meadows',
+  },
+  {
+    id: 'dest-whispering-sands',
+    slug: 'whispering-sands',
+    name: 'Whispering Sands',
+    description: 'Serene desert-like volcanic dunes where mountain winds hum across the basin.',
+    image: '/images/bromo/bromo-jeep-adventure.jpg',
+    tag: 'Volcanic Dunes',
+  },
+  {
+    id: 'dest-penanjakan',
+    slug: 'mount-penanjakan',
+    name: 'Mount Penanjakan',
+    description: 'The highest iconic ridge at 2,770m overlooking the Tengger Caldera sea of clouds.',
+    image: '/images/bromo/bromo-penanjakan.jpg',
+    tag: '2,770m Ridge',
+  },
+  {
+    id: 'dest-madakaripura',
+    slug: 'madakaripura-waterfall',
+    name: 'Madakaripura Waterfall',
+    description: '200-meter sacred canyon waterfall veiled in mist and sunbeams near Probolinggo.',
+    image: '/images/bromo/madakaripura-waterfall.jpg',
+    tag: 'Sacred Canyon',
+  },
+  {
+    id: 'dest-tengger-village',
+    slug: 'tengger-village',
+    name: 'Tengger Village',
+    description: 'Cemoro Lawang highland settlement perched on the rim of the ancient caldera.',
+    image: '/images/bromo/tengger-village.jpg',
+    tag: 'Local Heritage',
+  },
 ];
 
 export function getDestinationBySlugFromList(destinations: Destination[], slug: string): Destination | undefined {
@@ -39,4 +89,3 @@ export function getDestinationBySlugFromList(destinations: Destination[], slug: 
       d.name.toLowerCase().includes(norm.replace(/-/g, ' '))
   );
 }
-

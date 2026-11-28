@@ -37,12 +37,11 @@ interface TourPackageOption {
 }
 
 const DEFAULT_PACKAGE_OPTIONS: TourPackageOption[] = [
-  { id: 'midnight', title: 'Midnight Expedition Blue Fire Ijen', duration: '1 Day' },
-  { id: 'private-sunrise', title: 'Private Sunrise & Kawah Ijen Trekking', duration: '1 Day' },
-  { id: '2d1n-heritage', title: '2D1N Banyuwangi & Mount Ijen Heritage', duration: '2D1N' },
-  { id: 'baluran-safari', title: 'Ijen Crater & Baluran National Park Safari', duration: '2D1N' },
-  { id: 'bromo-overland', title: 'Banyuwangi - Ijen - Bromo Volcano Overland', duration: '3D2N' },
-  { id: 'custom-private', title: 'Custom Private Tour / Group Trip', duration: 'Flexible' },
+  { id: 'bromo-sunrise-jeep', title: 'Mount Bromo Midnight Sunrise & 4WD Jeep Expedition', duration: '1 Day' },
+  { id: 'bromo-madakaripura-2d1n', title: '2D1N Mount Bromo Sunrise & Madakaripura Waterfall', duration: '2D1N' },
+  { id: 'bromo-open-trip-jeep', title: 'Mount Bromo Sunrise Shared 4WD Jeep Experience', duration: '1 Day' },
+  { id: 'bromo-savanna-photography', title: '3D2N Mount Bromo, Savanna & Tumpak Sewu Overland', duration: '3D2N' },
+  { id: 'custom-private', title: 'Custom Private Bromo Tour / Group Trip', duration: 'Flexible' },
 ];
 
 const POPULAR_NATIONALITIES = [
@@ -57,11 +56,11 @@ const POPULAR_NATIONALITIES = [
 ];
 
 const QUICK_PICKUPS = [
-  'Hotel in Banyuwangi',
-  'Banyuwangi Airport (BWX)',
-  'Ketapang Train Station',
-  'Banyuwangi Kota Station',
-  'Ketapang Ferry Port (from Bali)',
+  'Hotel in Malang City',
+  'Surabaya Airport (SUB)',
+  'Surabaya Gubeng Station',
+  'Malang Kota Baru Station',
+  'Cemoro Lawang / Probolinggo',
 ];
 
 export default function BookingModal() {

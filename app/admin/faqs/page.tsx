@@ -86,7 +86,7 @@ export default function AdminFaqsPage() {
         </p>
       </div>
 
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-secondary-200/80 shadow-xs">
+      <div className="bg-white rounded-3xl p-4 sm:p-8 border border-secondary-200/80 shadow-xs">
         <h2 className="text-base font-black text-secondary-950 uppercase tracking-wider pb-3 border-b border-secondary-100 mb-6">
           Add New Question
         </h2>
@@ -151,7 +151,7 @@ export default function AdminFaqsPage() {
         </form>
       </div>
 
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-secondary-200/80 shadow-xs space-y-4">
+      <div className="bg-white rounded-3xl p-4 sm:p-8 border border-secondary-200/80 shadow-xs space-y-4">
         <h2 className="text-base font-black text-secondary-950 uppercase tracking-wider pb-3 border-b border-secondary-100">
           Active FAQ List ({faqs.length})
         </h2>
@@ -164,7 +164,7 @@ export default function AdminFaqsPage() {
           </div>
         ) : (
           faqs.map((faq) => (
-            <div key={faq.id} className="p-4 sm:p-5 rounded-2xl bg-secondary-50 border border-secondary-200/70 flex items-start justify-between gap-4">
+            <div key={faq.id} className="p-4 sm:p-5 rounded-2xl bg-secondary-50 border border-secondary-200/70 flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4">
               <div className="space-y-1">
                 <span className="text-[10px] font-bold text-primary-700 uppercase tracking-wider bg-primary-100 px-2 py-0.5 rounded">
                   {faq.category}
@@ -173,11 +173,12 @@ export default function AdminFaqsPage() {
                 <p className="text-xs text-secondary-600 leading-relaxed">{faq.answer}</p>
               </div>
               <button
+                type="button"
                 onClick={() => handleDelete(faq.id)}
-                className="p-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 shrink-0 cursor-pointer"
-                title="Delete"
+                className="w-8 h-8 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 inline-flex items-center justify-center shrink-0 cursor-pointer transition"
+                title="Hapus FAQ"
               >
-                <Trash2 className="w-4 h-4" />
+                <Trash2 className="w-4 h-4 shrink-0" />
               </button>
             </div>
           ))

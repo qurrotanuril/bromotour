@@ -175,7 +175,9 @@ async function runTests() {
   const outRes = await POST(outReq);
   const outData = await outRes.json();
   assert(
-    outData.success && (outData.message.includes("hanya dapat membantu informasi seputar layanan Ijen Tour") || outData.message.includes("only help with Ijen Tour services")),
+    outData.success &&
+      (outData.message.includes("I'm here to help with Mount Ijen tours") ||
+        outData.message.includes("only help with Ijen Tour services")),
     "Out of scope query politely declined using specified standard fallback message",
     `Fallback message: "${outData.message.slice(0, 110)}..."`
   );
@@ -192,7 +194,10 @@ async function runTests() {
   const unavailRes = await POST(unavailReq);
   const unavailData = await unavailRes.json();
   assert(
-    unavailData.success && (unavailData.message.includes("hanya dapat membantu") || unavailData.message.includes("belum tersedia")),
+    unavailData.success &&
+      (unavailData.message.includes("I'm here to help with Mount Ijen tours") ||
+        unavailData.message.includes("not currently available") ||
+        unavailData.message.includes("couldn't find that information")),
     "Unavailable service does not hallucinate false packages or bookings",
     `Response: "${unavailData.message.slice(0, 100)}..."`
   );

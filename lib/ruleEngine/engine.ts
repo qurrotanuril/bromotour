@@ -1,4 +1,5 @@
 import { getLiveTourKnowledge } from "@/lib/travelAssistant";
+import { normalizeDestinationsList, normalizeFaqsList } from "@/lib/ai/chatbot/normalization";
 import { validateInput, normalizeText, detectLanguage } from "./normalizer";
 import { extractEntities } from "./entityExtractor";
 import { classifyIntent } from "./intentClassifier";
@@ -42,15 +43,24 @@ export async function processChatbotMessage({
   }
 
   // 2. Normalize text and detect language
-  const normalized = normalizeText(validation.cleanText);
+  let queryToProcess = validation.cleanText;
+  const isShortFollowUp = /^(why|kenapa|mengapa)[\s?!.]*$/i.test(validation.cleanText.trim());
+  const priorUserMsgs = messages.filter((m) => m.role === "user");
+  const prevUserMsg = priorUserMsgs.length > 1 ? priorUserMsgs[priorUserMsgs.length - 2] : undefined;
+
+  if (isShortFollowUp && prevUserMsg?.content) {
+    queryToProcess = `${prevUserMsg.content} why`;
+  }
+
+  const normalized = normalizeText(queryToProcess);
   const language = detectLanguage(normalized, context.language);
 
   // 3. Fetch live data from Supabase/Prisma database
   // Strictly active packages and FAQs so admin edits are immediately reflected
   const liveKnowledge = await getLiveTourKnowledge();
   const livePackages = liveKnowledge.packages;
-  const liveDestinations = liveKnowledge.destinations;
-  const liveFaqs = liveKnowledge.faqs;
+  const liveDestinations = normalizeDestinationsList(liveKnowledge.destinations);
+  const liveFaqs = normalizeFaqsList(liveKnowledge.faqs);
 
   // 4. Extract Entities dynamically from live database entities
   const entities = extractEntities(normalized, livePackages, liveDestinations);

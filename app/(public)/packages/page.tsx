@@ -1,24 +1,39 @@
 'use client';
 
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, Suspense } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import {
-  Star, Check, XCircle, ChevronLeft, ChevronRight, Clock, Sparkles, ArrowRight, ExternalLink
+  Search,
+  Clock,
+  Star,
+  Check,
+  ArrowUpRight,
+  SlidersHorizontal,
+  Sparkles,
+  Mountain,
 } from 'lucide-react';
-import { FaWhatsapp } from 'react-icons/fa';
 import { TourPackage, defaultPackages } from '../../lib/packagesStorage';
 import { useBookingModal } from '@/lib/bookingModalStore';
 
-function PackagesContent() {
+function parseNumericPrice(priceStr?: string): number {
+  if (!priceStr) return 0;
+  const digits = priceStr.replace(/[^0-9]/g, '');
+  return digits ? Number(digits) : 0;
+}
+
+function PackagesMarketplaceContent() {
   const searchParams = useSearchParams();
-  const packageIdFromUrl = searchParams.get('id');
   const categoryFromUrl = searchParams.get('category');
   const { openBookingModal } = useBookingModal();
 
   const [packagesData, setPackagesData] = useState<TourPackage[]>(defaultPackages);
+  const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>(categoryFromUrl || 'all');
-  const [selectedPackageId, setSelectedPackageId] = useState<string>('');
+  const [durationFilter, setDurationFilter] = useState<string>('all');
+  const [priceFilter, setPriceFilter] = useState<string>('all');
 
   useEffect(() => {
     if (categoryFromUrl) {
@@ -26,512 +41,287 @@ function PackagesContent() {
     }
   }, [categoryFromUrl]);
 
-  // Calendar state
-  const [selectedDate, setSelectedDate] = useState<Date>(() => {
-    const tomorrow = new Date();
-    tomorrow.setDate(tomorrow.getDate() + 1);
-    return tomorrow;
-  });
-  const [viewDate, setViewDate] = useState<Date>(() => new Date());
-
-  const MONTH_NAMES = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'
-  ];
-  const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-
-  const currentYear = viewDate.getFullYear();
-  const currentMonth = viewDate.getMonth();
-  const firstDayOfMonth = new Date(currentYear, currentMonth, 1).getDay();
-  const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
-
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
-
-  const handlePrevMonth = () => {
-    setViewDate(new Date(currentYear, currentMonth - 1, 1));
-  };
-
-  const handleNextMonth = () => {
-    setViewDate(new Date(currentYear, currentMonth + 1, 1));
-  };
-
-  const isPrevDisabled =
-    currentYear < today.getFullYear() ||
-    (currentYear === today.getFullYear() && currentMonth <= today.getMonth());
-
-  const formattedSelectedDate = selectedDate
-    ? selectedDate.toLocaleDateString('en-US', {
-        weekday: 'long',
-        day: 'numeric',
-        month: 'long',
-        year: 'numeric'
-      })
-    : '';
-
-  // Synchronize data from API and localStorage
   useEffect(() => {
+    setLoading(true);
     fetch('/api/trips')
       .then((res) => res.json())
       .then((data) => {
-        if (data.success && data.packages && data.packages.length > 0) {
-          setPackagesData(data.packages);
+        const list = data.packages || data.trips;
+        if (data.success && Array.isArray(list) && list.length > 0) {
+          setPackagesData(list);
         }
       })
-      .catch(() => { });
+      .catch(() => {})
+      .finally(() => setLoading(false));
   }, []);
 
-  // Determine active package
-  useEffect(() => {
-    if (packageIdFromUrl && packagesData.some(p => p.id === packageIdFromUrl)) {
-      setSelectedPackageId(packageIdFromUrl);
-    } else if (packagesData.length > 0 && !selectedPackageId) {
-      setSelectedPackageId(packagesData[0].id);
-    }
-  }, [packageIdFromUrl, packagesData, selectedPackageId]);
+  const filteredPackages = useMemo(() => {
+    return packagesData.filter((pkg) => {
+      if (selectedCategory !== 'all' && pkg.category !== selectedCategory) return false;
 
-  const activePackage = packagesData.find(p => p.id === selectedPackageId) || packagesData[0] || defaultPackages[0];
+      if (searchQuery.trim()) {
+        const q = searchQuery.toLowerCase();
+        const matchesTitle = pkg.title.toLowerCase().includes(q);
+        const matchesDesc = (pkg.description || '').toLowerCase().includes(q);
+        const matchesHighlights = (pkg.highlights || []).some((h) => h.toLowerCase().includes(q));
+        if (!matchesTitle && !matchesDesc && !matchesHighlights) return false;
+      }
 
-  const filteredPackages = packagesData.filter(pkg => {
-    if (selectedCategory === 'all') return true;
-    return pkg.category === selectedCategory;
-  });
+      if (durationFilter !== 'all') {
+        const dur = (pkg.duration || '').toLowerCase();
+        if (durationFilter === '1day' && !dur.includes('1 day') && !dur.includes('1 hari') && !dur.includes('sunrise') && !dur.includes('midnight')) {
+          return false;
+        }
+        if (durationFilter === 'multi' && (dur.includes('1 day') || dur.includes('1 hari'))) {
+          return false;
+        }
+      }
 
-  const galleryImages = [
-    activePackage.image || '/images/pkg-bluefire.png',
-    '/images/pkg-crater.png',
-    '/images/pkg-waterfall.png',
-    '/images/the-best-view-of-kawah.webp'
-  ];
+      if (priceFilter !== 'all') {
+        const num = parseNumericPrice(pkg.price);
+        if (priceFilter === 'under1m' && num >= 1000000) return false;
+        if (priceFilter === '1m-2m' && (num < 1000000 || num > 2000000)) return false;
+        if (priceFilter === 'above2m' && num <= 2000000) return false;
+      }
+
+      return true;
+    });
+  }, [packagesData, selectedCategory, searchQuery, durationFilter, priceFilter]);
 
   return (
-    <div className="text-secondary-950 bg-secondary-50 min-h-screen">
-
-      {/* HERO SECTION */}
-      <section className="relative h-[60vh] min-h-[500px] flex items-end pb-16">
-        <div
-          className="absolute inset-0 bg-cover bg-center transition-all duration-700"
-          style={{ backgroundImage: `url('${activePackage.image || '/images/pkg-bluefire.png'}')` }}
-        >
-          <div className="absolute inset-0 bg-gradient-to-t from-secondary-950/95 via-secondary-950/60 to-secondary-950/20"></div>
+    <div className="min-h-screen bg-[#FCFAF6] dark:bg-[#17191C]">
+      {/* Cinematic Page Hero */}
+      <section className="relative pt-32 pb-20 bg-[#17191C] text-white overflow-hidden">
+        <div className="absolute inset-0">
+          <Image
+            src="/images/bromo/bromo-jeep-adventure.jpg"
+            alt="Mount Bromo 4WD Land Cruiser tour packages"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover opacity-45"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#17191C]/80 via-[#17191C]/65 to-[#17191C]" />
         </div>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
-          <div className="flex flex-wrap items-center gap-2 mb-4">
-            <span className="bg-primary-500 text-secondary-950 text-xs font-black px-3 py-1 rounded-md uppercase tracking-wider">
-              {activePackage.badge || 'Popular Tour'}
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-primary-500/20 border border-primary-500/35 text-primary-300 text-xs font-bold uppercase tracking-[0.18em] mb-4">
+            <Mountain className="w-3.5 h-3.5" />
+            Mount Bromo Expeditions
+          </span>
+          <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight max-w-3xl">
+            Curated Bromo &amp; East Java{' '}
+            <span className="font-editorial italic font-normal text-primary-400">
+              Tour Packages
             </span>
-            <span className="bg-white/20 backdrop-blur-md text-white text-xs font-semibold px-3 py-1 rounded-md capitalize">
-              {activePackage.category === 'midnight' ? 'Midnight Trip' : activePackage.category === 'private' ? 'Private Tour' : 'Regular Tour'}
-            </span>
-          </div>
-
-          <h1 className="text-3xl md:text-5xl font-black text-white mb-4 max-w-3xl leading-tight">
-            {activePackage.title}
           </h1>
-
-          <div className="flex flex-wrap items-center text-white/90 gap-4 text-sm font-medium mb-5">
-            <div className="flex items-center text-primary-400">
-              <Star size={18} className="fill-current mr-1.5" />
-              <span className="font-bold text-white">
-                {(activePackage.rating || 4.9).toFixed(1)}{' '}
-                <span className="text-white/70 font-normal">({activePackage.savedCount || '2.5K+'} saved)</span>
-              </span>
-            </div>
-            <span>•</span>
-            <div className="flex items-center text-white/90">
-              <Clock size={16} className="mr-1.5 text-primary-400" />
-              <span>Duration: {activePackage.duration}</span>
-            </div>
-            <span>•</span>
-            <div className="flex items-center text-primary-400 font-extrabold text-base">
-              {activePackage.price}
-            </div>
-          </div>
-
-          <Link
-            href={`/packages/${activePackage.id}`}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-400 text-secondary-950 text-xs font-black transition-all shadow-md transform hover:-translate-y-0.5"
-          >
-            <span>View Full Package Details</span>
-            <ArrowRight size={15} />
-          </Link>
+          <p className="text-base sm:text-lg text-white/80 max-w-2xl mt-4 leading-relaxed">
+            Compare sunrise 4WD jeep tours, private family expeditions, and multi-day East Java overland adventures with transparent pricing and instant booking.
+          </p>
         </div>
       </section>
 
-      {/* MAIN CONTENT */}
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-16">
-
-        {/* PACKAGE SELECTOR & FILTER SECTION */}
-        <section className="bg-white rounded-3xl p-6 md:p-8 shadow-sm border border-secondary-100">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6 pb-6 border-b border-secondary-100">
-            <div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-primary-600 mb-1">Tour Package Options</p>
-              <h2 className="text-2xl font-black text-secondary-950">Choose Your Preferred Tour Package</h2>
+      {/* Search & Filter Bar */}
+      <section className="relative z-20 -mt-8 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="rounded-3xl bg-white dark:bg-[#22252A] border border-secondary-200 dark:border-[#32363E] p-4 sm:p-6 shadow-xl">
+          <div className="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-center">
+            <div className="md:col-span-5 relative">
+              <Search className="w-4 h-4 text-secondary-400 absolute left-4 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search Bromo sunrise, jeep, waterfall..."
+                className="w-full h-11 pl-11 pr-4 rounded-xl bg-secondary-50 dark:bg-[#17191C] border border-secondary-200 dark:border-[#32363E] text-sm text-secondary-950 dark:text-white focus:outline-none focus:border-primary-500"
+              />
             </div>
 
-            {/* Filter Tabs */}
-            <div className="flex flex-wrap gap-2">
-              {[
-                { id: 'all', label: 'All Packages' },
-                { id: 'midnight', label: 'Midnight Trip' },
-                { id: 'private', label: 'Private Tour' },
-                { id: 'regular', label: 'Regular Tour' }
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => setSelectedCategory(tab.id)}
-                  className={`px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${selectedCategory === tab.id
-                      ? 'bg-secondary-950 text-white shadow-sm'
-                      : 'bg-secondary-50 text-secondary-700 hover:bg-secondary-100'
-                    }`}
-                >
-                  {tab.label}
-                </button>
-              ))}
+            <div className="md:col-span-2">
+              <select
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                aria-label="Filter by category"
+                className="w-full h-11 px-3.5 rounded-xl bg-secondary-50 dark:bg-[#17191C] border border-secondary-200 dark:border-[#32363E] text-sm text-secondary-950 dark:text-white focus:outline-none focus:border-primary-500"
+              >
+                <option value="all">All Categories</option>
+                <option value="midnight">Midnight Sunrise</option>
+                <option value="private">Private Tours</option>
+                <option value="regular">Shared Open Trip</option>
+              </select>
             </div>
-          </div>
 
-          {/* Custom Trip Promo Banner */}
-          <div className="mb-6 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-secondary-950 via-secondary-900 to-primary-950 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 border border-secondary-800 shadow-md">
-            <div className="space-y-1">
-              <span className="text-[10px] font-black uppercase tracking-wider text-primary-400 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Custom Tour Available</span>
-              </span>
-              <h3 className="text-base sm:text-lg font-black text-white">
-                Want to Design Your Own Expedition?
-              </h3>
-              <p className="text-xs text-secondary-300 max-w-xl">
-                Combine Mount Ijen with Baluran Safari, De Djawatan Forest, or Red Island with your own private vehicle and schedule.
-              </p>
+            <div className="md:col-span-2">
+              <select
+                value={durationFilter}
+                onChange={(e) => setDurationFilter(e.target.value)}
+                aria-label="Filter by duration"
+                className="w-full h-11 px-3.5 rounded-xl bg-secondary-50 dark:bg-[#17191C] border border-secondary-200 dark:border-[#32363E] text-sm text-secondary-950 dark:text-white focus:outline-none focus:border-primary-500"
+              >
+                <option value="all">Any Duration</option>
+                <option value="1day">1 Day / Sunrise</option>
+                <option value="multi">2D1N &amp; Multi-Day</option>
+              </select>
             </div>
-            <div className="flex flex-wrap items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={() => window.dispatchEvent(new CustomEvent('open-ai-assistant'))}
-                className="px-4 py-2.5 rounded-xl border border-primary-500/40 bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition flex items-center gap-1.5 cursor-pointer"
+
+            <div className="md:col-span-3 flex items-center gap-2">
+              <select
+                value={priceFilter}
+                onChange={(e) => setPriceFilter(e.target.value)}
+                aria-label="Filter by price"
+                className="w-full h-11 px-3.5 rounded-xl bg-secondary-50 dark:bg-[#17191C] border border-secondary-200 dark:border-[#32363E] text-sm text-secondary-950 dark:text-white focus:outline-none focus:border-primary-500"
               >
-                <Sparkles className="w-3.5 h-3.5 text-primary-400" />
-                <span>Ask Tour Assistant</span>
-              </button>
-              <Link
-                href="/custom-package"
-                className="px-5 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-400 text-secondary-950 text-xs font-black transition flex items-center gap-1.5 shadow-sm"
-              >
-                <span>Build Custom Package</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </Link>
-            </div>
-          </div>
-
-          {/* Package Cards Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-            {filteredPackages.map((pkg) => {
-              const isSelected = pkg.id === activePackage.id;
-              return (
-                <div
-                  key={pkg.id}
-                  onClick={() => setSelectedPackageId(pkg.id)}
-                  className={`group relative rounded-2xl border p-4 transition-all cursor-pointer overflow-hidden flex flex-col justify-between ${isSelected
-                      ? 'border-primary-500 bg-primary-50/20 ring-2 ring-primary-500/20 shadow-md'
-                      : 'border-secondary-100 bg-white hover:border-secondary-300 hover:shadow-sm'
-                    }`}
-                >
-                  <div>
-                    <div className="relative aspect-16/10 rounded-xl overflow-hidden mb-3 bg-secondary-100">
-                      <img
-                        src={pkg.image || '/images/pkg-bluefire.png'}
-                        onError={(e) => { (e.target as HTMLImageElement).src = '/images/pkg-bluefire.png'; }}
-                        alt={pkg.title}
-                        className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
-                      />
-                      <span className="absolute top-2.5 left-2.5 bg-white/90 backdrop-blur-sm text-secondary-950 text-[10px] font-bold px-2.5 py-1 rounded-md">
-                        {pkg.badge || pkg.duration}
-                      </span>
-                    </div>
-
-                    <h3 className="font-extrabold text-secondary-950 text-base leading-snug mb-2 group-hover:text-primary-600 transition">
-                      {pkg.title}
-                    </h3>
-                  </div>
-
-                  <div className="mt-4 pt-3 border-t border-secondary-100 flex items-center justify-between gap-2">
-                    <div>
-                      <p className="text-[10px] text-secondary-500">Starting from</p>
-                      <p className="text-sm font-black text-primary-600">{pkg.price}</p>
-                    </div>
-                    <div className="flex items-center gap-1.5">
-                      <Link
-                        href={`/packages/${pkg.id}`}
-                        onClick={(e) => e.stopPropagation()}
-                        title="View package details"
-                        className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-secondary-200 text-secondary-700 hover:bg-secondary-100 hover:text-secondary-950 transition flex items-center gap-1"
-                      >
-                        <span>Details</span>
-                        <ExternalLink size={12} />
-                      </Link>
-                      <span className={`text-xs font-bold px-3 py-1.5 rounded-lg transition ${isSelected
-                          ? 'bg-primary-500 text-secondary-950'
-                          : 'bg-secondary-100 text-secondary-800 group-hover:bg-secondary-950 group-hover:text-white'
-                        }`}>
-                        {isSelected ? 'Selected ✓' : 'Select'}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        </section>
-
-        {/* ACTIVE PACKAGE DETAILS GRID */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 relative">
-
-          {/* LEFT COLUMN - DETAILS */}
-          <div className="lg:col-span-2 space-y-12">
-
-            {/* Photo Gallery */}
-            <section>
-              <h3 className="font-bold text-secondary-950 mb-4 uppercase tracking-wide text-xs">Photo Gallery</h3>
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-                {galleryImages.map((imgUrl, i) => (
-                  <div key={i} className="aspect-video rounded-2xl overflow-hidden bg-secondary-100 border border-secondary-200/50">
-                    <img
-                      src={imgUrl}
-                      onError={(e) => { (e.target as HTMLImageElement).src = '/images/pkg-bluefire.png'; }}
-                      alt={`Gallery ${activePackage.title} ${i + 1}`}
-                      className="w-full h-full object-cover hover:scale-105 transition duration-300"
-                    />
-                  </div>
-                ))}
-              </div>
-            </section>
-
-            {/* Package Highlights */}
-            {activePackage.highlights && activePackage.highlights.length > 0 && (
-              <section className="bg-white rounded-3xl p-6 md:p-8 border border-secondary-100 shadow-sm">
-                <div className="flex items-center gap-2 text-primary-600 font-bold text-xs uppercase tracking-wider mb-2">
-                  <Sparkles size={16} /> Key Highlights
-                </div>
-                <h3 className="text-2xl font-black text-secondary-950 mb-6">Trip Highlights</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {activePackage.highlights.map((item, idx) => (
-                    <div key={idx} className="flex items-start gap-3 p-3.5 rounded-2xl bg-secondary-50 border border-secondary-100">
-                      <Check size={18} className="text-primary-600 shrink-0 mt-0.5" />
-                      <span className="text-sm font-semibold text-secondary-800">{item}</span>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* Itinerary */}
-            {activePackage.itinerary && activePackage.itinerary.length > 0 && (
-              <section className="bg-white rounded-3xl p-6 md:p-8 border border-secondary-100 shadow-sm">
-                <h2 className="text-2xl font-black text-secondary-950 mb-6">Trip Itinerary</h2>
-                <div className="space-y-6 relative before:absolute before:left-4 before:top-3 before:bottom-3 before:w-0.5 before:bg-secondary-200">
-                  {activePackage.itinerary.map((item, idx) => (
-                    <div key={idx} className="relative pl-10">
-                      <div className="absolute left-2.5 top-1.5 w-3.5 h-3.5 rounded-full bg-primary-500 ring-4 ring-white" />
-                      <div className="inline-block px-3 py-1 rounded-md bg-secondary-100 text-secondary-950 text-xs font-extrabold mb-1">
-                        {item.day}
-                      </div>
-                      <h4 className="font-extrabold text-secondary-950 text-base">{item.title}</h4>
-                      <p className="text-secondary-700 text-sm mt-1 leading-relaxed">{item.desc}</p>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {/* Included & Excluded */}
-            <section className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="bg-white p-6 rounded-3xl shadow-sm border border-secondary-100">
-                <h3 className="font-black text-secondary-950 mb-4 text-lg">Included</h3>
-                <ul className="space-y-3">
-                  {["Roundtrip AC Transportation", "Entrance & Conservation Tickets", "Licensed Local Guide", "Medical Respirator Gas Mask", "Bottled Water & First Aid"].map((item, i) => (
-                    <li key={i} className="flex items-start text-sm text-secondary-700">
-                      <Check size={18} className="text-secondary-600 mr-2 shrink-0" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-              <div className="bg-white p-6 rounded-3xl shadow-sm border border-secondary-100">
-                <h3 className="font-black text-secondary-950 mb-4 text-lg">Excluded</h3>
-                <ul className="space-y-3">
-                  {["Personal Expenses", "Guide Gratuity / Tip (Optional)", "Personal Meals & Snacks", "Crater Trolley Taxi (If Needed)"].map((item, i) => (
-                    <li key={i} className="flex items-start text-sm text-secondary-700">
-                      <XCircle size={18} className="text-primary-600 mr-2 shrink-0" />
-                      {item}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </section>
-          </div>
-
-          {/* RIGHT COLUMN - BOOKING CARD */}
-          <div className="lg:col-span-1">
-            <div className="bg-white rounded-3xl shadow-xl border border-secondary-100 p-6 sticky top-24">
-              <div className="mb-6 pb-5 border-b border-secondary-100">
-                <span className="text-secondary-500 text-xs font-bold uppercase tracking-wider block mb-1">Total Package Price</span>
-                <div className="flex items-end gap-2">
-                  <span className="text-3xl font-black text-primary-600">{activePackage.price}</span>
-                  <span className="text-secondary-600 text-sm pb-1 font-medium">/ Person</span>
-                </div>
-              </div>
-
-              <div className="mb-6">
-                <div className="flex items-center justify-between mb-3">
-                  <h4 className="font-extrabold text-secondary-950 text-sm">Select Departure Date</h4>
-                  {selectedDate && (
-                    <span className="text-xs text-primary-700 font-bold bg-primary-100 px-2 py-0.5 rounded-md">
-                      {selectedDate.getDate()} {MONTH_NAMES[selectedDate.getMonth()]}
-                    </span>
-                  )}
-                </div>
-
-                {/* Interactive Calendar */}
-                <div className="bg-secondary-50 p-4 rounded-2xl border border-secondary-200">
-                  <div className="flex justify-between items-center mb-4 text-sm font-bold text-secondary-800">
-                    <span className="capitalize">{MONTH_NAMES[currentMonth]} {currentYear}</span>
-                    <div className="flex gap-1 text-secondary-600">
-                      <button
-                        type="button"
-                        onClick={handlePrevMonth}
-                        disabled={isPrevDisabled}
-                        title="Previous Month"
-                        aria-label="Previous Month"
-                        className={`p-1.5 rounded-lg transition ${
-                          isPrevDisabled
-                            ? 'text-secondary-300 cursor-not-allowed opacity-40'
-                            : 'hover:bg-secondary-200 hover:text-secondary-900 cursor-pointer active:scale-95'
-                        }`}
-                      >
-                        <ChevronLeft size={16} />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleNextMonth}
-                        title="Next Month"
-                        aria-label="Next Month"
-                        className="p-1.5 rounded-lg hover:bg-secondary-200 hover:text-secondary-900 transition cursor-pointer active:scale-95"
-                      >
-                        <ChevronRight size={16} />
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Day Header */}
-                  <div className="grid grid-cols-7 text-center text-[11px] text-secondary-500 gap-y-2 mb-2 font-bold uppercase tracking-wider">
-                    {DAY_NAMES.map((day) => (
-                      <div key={day} className="py-0.5">{day}</div>
-                    ))}
-                  </div>
-
-                  {/* Date Grid */}
-                  <div className="grid grid-cols-7 gap-1 text-center text-xs">
-                    {/* Empty placeholder days before the 1st */}
-                    {Array.from({ length: firstDayOfMonth }).map((_, index) => (
-                      <div key={`empty-${index}`} className="h-8 w-8 mx-auto" />
-                    ))}
-
-                    {/* Month days */}
-                    {Array.from({ length: daysInMonth }).map((_, index) => {
-                      const dayNumber = index + 1;
-                      const cellDate = new Date(currentYear, currentMonth, dayNumber);
-                      cellDate.setHours(0, 0, 0, 0);
-
-                      const isPast = cellDate < today;
-                      const isSelected =
-                        selectedDate &&
-                        selectedDate.getFullYear() === currentYear &&
-                        selectedDate.getMonth() === currentMonth &&
-                        selectedDate.getDate() === dayNumber;
-
-                      return (
-                        <button
-                          key={dayNumber}
-                          type="button"
-                          disabled={isPast}
-                          onClick={() => setSelectedDate(cellDate)}
-                          className={`h-8 w-8 mx-auto rounded-lg text-xs font-semibold flex items-center justify-center transition-all ${
-                            isSelected
-                              ? 'bg-primary-500 text-secondary-950 font-black shadow-xs ring-2 ring-primary-400 scale-105'
-                              : isPast
-                              ? 'text-secondary-300 cursor-not-allowed opacity-40'
-                              : 'text-secondary-800 hover:bg-primary-100 hover:text-primary-800 cursor-pointer active:scale-95'
-                          }`}
-                        >
-                          {dayNumber}
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-
-              <div className="bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs px-3.5 py-2.5 rounded-xl flex items-center justify-between mb-6 font-medium">
-                <div className="flex items-center gap-2">
-                  <Check size={16} className="text-emerald-600 shrink-0" />
-                  <span>
-                    {selectedDate ? (
-                      <>
-                        Departure: <strong className="font-bold text-emerald-950">{formattedSelectedDate}</strong>
-                      </>
-                    ) : (
-                      'Please select your preferred date'
-                    )}
-                  </span>
-                </div>
-                <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-md shrink-0">
-                  Available
-                </span>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => {
-                  const rawDate = selectedDate ? selectedDate.toISOString().split('T')[0] : '';
-                  openBookingModal({
-                    packageName: activePackage.title,
-                    tourDate: rawDate,
-                    participants: 2,
-                  });
-                }}
-                className="w-full bg-primary-500 hover:bg-primary-600 text-secondary-950 font-black py-4 rounded-2xl shadow-xs hover:shadow transition duration-200 flex items-center justify-center space-x-2 text-center cursor-pointer"
-              >
-                <FaWhatsapp size={20} className="text-secondary-950" />
-                <span>BOOK NOW VIA WHATSAPP</span>
-                <ArrowRight size={18} />
-              </button>
-
-              <Link
-                href={`/packages/${activePackage.id}`}
-                className="w-full mt-3 border border-secondary-300 hover:border-primary-500 hover:bg-primary-50 text-secondary-900 font-bold py-3 rounded-2xl transition duration-200 flex items-center justify-center space-x-1.5 text-xs text-center"
-              >
-                <span>View Full Details & Itinerary</span>
-                <ExternalLink size={14} className="text-primary-600" />
-              </Link>
+                <option value="all">Any Budget</option>
+                <option value="under1m">Under IDR 1,000,000</option>
+                <option value="1m-2m">IDR 1M – 2M</option>
+                <option value="above2m">Above IDR 2,000,000</option>
+              </select>
             </div>
           </div>
         </div>
+      </section>
 
-      </main>
+      {/* Packages Grid */}
+      <section className="py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+          <div className="flex items-center gap-2 text-sm text-secondary-600 dark:text-secondary-400">
+            <SlidersHorizontal className="w-4 h-4 text-primary-500" />
+            <span>
+              Showing <strong className="text-secondary-950 dark:text-white">{filteredPackages.length}</strong> expedition{filteredPackages.length === 1 ? '' : 's'}
+            </span>
+          </div>
+
+          <Link
+            href="/custom-package"
+            className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-primary-600 dark:text-primary-400 hover:underline"
+          >
+            <Sparkles className="w-3.5 h-3.5" />
+            <span>Need a custom private itinerary?</span>
+          </Link>
+        </div>
+
+        {loading ? (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {[1, 2, 3].map((n) => (
+              <div key={n} className="h-[460px] rounded-3xl skeleton-shimmer" />
+            ))}
+          </div>
+        ) : filteredPackages.length === 0 ? (
+          <div className="rounded-3xl bg-white dark:bg-[#22252A] border border-secondary-200 dark:border-[#32363E] p-12 text-center">
+            <h3 className="font-heading text-xl font-bold text-secondary-950 dark:text-white mb-2">
+              No matching packages found
+            </h3>
+            <p className="text-sm text-secondary-500 dark:text-secondary-400 mb-6">
+              Try clearing your filters or request a custom private expedition tailored to your schedule.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery('');
+                setSelectedCategory('all');
+                setDurationFilter('all');
+                setPriceFilter('all');
+              }}
+              className="px-6 py-2.5 rounded-full bg-primary-500 hover:bg-primary-600 text-white text-sm font-bold transition cursor-pointer"
+            >
+              Reset Filters
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredPackages.map((pkg) => (
+              <article
+                key={pkg.id}
+                className="group rounded-3xl overflow-hidden bg-white dark:bg-[#22252A] border border-secondary-200 dark:border-[#32363E] flex flex-col justify-between hover:border-primary-500/50 transition-all shadow-sm"
+              >
+                <div>
+                  <Link href={`/packages/${pkg.id}`} className="block relative aspect-[16/11] overflow-hidden">
+                    <Image
+                      src={pkg.image || '/images/bromo/bromo-hero-sunrise.jpg'}
+                      alt={pkg.title}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 33vw"
+                      className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                    {pkg.badge && (
+                      <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-primary-500 text-white text-[11px] font-bold uppercase tracking-wider">
+                        {pkg.badge}
+                      </span>
+                    )}
+                  </Link>
+
+                  <div className="p-6">
+                    <div className="flex items-center justify-between text-xs text-secondary-500 dark:text-secondary-400 mb-2.5">
+                      <span className="inline-flex items-center gap-1.5 font-semibold text-primary-600 dark:text-primary-400">
+                        <Clock className="w-3.5 h-3.5" />
+                        {pkg.duration}
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-bold text-secondary-950 dark:text-white">
+                        <Star className="w-3.5 h-3.5 text-primary-500 fill-primary-500" />
+                        {pkg.rating?.toFixed(1) || '5.0'}
+                      </span>
+                    </div>
+
+                    <h2 className="font-heading text-lg font-extrabold text-secondary-950 dark:text-white leading-snug mb-2 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
+                      <Link href={`/packages/${pkg.id}`}>{pkg.title}</Link>
+                    </h2>
+
+                    <p className="text-xs sm:text-sm text-secondary-500 dark:text-secondary-400 line-clamp-2 mb-4 leading-relaxed">
+                      {pkg.description}
+                    </p>
+
+                    {Array.isArray(pkg.highlights) && pkg.highlights.length > 0 && (
+                      <ul className="space-y-1.5 mb-2">
+                        {pkg.highlights.slice(0, 3).map((hl, i) => (
+                          <li key={i} className="flex items-start gap-2 text-xs text-secondary-700 dark:text-secondary-300">
+                            <Check className="w-3.5 h-3.5 text-primary-500 shrink-0 mt-0.5" />
+                            <span className="line-clamp-1">{hl}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
+                </div>
+
+                <div className="px-6 py-5 border-t border-secondary-100 dark:border-[#32363E] flex items-end justify-between gap-3">
+                  <div>
+                    <span className="block text-[10px] uppercase tracking-wider text-secondary-500 dark:text-secondary-400">
+                      Starting from
+                    </span>
+                    <span className="font-heading text-lg font-extrabold text-secondary-950 dark:text-white">
+                      {pkg.price}
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2">
+                    <Link
+                      href={`/packages/${pkg.id}`}
+                      className="px-3.5 py-2 rounded-full border border-secondary-200 dark:border-[#32363E] text-xs font-semibold text-secondary-900 dark:text-white hover:border-primary-500 transition"
+                    >
+                      Details
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => openBookingModal({ packageName: pkg.title })}
+                      className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-primary-500 hover:bg-primary-600 text-white text-xs font-bold transition cursor-pointer"
+                    >
+                      <span>Book</span>
+                      <ArrowUpRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
     </div>
   );
 }
 
 export default function PackagesPage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen bg-secondary-50 flex items-center justify-center p-8">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-500"></div>
-      </div>
-    }>
-      <PackagesContent />
+    <Suspense fallback={<div className="min-h-screen bg-[#FCFAF6] dark:bg-[#17191C]" />}>
+      <PackagesMarketplaceContent />
     </Suspense>
   );
 }

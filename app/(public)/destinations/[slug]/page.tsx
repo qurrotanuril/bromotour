@@ -1,172 +1,226 @@
-import Link from "next/link";
-import { ArrowLeft, ArrowRight } from "lucide-react";
-import { prisma } from "@/lib/prisma";
-import { defaultDestinations, getDestinationBySlugFromList } from "@/app/lib/destinationsStorage";
-import { defaultPackages } from "@/app/lib/packagesStorage";
-import { formatCurrency } from "@/lib/utils";
+'use client';
 
-interface PageProps {
+import { use, useState, useEffect } from 'react';
+import Image from 'next/image';
+import Link from 'next/link';
+import { ArrowLeft, MapPin, ArrowUpRight, Clock, Star } from 'lucide-react';
+import {
+  defaultDestinations,
+  Destination,
+  getDestinationBySlugFromList,
+} from '@/app/lib/destinationsStorage';
+import { defaultPackages, TourPackage } from '@/app/lib/packagesStorage';
+import { useBookingModal } from '@/lib/bookingModalStore';
+
+export default function DestinationDetailPage({
+  params,
+}: {
   params: Promise<{ slug: string }>;
-}
+}) {
+  const { slug } = use(params);
+  const { openBookingModal } = useBookingModal();
 
-export default async function DestinationDetailPage({ params }: PageProps) {
-  const { slug } = await params;
-
-  let dest: any = null;
-  try {
-    const aliases = [
-      slug,
-      slug === "ijen" ? "kawah-ijen" : slug === "kawah-ijen" ? "ijen" : null,
-      slug === "baluran" ? "tn-baluran" : slug === "tn-baluran" ? "baluran" : null,
-      slug === "djawatan" ? "de-djawatan" : slug === "de-djawatan" ? "djawatan" : null,
-    ].filter(Boolean) as string[];
-
-    dest = await prisma.destination.findFirst({
-      where: {
-        OR: [
-          ...aliases.map((s) => ({ slug: s })),
-          ...aliases.map((s) => ({ id: s })),
-        ],
-      },
-    });
-  } catch (e) {
-    console.error("DB error fetching destination:", e);
-  }
-
-  if (!dest) {
-    dest = getDestinationBySlugFromList(defaultDestinations, slug) || defaultDestinations[0];
-  }
-
-  let dbPackages: any[] = [];
-  try {
-    dbPackages = await prisma.tripPackage.findMany({
-      where: { isActive: true },
-      take: 6,
-    });
-  } catch (e) {
-    console.error("DB error fetching trip packages:", e);
-  }
-
-  let relevantPackages = dbPackages.filter(
-    (p) =>
-      p.title.toLowerCase().includes(dest.name.toLowerCase()) ||
-      p.description?.toLowerCase().includes(dest.name.toLowerCase())
+  const [destination, setDestination] = useState<Destination | undefined>(() =>
+    getDestinationBySlugFromList(defaultDestinations, slug)
   );
+  const [packages, setPackages] = useState<TourPackage[]>(defaultPackages);
 
-  if (relevantPackages.length === 0) {
-    relevantPackages =
-      dbPackages.length > 0 ? dbPackages.slice(0, 3) : (defaultPackages as any[]).slice(0, 3);
+  useEffect(() => {
+    fetch('/api/destinations')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && Array.isArray(data.destinations)) {
+          const found = getDestinationBySlugFromList(data.destinations, slug);
+          if (found) setDestination(found);
+        }
+      })
+      .catch(() => {});
+
+    fetch('/api/trips')
+      .then((res) => res.json())
+      .then((data) => {
+        const list = data.packages || data.trips;
+        if (data.success && Array.isArray(list) && list.length > 0) {
+          setPackages(list);
+        }
+      })
+      .catch(() => {});
+  }, [slug]);
+
+  if (!destination) {
+    return (
+      <div className="min-h-screen bg-[#FCFAF6] dark:bg-[#17191C] flex flex-col items-center justify-center p-6 text-center pt-28">
+        <h1 className="font-heading text-3xl font-extrabold text-secondary-950 dark:text-white mb-3">
+          Destination Not Found
+        </h1>
+        <Link
+          href="/destinations"
+          className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary-500 text-white text-sm font-bold"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          Back to Destinations
+        </Link>
+      </div>
+    );
   }
 
   return (
-    <div className="bg-secondary-50 text-secondary-950 min-h-screen pb-24">
-      {/* HERO SECTION */}
-      <section className="relative h-[45vh] min-h-80 flex items-center justify-center text-center">
-        <div
-          className="absolute inset-0 bg-cover bg-center"
-          style={{ backgroundImage: `url('${dest.image || "/images/djawatan.png"}')` }}
-        >
-          <div className="absolute inset-0 bg-secondary-950/70 backdrop-blur-[1px]"></div>
+    <div className="min-h-screen bg-[#FCFAF6] dark:bg-[#17191C]">
+      {/* Hero */}
+      <section className="relative pt-32 pb-20 bg-[#17191C] text-white overflow-hidden">
+        <div className="absolute inset-0">
+          <Image
+            src={destination.image || '/images/bromo/bromo-hero-sunrise.jpg'}
+            alt={destination.name}
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover opacity-55"
+          />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#17191C] via-[#17191C]/60 to-[#17191C]/80" />
         </div>
 
-        <div className="relative z-10 max-w-4xl mx-auto px-4 mt-12 text-center">
+        <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <Link
             href="/destinations"
-            className="inline-flex items-center gap-1.5 text-xs font-bold text-primary-400 hover:text-primary-300 mb-3 transition"
+            className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-white/80 hover:text-primary-400 mb-6 transition"
           >
-            <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to All Destinations</span>
+            <ArrowLeft className="w-4 h-4" />
+            All Destinations
           </Link>
-          <h1 className="text-3xl sm:text-5xl font-black text-white tracking-tight">
-            {dest.name}
+
+          <div className="flex flex-wrap items-center gap-3 mb-4">
+            <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-primary-500 text-white text-xs font-bold">
+              <MapPin className="w-3.5 h-3.5" />
+              {destination.tag || 'Tengger Caldera'}
+            </span>
+          </div>
+
+          <h1 className="font-heading text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight max-w-3xl">
+            {destination.name}
           </h1>
-          <p className="text-base text-secondary-200 mt-2 max-w-xl mx-auto">
-            {dest.description}
+          <p className="text-base sm:text-lg text-white/85 max-w-2xl mt-4 leading-relaxed">
+            {destination.description}
           </p>
         </div>
       </section>
 
-      {/* DETAIL CONTENT */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-12">
-        <div className="bg-white rounded-3xl p-8 sm:p-12 border border-secondary-200/80 shadow-sm mb-12">
-          <span className="text-xs font-bold uppercase tracking-wider text-primary-600 block mb-2">
-            About Destination
-          </span>
-          <h2 className="text-2xl sm:text-3xl font-black text-secondary-950 mb-4">
-            Explore the Wonders of {dest.name}
-          </h2>
-          <p className="text-secondary-700 leading-relaxed text-sm sm:text-base mb-6">
-            {dest.name} is one of East Java&apos;s most iconic travel highlights. Featuring breathtaking landscapes and rare natural ecosystems, this destination offers an authentic holiday experience for adventurous explorers and leisure travelers alike.
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 border-t border-secondary-100">
-            <div className="p-4 rounded-2xl bg-secondary-50">
-              <span className="text-xs text-secondary-500 block mb-0.5">Location</span>
-              <span className="font-bold text-sm text-secondary-950">Banyuwangi, East Java</span>
+      {/* Editorial Details + Related Tour Packages */}
+      <section className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 mb-16">
+          <div className="lg:col-span-7 space-y-5">
+            <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-secondary-950 dark:text-white">
+              About {destination.name}
+            </h2>
+            <p className="text-secondary-600 dark:text-secondary-400 leading-relaxed">
+              Located within the Bromo Tengger Semeru National Park ecosystem in East Java, {destination.name} is one of the essential highlights of any Mount Bromo expedition. Whether experienced at first light aboard a 4WD Toyota Land Cruiser or explored during a multi-day highland overland, the landscape delivers dramatic volcanic geology and unforgettable photography.
+            </p>
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={() =>
+                  openBookingModal({
+                    specialRequests: `Interested in visiting ${destination.name}`,
+                  })
+                }
+                className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-primary-500 hover:bg-primary-600 text-white font-bold text-sm transition cursor-pointer"
+              >
+                <span>Plan a Trip to {destination.name}</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </button>
             </div>
-            <div className="p-4 rounded-2xl bg-secondary-50">
-              <span className="text-xs text-secondary-500 block mb-0.5">Category</span>
-              <span className="font-bold text-sm text-secondary-950">{dest.tag || "Nature Destination"}</span>
-            </div>
-            <div className="p-4 rounded-2xl bg-secondary-50">
-              <span className="text-xs text-secondary-500 block mb-0.5">Best Time to Visit</span>
-              <span className="font-bold text-sm text-secondary-950">All Year Round</span>
+          </div>
+
+          <div className="lg:col-span-5">
+            <div className="rounded-3xl bg-white dark:bg-[#22252A] border border-secondary-200 dark:border-[#32363E] p-6 space-y-4">
+              <h3 className="font-heading text-lg font-bold text-secondary-950 dark:text-white">
+                Visitor Essentials
+              </h3>
+              <ul className="space-y-3 text-sm text-secondary-600 dark:text-secondary-400">
+                <li className="flex justify-between border-b border-secondary-100 dark:border-[#32363E] pb-2.5">
+                  <span>Region</span>
+                  <strong className="text-secondary-950 dark:text-white">East Java, Indonesia</strong>
+                </li>
+                <li className="flex justify-between border-b border-secondary-100 dark:border-[#32363E] pb-2.5">
+                  <span>Best Time</span>
+                  <strong className="text-secondary-950 dark:text-white">04:30 AM – 09:30 AM</strong>
+                </li>
+                <li className="flex justify-between border-b border-secondary-100 dark:border-[#32363E] pb-2.5">
+                  <span>Recommended Gear</span>
+                  <strong className="text-secondary-950 dark:text-white">Warm Jacket &amp; Dust Mask</strong>
+                </li>
+                <li className="flex justify-between">
+                  <span>Access</span>
+                  <strong className="text-secondary-950 dark:text-white">4WD Jeep / Guided Tour</strong>
+                </li>
+              </ul>
             </div>
           </div>
         </div>
 
-        {/* RELATED PACKAGES */}
+        {/* Related Tour Packages */}
         <div>
-          <div className="flex items-center justify-between mb-6">
+          <div className="flex items-end justify-between mb-8">
             <div>
-              <span className="text-xs font-bold uppercase tracking-wider text-primary-600 block">
-                Related Tour Packages
+              <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary-600 dark:text-primary-400">
+                Expeditions
               </span>
-              <h3 className="text-2xl font-black text-secondary-950">
-                Featured Tour Packages to {dest.name}
-              </h3>
+              <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-secondary-950 dark:text-white mt-1">
+                Related Tour Packages
+              </h2>
             </div>
-            <Link
-              href="/packages"
-              className="text-xs font-bold text-primary-600 hover:text-primary-700 inline-flex items-center gap-1"
-            >
-              <span>All Packages</span>
-              <ArrowRight className="w-3.5 h-3.5" />
+            <Link href="/packages" className="text-sm font-bold text-primary-600 dark:text-primary-400 hover:underline">
+              View All →
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {relevantPackages.map((pkg) => (
-              <div
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {packages.slice(0, 3).map((pkg) => (
+              <article
                 key={pkg.id}
-                className="bg-white rounded-3xl border border-secondary-200 overflow-hidden shadow-xs hover:shadow-lg transition p-5 flex flex-col justify-between"
+                className="rounded-3xl overflow-hidden bg-white dark:bg-[#22252A] border border-secondary-200 dark:border-[#32363E] flex flex-col justify-between"
               >
                 <div>
-                  <div className="aspect-16/10 rounded-2xl overflow-hidden mb-4 bg-secondary-100">
-                    <img
-                      src={pkg.image || pkg.coverImage || "/images/pkg-bluefire.png"}
+                  <Link href={`/packages/${pkg.id}`} className="block relative aspect-[16/10] overflow-hidden">
+                    <Image
+                      src={pkg.image || '/images/bromo/bromo-hero-sunrise.jpg'}
                       alt={pkg.title}
-                      className="w-full h-full object-cover"
+                      fill
+                      className="object-cover"
                     />
+                  </Link>
+                  <div className="p-5">
+                    <div className="flex items-center justify-between text-xs text-secondary-500 mb-2">
+                      <span className="inline-flex items-center gap-1 text-primary-600 dark:text-primary-400 font-semibold">
+                        <Clock className="w-3.5 h-3.5" />
+                        {pkg.duration}
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-bold text-secondary-950 dark:text-white">
+                        <Star className="w-3.5 h-3.5 text-primary-500 fill-primary-500" />
+                        {pkg.rating?.toFixed(1) || '5.0'}
+                      </span>
+                    </div>
+                    <h3 className="font-heading text-base font-extrabold text-secondary-950 dark:text-white mb-2">
+                      <Link href={`/packages/${pkg.id}`}>{pkg.title}</Link>
+                    </h3>
                   </div>
-                  <h4 className="font-bold text-base text-secondary-950 mb-1">{pkg.title}</h4>
-                  <p className="text-xs text-secondary-600 line-clamp-2 mb-4">{pkg.description}</p>
                 </div>
-                <div className="flex items-center justify-between pt-3 border-t border-secondary-100">
-                  <span className="text-sm font-black text-primary-600">
-                    {pkg.price || formatCurrency(pkg.basePrice)}
+                <div className="px-5 pb-5 flex items-center justify-between">
+                  <span className="font-heading text-sm font-extrabold text-secondary-950 dark:text-white">
+                    {pkg.price}
                   </span>
                   <Link
                     href={`/packages/${pkg.id}`}
-                    className="px-4 py-2 rounded-xl bg-primary-500 hover:bg-primary-400 text-secondary-950 font-bold text-xs"
+                    className="px-4 py-2 rounded-full bg-primary-500 hover:bg-primary-600 text-white text-xs font-bold transition"
                   >
-                    Package Details
+                    View Details
                   </Link>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

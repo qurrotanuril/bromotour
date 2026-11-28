@@ -29,6 +29,7 @@ export function classifyIntent(
     /\b(film|movie|anime|manga|drama korea|drakor|lagu|chord gitar|lirik lagu)\b/,
     /\b(cuaca di (paris|london|tokyo|jakarta|new york|america|australia))\b/,
     /\b(siapa namamu|who made you|siapa penciptamu|openai|chatgpt|deepseek|claude|gemini)\b/,
+    /\b(helikopter|helicopter|jet ski|jetski|kapal pesiar|cruise ship|submarine|kapal selam|sewa pesawat|private jet|raja ampat)\b/,
   ];
 
   for (const pattern of outOfScopePatterns) {
@@ -44,7 +45,7 @@ export function classifyIntent(
 
   // Pure single-word unrelated queries or gibberish check
   const commonUnrelatedWords = [
-    "halo siapa kamu", "kamu ai apa", "tes 123", "asdf", "qwerty", "lorem ipsum",
+    "halo siapa kamu", "kamu ai apa", "tes 123", "lorem ipsum",
     "bikin puisi", "buatkan cerpen", "tulis artikel tentang kopi", "translate to spanish"
   ];
   if (commonUnrelatedWords.some((w) => text === w || text.startsWith(w))) {
@@ -56,6 +57,62 @@ export function classifyIntent(
     };
   }
 
+  // Check for unclear single characters, pure punctuation, pure numbers, or keyboard gibberish
+  const isSingleChar = text.length === 1;
+  const isPunctuationOnly = !/[a-zA-Z0-9]/.test(text);
+  const isDigitsOnly = /^\d+$/.test(text);
+  const isGibberish =
+    /^(.)\1{3,}$/i.test(text) ||
+    /^(asdfgh|qwerty|zxcvbn|lkjhgf)/i.test(text) ||
+    /[bcdfghjklmnpqrstvwxyz]{5,}/i.test(text) ||
+    (text.length >= 4 && !/[aeiouy]/i.test(text));
+
+  if (isSingleChar) {
+    return {
+      intent: "AMBIGUOUS_CLARIFICATION",
+      confidence: 0.99,
+      language: "en",
+      entities,
+      clarificationPrompt: "Could you please provide a little more detail so I can help you?",
+    };
+  }
+
+  if (isPunctuationOnly || (isDigitsOnly && !context.lastPackageId) || isGibberish) {
+    return {
+      intent: "AMBIGUOUS_CLARIFICATION",
+      confidence: 0.99,
+      language: "en",
+      entities,
+      clarificationPrompt: "Sorry, I couldn't quite understand that. Could you tell me a little more about what you'd like to know?",
+    };
+  }
+
+  // Acknowledgement check (OK, thanks, etc.)
+  const ackWords = ["ok", "okay", "oke", "sip", "baik", "siap", "noted", "thanks", "thank you", "terima kasih", "makasih"];
+  const isOnlyAck = ackWords.some((a) => text === a || text === a + "!" || text === a + ".");
+  if (isOnlyAck) {
+    return {
+      intent: "AMBIGUOUS_CLARIFICATION",
+      confidence: 0.9,
+      language: "en",
+      entities,
+      clarificationPrompt: "Great! Is there anything else you would like to know about Mount Ijen or our tour packages? I'm here to help.",
+    };
+  }
+
+  // Isolated "Why?" check
+  if (/^(why|kenapa|mengapa)[\s?!.]*$/i.test(text)) {
+    if (!context.lastPackageId && !context.lastIntent) {
+      return {
+        intent: "AMBIGUOUS_CLARIFICATION",
+        confidence: 0.9,
+        language: "en",
+        entities,
+        clarificationPrompt: "Could you specify what you'd like to know more about? For instance, are you asking about hiking guidelines, safety equipment, or our tour packages?",
+      };
+    }
+  }
+
   // 2. Greeting check (only if text is solely a greeting)
   const greetingWords = ["halo", "hello", "hi", "hai", "selamat pagi", "selamat siang", "selamat sore", "selamat malam", "good morning", "good afternoon", "hey"];
   const isOnlyGreeting = greetingWords.some((g) => text === g || text === g + "!" || text === g + "?");
@@ -64,6 +121,109 @@ export function classifyIntent(
       intent: "GREETING",
       confidence: 0.9,
       language,
+      entities,
+    };
+  }
+
+  // 2b. Language Correction / Complaint / Instruction (Section 6)
+  const isLanguageCorrection =
+    /(why still|why are you|why is it|kenapa masih|kok masih|use|speak|explain|tolong|pakai|ganti).*(indo|indonesian|bahasa indonesia|english|bahasa inggris)/i.test(text) ||
+    /^(please explain in english|in english please|english please|speak english|speak in english|use english|use english please|can you speak english)[\s?!.]*$/i.test(text) ||
+    /^(why still indo language|why still indo|why still indonesian)[\s?!.]*$/i.test(text) ||
+    /^(kenapa masih bahasa indonesia|tolong bahasa inggris|pakai bahasa inggris)[\s?!.]*$/i.test(text);
+
+  if (isLanguageCorrection) {
+    return {
+      intent: "CORRECTION_LANGUAGE",
+      confidence: 0.99,
+      language: "en",
+      entities,
+    };
+  }
+
+  // 2c. Weather Inquiry (Section 4 & 9)
+  const isWeatherInquiry =
+    /^(what is the weather|how is the weather|weather today|current weather|cuaca hari ini|perkiraan cuaca|suhu hari ini)[\s?!.]*$/i.test(text) ||
+    ((text.includes("weather") || text.includes("cuaca")) &&
+      (text.includes("today") || text.includes("hari ini") || text.includes("now") || text.includes("sekarang")));
+
+  if (isWeatherInquiry) {
+    return {
+      intent: "WEATHER_INFO",
+      confidence: 0.95,
+      language: "en",
+      entities,
+    };
+  }
+
+  // 2d. General Knowledge: What is Ijen (Section 3 & 4)
+  const isWhatIsIjen =
+    /^(what is|tell me about|explain|apa itu|apakah itu) (mount ijen|kawah ijen|ijen|gunung ijen)[\s?!.]*$/i.test(text) ||
+    /^(what is ijen|apa itu ijen|what is mount ijen)[\s?!.]*$/i.test(text);
+
+  if (isWhatIsIjen) {
+    return {
+      intent: "GENERAL_KNOWLEDGE_IJEN",
+      confidence: 0.95,
+      language: "en",
+      entities,
+    };
+  }
+
+  // 2e. General Knowledge: What is Blue Fire
+  const isWhatIsBlueFire =
+    /^(what is|tell me about|explain|apa itu) (the blue fire|blue fire|api biru)[\s?!.]*$/i.test(text) ||
+    /^(what is blue fire|apa itu blue fire)[\s?!.]*$/i.test(text);
+
+  if (isWhatIsBlueFire) {
+    return {
+      intent: "GENERAL_KNOWLEDGE_BLUE_FIRE",
+      confidence: 0.95,
+      language: "en",
+      entities,
+    };
+  }
+
+  // 2f. General Knowledge: Location
+  const isWhereIsIjen =
+    /^(where is|where is located|dimana|lokasi|dimanakah) (mount ijen|kawah ijen|ijen|gunung ijen)[\s\w]*$/i.test(text) ||
+    text.includes("where is mount ijen") ||
+    text.includes("where is ijen located");
+
+  if (isWhereIsIjen) {
+    return {
+      intent: "GENERAL_KNOWLEDGE_LOCATION",
+      confidence: 0.95,
+      language: "en",
+      entities,
+    };
+  }
+
+  // 2g. Safety Info (Section 3 & 4)
+  const isGeneralSafety =
+    /^(is it safe to hike|is ijen safe|is it safe|safety of hiking|apakah aman mendaki ijen)/i.test(text) &&
+    !/(anak|child|children|kids|lansia|elderly|tua|troli|trolley)/i.test(text);
+
+  if (isGeneralSafety) {
+    return {
+      intent: "SAFETY_INFO",
+      confidence: 0.95,
+      language: "en",
+      entities,
+    };
+  }
+
+  // 2h. Direct Booking Inquiry
+  const isDirectBooking =
+    /^(can i book|how can i book|can we book|i want to book|mau booking|bisa booking|cara pesan|booking this tour)/i.test(text) ||
+    text === "can i book this tour?" ||
+    text === "can i book this tour";
+
+  if (isDirectBooking) {
+    return {
+      intent: "BOOKING_PROCEDURE",
+      confidence: 0.95,
+      language: "en",
       entities,
     };
   }
@@ -176,12 +336,10 @@ export function classifyIntent(
       return {
         intent: "AMBIGUOUS_CLARIFICATION",
         confidence: 0.85,
-        language,
+        language: "en",
         entities,
         clarificationPrompt:
-          language === "id"
-            ? "Paket wisata mana yang ingin Anda ketahui fasilitasnya? Anda dapat menyebutkan nama paketnya agar saya dapat memberikan rincian yang tepat."
-            : "Which tour package would you like to know the facilities for? You can mention the package name so I can provide the exact details.",
+          "Which tour package would you like to know the facilities for? You can mention the package name so I can provide the exact details.",
       };
     }
 
@@ -207,12 +365,10 @@ export function classifyIntent(
       return {
         intent: "AMBIGUOUS_CLARIFICATION",
         confidence: 0.85,
-        language,
+        language: "en",
         entities,
         clarificationPrompt:
-          language === "id"
-            ? "Paket wisata mana yang ingin Anda ketahui jadwal perjalanannya (itinerary)? Anda dapat menyebutkan nama paketnya."
-            : "Which tour package would you like to view the itinerary for? You can mention the package name.",
+          "Which tour package would you like to view the itinerary for? You can mention the package name.",
       };
     }
 
@@ -238,12 +394,10 @@ export function classifyIntent(
       return {
         intent: "AMBIGUOUS_CLARIFICATION",
         confidence: 0.85,
-        language,
+        language: "en",
         entities,
         clarificationPrompt:
-          language === "id"
-            ? "Paket wisata mana yang ingin Anda ketahui durasinya? Anda dapat menyebutkan nama paketnya."
-            : "Which tour package would you like to know the duration of? You can mention the package name.",
+          "Which tour package would you like to know the duration of? You can mention the package name.",
       };
     }
 
@@ -299,12 +453,10 @@ export function classifyIntent(
     return {
       intent: "AMBIGUOUS_CLARIFICATION",
       confidence: 0.95,
-      language,
+      language: "en",
       entities,
       clarificationPrompt:
-        language === "id"
-          ? "Paket wisata mana yang ingin Anda ketahui harganya? Anda dapat menyebutkan nama paketnya agar saya dapat memberikan informasi yang tepat."
-          : "Which tour package would you like to know the price of? You can mention the package name so I can provide the correct information.",
+        "Which tour package would you like to know the price of? You can mention the package name so I can provide the correct information.",
     };
   }
 
@@ -330,7 +482,9 @@ export function classifyIntent(
   const catalogKeywords = [
     "daftar paket", "paket apa saja", "paket wisata", "lihat paket", "semua paket",
     "list packages", "available packages", "show packages", "all tours", "tour catalog",
-    "pilihan paket", "apa saja paketnya", "katalog", "paket"
+    "pilihan paket", "apa saja paketnya", "katalog", "paket", "what packages", "what tours",
+    "what do you offer", "packages do you offer", "tour packages", "packages", "tours",
+    "our packages", "your packages", "available tours", "what package"
   ];
   if (
     catalogKeywords.some((kw) => text === kw || text.includes(kw)) &&
@@ -384,12 +538,10 @@ export function classifyIntent(
     return {
       intent: "AMBIGUOUS_CLARIFICATION",
       confidence: 0.7,
-      language,
+      language: "en",
       entities,
       clarificationPrompt:
-        language === "id"
-          ? "Pertanyaan Anda terkait layanan Ijen Tour belum cukup spesifik. Anda dapat menanyakan tentang daftar paket, harga, jadwal, fasilitas, destinasi, atau rekomendasi sesuai budget."
-          : "Your question related to Ijen Tour services is a bit broad. You can ask about our tour package catalog, prices, duration, facilities, destinations, or get recommendations based on your budget.",
+        "Your question related to Ijen Tour services is a bit broad. You can ask about our tour package catalog, prices, duration, facilities, destinations, or get recommendations based on your budget.",
     };
   }
 

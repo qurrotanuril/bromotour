@@ -263,7 +263,7 @@ export default function AdminReviewsPage() {
       ) : (
         <div className="bg-white rounded-3xl border border-secondary-200/80 shadow-xs overflow-hidden">
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full min-w-[650px] text-left text-xs">
               <thead>
                 <tr className="bg-secondary-50 border-b border-secondary-100 text-[11px] font-bold text-secondary-500 uppercase tracking-wider">
                   <th className="py-4 px-6">Wisatawan</th>
@@ -322,21 +322,25 @@ export default function AdminReviewsPage() {
                           {rev.isApproved ? "✓ Disetujui" : "⏳ Menunggu"}
                         </button>
                       </td>
-                      <td className="py-4 px-6 text-right space-x-2 whitespace-nowrap">
-                        <button
-                          onClick={() => openEditModal(rev)}
-                          className="p-2 rounded-xl bg-primary-100 hover:bg-primary-200 text-primary-800 inline-block transition cursor-pointer"
-                          title="Sunting Ulasan"
-                        >
-                          <Edit3 className="w-4 h-4" />
-                        </button>
-                        <button
-                          onClick={() => handleDelete(rev.id, rev.authorName)}
-                          className="p-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 transition cursor-pointer"
-                          title="Hapus Ulasan"
-                        >
-                          <Trash2 className="w-4 h-4" />
-                        </button>
+                      <td className="py-4 px-6 text-right whitespace-nowrap align-middle">
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => openEditModal(rev)}
+                            className="w-8 h-8 rounded-xl bg-primary-100 hover:bg-primary-200 text-primary-800 hover:text-primary-950 inline-flex items-center justify-center transition cursor-pointer shrink-0"
+                            title="Sunting Ulasan"
+                          >
+                            <Edit3 className="w-4 h-4 shrink-0" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDelete(rev.id, rev.authorName)}
+                            className="w-8 h-8 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700 inline-flex items-center justify-center transition cursor-pointer shrink-0"
+                            title="Hapus Ulasan"
+                          >
+                            <Trash2 className="w-4 h-4 shrink-0" />
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -354,7 +358,7 @@ export default function AdminReviewsPage() {
           onClick={closeModal}
         >
           <div
-            className="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full border border-secondary-200 shadow-2xl relative my-8 text-secondary-950"
+            className="bg-white rounded-3xl p-5 sm:p-7 max-w-lg w-full border border-secondary-200 shadow-2xl relative my-auto max-h-[90vh] overflow-y-auto text-secondary-950"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between pb-4 border-b border-secondary-100 mb-6">

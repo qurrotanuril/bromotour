@@ -62,7 +62,7 @@ export default function AdminNotificationsPage() {
         </button>
       </div>
 
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-secondary-200/80 shadow-xs">
+      <div className="bg-white rounded-3xl p-4 sm:p-8 border border-secondary-200/80 shadow-xs">
         {loading ? (
           <AdminCardListSkeleton count={5} />
         ) : notifications.length === 0 ? (
@@ -110,10 +110,10 @@ export default function AdminNotificationsPage() {
                 {n.link && (
                   <Link
                     href={n.link}
-                    className="px-3.5 py-1.5 rounded-xl bg-white border border-secondary-300 hover:border-primary-500 text-secondary-800 text-xs font-bold transition flex items-center gap-1 self-start sm:self-center shrink-0 shadow-2xs"
+                    className="px-3.5 py-1.5 rounded-xl bg-white border border-secondary-300 hover:border-primary-500 text-secondary-800 text-xs font-bold transition inline-flex items-center justify-center gap-1.5 self-start sm:self-center shrink-0 shadow-2xs"
                   >
-                    <span>View Details</span>
-                    <ExternalLink className="w-3 h-3" />
+                    <span>Lihat Detail</span>
+                    <ExternalLink className="w-3.5 h-3.5 shrink-0" />
                   </Link>
                 )}
               </div>

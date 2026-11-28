@@ -66,6 +66,15 @@ export function extractEntities(
     }
   }
 
+  // Ordinal package references: "second package", "first package", "third package", "paket kedua"
+  if (livePackages.length > 1 && /(second package|2nd package|second tour|the second one|paket kedua|paket no 2|paket nomor 2)/i.test(normalizedText)) {
+    matchedPackageIds.add(livePackages[1].id);
+  } else if (livePackages.length > 0 && /(first package|1st package|first tour|the first one|paket pertama|paket no 1|paket nomor 1)/i.test(normalizedText)) {
+    matchedPackageIds.add(livePackages[0].id);
+  } else if (livePackages.length > 2 && /(third package|3rd package|third tour|the third one|paket ketiga|paket no 3|paket nomor 3)/i.test(normalizedText)) {
+    matchedPackageIds.add(livePackages[2].id);
+  }
+
   // 2. Match Destinations dynamically
   for (const dest of liveDestinations) {
     const destName = dest.name.toLowerCase();

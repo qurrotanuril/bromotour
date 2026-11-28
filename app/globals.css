@@ -3,47 +3,53 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --background: var(--color-secondary-50);
-  --foreground: #171717;
+  --background: #FCFAF6;
+  --foreground: #17191C;
 
-  /* Primary Gold / Amber Palette from mount-ijen-tour */
-  --primary-50: #FFFBEA;
-  --primary-100: #FFF4C5;
-  --primary-200: #FFE886;
-  --primary-300: #FFD647;
-  --primary-400: #FFC21D;
-  --primary-500: #FBA102;
-  --primary-600: #E07A00;
-  --primary-700: #BA5403;
-  --primary-800: #974009;
-  --primary-900: #7C350B;
-  --primary-950: #471A01;
+  /* Mount Bromo Trip — Primary Orange Palette */
+  --primary-50: #FFF8EE;
+  --primary-100: #FEEBD3;
+  --primary-200: #FDD4A5;
+  --primary-300: #FBB66D;
+  --primary-400: #F99D38;
+  --primary-500: #F7931E;
+  --primary-600: #E87516;
+  --primary-700: #D96B16;
+  --primary-800: #A84A10;
+  --primary-900: #873D11;
+  --primary-950: #491D06;
 
-  /* Secondary Crater Teal Palette from mount-ijen-tour */
-  --secondary-50: #F1FAFA;
-  --secondary-100: #DCF1F1;
-  --secondary-200: #BEE2E3;
-  --secondary-300: #91CCCF;
-  --secondary-400: #5CAEB4;
-  --secondary-500: #419299;
-  --secondary-600: #387882;
-  --secondary-700: #33636B;
-  --secondary-800: #30535A;
-  --secondary-900: #2C464D;
-  --secondary-950: #1F383F;
+  /* Mount Bromo Trip — Charcoal & Warm Sand Neutral Palette */
+  --secondary-50: #FCFAF6;
+  --secondary-100: #F7F1E8;
+  --secondary-200: #EAE1D3;
+  --secondary-300: #D6C9B4;
+  --secondary-400: #9E988E;
+  --secondary-500: #777777;
+  --secondary-600: #5B5D63;
+  --secondary-700: #42454B;
+  --secondary-800: #2C2F35;
+  --secondary-900: #22252A;
+  --secondary-950: #17191C;
 
-  /* Accent & Fire helpers for admin components */
-  --accent-400: #FFC21D;
-  --fire-400: #FBA102;
-  --glow: #FFD647;
+  /* Semantic Surface & Accent Tokens */
+  --surface-cream: #FCFAF6;
+  --surface-sand: #F7F1E8;
+  --surface-charcoal: #17191C;
+  --surface-dark: #22252A;
+  --accent-400: #F99D38;
+  --fire-400: #F7931E;
+  --glow: #FBB66D;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-plus-jakarta-sans);
+  --font-sans: var(--font-inter), var(--font-plus-jakarta-sans), system-ui, sans-serif;
+  --font-heading: var(--font-plus-jakarta-sans), system-ui, sans-serif;
+  --font-serif: var(--font-playfair), Georgia, serif;
 
-  /* Primary Colors */
+  /* Primary Orange Colors */
   --color-primary-50: var(--primary-50);
   --color-primary-100: var(--primary-100);
   --color-primary-200: var(--primary-200);
@@ -56,7 +62,7 @@
   --color-primary-900: var(--primary-900);
   --color-primary-950: var(--primary-950);
 
-  /* Secondary Colors */
+  /* Secondary Charcoal / Warm Sand Colors */
   --color-secondary-50: var(--secondary-50);
   --color-secondary-100: var(--secondary-100);
   --color-secondary-200: var(--secondary-200);
@@ -70,162 +76,134 @@
   --color-secondary-950: var(--secondary-950);
 
   /* Accent / Glow Tokens */
-  --color-accent-400: #FFC21D;
-  --color-fire-500: #FBA102;
-  --color-glow: #FFD647;
+  --color-accent-400: #F99D38;
+  --color-fire-500: #F7931E;
+  --color-glow: #FBB66D;
 }
 
 html {
   scroll-behavior: smooth;
-  font-family: var(--font-plus-jakarta-sans), var(--font-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-inter), var(--font-plus-jakarta-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-plus-jakarta-sans), var(--font-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-inter), var(--font-plus-jakarta-sans), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  overflow-x: clip;
 }
 
-[class*="shadow-"] {
-  box-shadow: 0 2px 8px rgb(31 56 63 / 0.08) !important;
+h1, h2, h3, h4, .font-heading {
+  font-family: var(--font-plus-jakarta-sans), system-ui, sans-serif;
+}
+
+.font-editorial {
+  font-family: var(--font-playfair), Georgia, serif;
 }
 
 button, input, textarea, select, optgroup {
   font-family: inherit;
 }
 
-.site-navbar {
-  background-color: rgb(255 255 255 / 0.8);
-  color: #1f383f;
-}
-
-.dark .site-navbar {
-  background-color: rgb(8 20 23 / 0.92) !important;
-  border-color: #30535a !important;
-  color: #f1fafa;
-}
-
-.dark .site-navbar a,
-.dark .site-navbar button {
-  color: #f1fafa;
-}
-
-.dark .site-navbar a:hover,
-.dark .site-navbar button:hover {
-  color: #ffc21d;
-}
-
-/* Device-aware dark theme overrides for the shared Tailwind color tokens. */
+/* ============================================================
+   Dark Mode Theme System — Charcoal (#17191C) & Dark Surface (#22252A)
+   ============================================================ */
 .dark {
-  --background: #102329;
-  --foreground: #f1fafa;
+  --background: #17191C;
+  --foreground: #FCFAF6;
 }
 
 .dark body,
 .dark .bg-secondary-50 {
-  background-color: #102329 !important;
-  color: #f1fafa;
+  background-color: #17191C !important;
+  color: #FCFAF6;
 }
 
 .dark .bg-white {
-  background-color: #18343a !important;
-  color: #f1fafa;
+  background-color: #22252A !important;
+  color: #FCFAF6;
 }
 
 .dark [class*="bg-white/"] {
-  background-color: rgb(24 52 58 / 0.9) !important;
+  background-color: rgb(34 37 42 / 0.92) !important;
 }
 
 .dark [class*="border-white/"] {
-  border-color: rgb(145 190 195 / 0.3) !important;
+  border-color: rgb(255 255 255 / 0.12) !important;
 }
 
 .dark .bg-secondary-100 {
-  background-color: #24464d !important;
+  background-color: #2A2E35 !important;
 }
 
 .dark .bg-secondary-900 {
-  background-color: #0c1c21 !important;
+  background-color: #141619 !important;
 }
 
 .dark .bg-secondary-950 {
-  background-color: #081417 !important;
+  background-color: #0F1114 !important;
 }
 
 .dark .text-secondary-950 {
-  color: #f1fafa !important;
+  color: #FCFAF6 !important;
 }
 
 .dark .text-secondary-900,
 .dark .text-secondary-800,
-.dark .text-secondary-700,
-.dark .text-secondary-600 {
-  color: #b9d7da !important;
+.dark .text-secondary-700 {
+  color: #E5E0D8 !important;
 }
 
-.dark .text-secondary-500,
+.dark .text-secondary-600,
+.dark .text-secondary-500 {
+  color: #A8A39B !important;
+}
+
 .dark .text-secondary-400 {
-  color: #8fb9be !important;
+  color: #8E8A82 !important;
 }
 
 .dark .border-secondary-100,
 .dark .border-secondary-200 {
-  border-color: #30535a !important;
+  border-color: #32363E !important;
 }
 
 .dark .border-secondary-300 {
-  border-color: #387882 !important;
+  border-color: #424752 !important;
 }
 
 .dark .bg-primary-50 {
-  background-color: #33280f !important;
+  background-color: rgb(247 147 30 / 0.12) !important;
 }
 
 .dark .bg-primary-100 {
-  background-color: #4b3a12 !important;
+  background-color: rgb(247 147 30 / 0.2) !important;
 }
 
 .dark .text-primary-700,
 .dark .text-primary-600 {
-  color: #ffd647 !important;
-}
-
-.dark .packages-gradient {
-  background-image: linear-gradient(to right, #102329, rgb(16 35 41 / 0.5), transparent) !important;
-}
-
-.dark .experience-gradient {
-  background-image: linear-gradient(to left, transparent, rgb(24 52 58 / 0.45), #18343a) !important;
-}
-
-.dark .packages-heading,
-.dark .packages-description {
-  color: #f1fafa !important;
+  color: #F99D38 !important;
 }
 
 .dark .articles-page .text-gray-900,
 .dark .articles-page .text-gray-800 {
-  color: #f1fafa !important;
+  color: #FCFAF6 !important;
 }
 
 .dark .articles-page .text-gray-600,
 .dark .articles-page .text-gray-500,
 .dark .articles-page .text-gray-400 {
-  color: #b9d7da !important;
+  color: #A8A39B !important;
 }
 
 .dark .articles-page .border-gray-100,
 .dark .articles-page .border-gray-200 {
-  border-color: #30535a !important;
+  border-color: #32363E !important;
 }
 
 /* ============================================================
    Professional Shimmer & Skeleton Loading System
-   - Subtle left-to-right wave motion (1.6s ease-in-out)
-   - Neutral base gray (#E5E7EB) with soft white highlight
-   - Dark theme support with muted teal-slate (#1E3840)
-   - Accessible: respects prefers-reduced-motion
-============================================================ */
+   ============================================================ */
 @keyframes shimmer-sweep {
   0% {
     transform: translateX(-100%);
@@ -238,11 +216,11 @@ button, input, textarea, select, optgroup {
 .skeleton-shimmer {
   position: relative;
   overflow: hidden;
-  background-color: #e5e7eb;
+  background-color: #EAE1D3;
 }
 
 .dark .skeleton-shimmer {
-  background-color: #1e3840 !important;
+  background-color: #2A2E35 !important;
 }
 
 .skeleton-shimmer::after {
@@ -253,7 +231,7 @@ button, input, textarea, select, optgroup {
   background-image: linear-gradient(
     90deg,
     rgba(255, 255, 255, 0) 0%,
-    rgba(255, 255, 255, 0.45) 50%,
+    rgba(255, 255, 255, 0.5) 50%,
     rgba(255, 255, 255, 0) 100%
   );
   animation: shimmer-sweep 1.6s infinite ease-in-out;

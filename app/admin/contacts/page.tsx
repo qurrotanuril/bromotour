@@ -96,29 +96,30 @@ export default function AdminContactsPage() {
                   </p>
                 </div>
 
-                <div className="flex justify-end items-center gap-2 pt-1">
+                <div className="flex flex-wrap justify-end items-center gap-2 pt-1">
                   <button
+                    type="button"
                     onClick={() => handleDelete(c.id, c.name)}
-                    className="p-2 text-rose-500 hover:text-rose-700 hover:bg-rose-50 rounded-xl transition cursor-pointer"
-                    title="Delete Message"
+                    className="w-8 h-8 rounded-xl text-rose-500 hover:text-rose-700 hover:bg-rose-50 inline-flex items-center justify-center transition cursor-pointer shrink-0"
+                    title="Hapus Pesan"
                   >
-                    <Trash2 className="w-4 h-4" />
+                    <Trash2 className="w-4 h-4 shrink-0" />
                   </button>
                   <a
                     href={`mailto:${c.email}?subject=Reply:%20${encodeURIComponent(c.subject)}`}
-                    className="px-4 py-2 rounded-xl bg-secondary-950 hover:bg-secondary-900 text-white font-bold text-xs flex items-center gap-1.5 transition"
+                    className="px-4 py-2 rounded-xl bg-secondary-950 hover:bg-secondary-900 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 transition shrink-0"
                   >
-                    <Mail className="w-3.5 h-3.5" />
-                    <span>Reply via Email</span>
+                    <Mail className="w-3.5 h-3.5 shrink-0" />
+                    <span>Balas via Email</span>
                   </a>
                   {c.phone && (
                     <a
                       href={`https://wa.me/${c.phone.replace(/[^0-9]/g, "")}`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="px-4 py-2 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs flex items-center gap-1.5 transition"
+                      className="px-4 py-2 rounded-xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 transition shrink-0"
                     >
-                      <FaWhatsapp className="w-3.5 h-3.5" />
+                      <FaWhatsapp className="w-3.5 h-3.5 shrink-0" />
                       <span>Chat via WhatsApp</span>
                     </a>
                   )}
