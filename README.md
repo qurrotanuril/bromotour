@@ -1,55 +1,99 @@
-# 🌋 Ijen Tour — Fullstack Travel Platform
 
-Platform web resmi pemesanan tur ekspedisi Kawah Ijen Banyuwangi lengkap dengan portal multi-role (Admin, Customer, Customer Pro VIP, Mitra Tour Guide), manajemen paket wisata, artikel panduan, galeri momen, dan pelacakan reservasi booking.
+# 🌋 Bromo Tour — Fullstack Travel Platform
 
----
+Platform website pariwisata yang menyediakan informasi destinasi wisata Gunung Bromo, paket perjalanan, artikel wisata, galeri, pemesanan tur, serta layanan asisten perjalanan berbasis AI.
 
-## 🚀 Panduan Deploy ke Vercel
+## 🚀 Fitur Utama
 
-### 1. Push ke GitHub
-Pastikan semua perubahan telah di-commit dan di-push ke repository GitHub:
+- Informasi dan pengelolaan destinasi wisata.
+- Katalog paket perjalanan.
+- Sistem pemesanan tur.
+- Artikel dan panduan wisata.
+- Galeri dokumentasi wisata.
+- Dashboard administrasi.
+- Chatbot untuk membantu pengunjung.
+- AI Travel Assistant.
+- Integrasi WhatsApp.
+- Sistem FAQ dan Rule Engine chatbot.
+
+## 🛠️ Teknologi
+
+- Next.js
+- React
+- TypeScript
+- Tailwind CSS
+- Prisma ORM
+- Database sesuai konfigurasi project
+- Google Gemini AI
+
+## 💻 Instalasi Lokal
+
+Clone repository:
+
 ```bash
-git add .
-git commit -m "feat: complete vercel deployment setup & fullstack features"
-git push origin main
+git clone https://github.com/qurrotanuril/bromotour.git
 ```
 
-### 2. Import Project di Vercel Dashboard
-1. Buka [vercel.com/new](https://vercel.com/new).
-2. Pilih repository GitHub: `mount-ijen` (atau repository Anda).
-3. Framework Preset: **Next.js** (terdeteksi otomatis dari `vercel.json`).
-4. Root Directory: `./` (atau pilih folder project jika monorepo).
+Masuk ke direktori project:
 
-### 3. Environment Variables di Vercel (Project Settings > Environment Variables)
-Tambahkan variabel lingkungan berikut:
-
-| Key | Value Contoh | Keterangan |
-| :--- | :--- | :--- |
-| `DATABASE_URL` | `file:./dev.db` | URL database (SQLite lokal atau PostgreSQL Supabase) |
-| `NEXT_PUBLIC_APP_URL` | `https://your-domain.vercel.app` | URL domain publik |
-| `ADMIN_WHATSAPP_NUMBER` | `6282268177188` | Nomor WhatsApp admin untuk pemesanan langsung |
-| `GEMINI_API_KEY` | `AIzaSy...` | API Key Google Gemini untuk generator artikel AI |
-
-### 4. Build & Output Settings
-- **Build Command**: `prisma generate && next build` (sudah tersetel otomatis di `package.json`).
-- **Install Command**: `npm install` (akan mengeksekusi `prisma generate` via `postinstall`).
-
----
-
-## 🖥️ Akses Admin Panel
-Admin Panel dapat diakses langsung tanpa login pada route:
-- `/admin` atau `/admin/dashboard`
-
----
-
-## 🛠️ Perintah Lokal
 ```bash
-# Jalankan server pengembangan
+cd bromotour
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Buat file `.env` berdasarkan konfigurasi `.env.example` dan isi environment variables yang diperlukan.
+
+Jalankan server:
+
+```bash
+npm run dev
+```
+
+Buka:
+
+```text
+http://localhost:3000
+```
+
+## ⚙️ Perintah Pengembangan
+
+```bash
+# Development
 npm run dev
 
-# Buat build produksi
+# Production build
 npm run build
 
-# Seed ulang database lokal
-npm run db:seed
+# Production server
+npm run start
+
+# Database push
+npm run db:push
 ```
+
+## 🔐 Environment Variables
+
+Konfigurasi environment mengikuti kebutuhan aplikasi, seperti:
+
+- DATABASE_URL
+- GEMINI_API_KEY
+- NEXT_PUBLIC_APP_URL
+- ADMIN_WHATSAPP_NUMBER
+- Kredensial layanan lain yang digunakan project
+
+Jangan mengunggah file `.env` atau membagikan API Key dan kredensial rahasia ke repository publik.
+
+## 📦 Deployment
+
+Project dapat di-deploy menggunakan Vercel atau platform hosting yang mendukung Next.js.
+
+Pastikan seluruh environment variables telah dikonfigurasi pada platform deployment sebelum melakukan build.
+
+## 📄 License
+
+Project ini dikembangkan untuk kebutuhan pengembangan website Bromo Tour.
