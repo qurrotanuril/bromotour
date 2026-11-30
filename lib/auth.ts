@@ -2,7 +2,7 @@ import { SignJWT, jwtVerify } from "jose";
 import type { NextRequest } from "next/server";
 
 const JWT_SECRET_STRING =
-  process.env.JWT_SECRET || "ijen-tour-secret-key-super-secure-fullstack-2026";
+  process.env.JWT_SECRET || "bromotour-dev-jwt-secret-change-in-production";
 const JWT_SECRET = new TextEncoder().encode(JWT_SECRET_STRING);
 export const COOKIE_NAME = "admin_token";
 

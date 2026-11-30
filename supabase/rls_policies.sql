@@ -1,6 +1,6 @@
 -- ==============================================================================
 -- SUPABASE POSTGRESQL - ROW LEVEL SECURITY (RLS) & POLICIES
--- Project: Ijen Tour Fullstack
+-- Project: Bromo Tour Fullstack
 -- ==============================================================================
 --
 -- ARSITEKTUR KEAMANAN:

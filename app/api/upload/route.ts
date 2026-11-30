@@ -84,9 +84,9 @@ export async function POST(request: NextRequest) {
 
     // 6. Upload to Supabase Storage bucket 'images'
     const targetClient = supabaseAdmin || supabase;
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://xuoazdinvasiglkmrbbq.supabase.co";
+    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 
-    if (targetClient) {
+    if (targetClient && supabaseUrl) {
       try {
         const { data: uploadData, error: uploadError } = await targetClient.storage
           .from("images")
@@ -121,14 +121,13 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // Direct Supabase public URL construct
-    const directSupabaseUrl = `${supabaseUrl}/storage/v1/object/public/images/${storagePath}`;
-    return NextResponse.json({
-      success: true,
-      url: directSupabaseUrl,
-      path: storagePath,
-      source: "supabase_direct",
-    });
+    return NextResponse.json(
+      {
+        success: false,
+        error: "Supabase Storage is not configured or upload failed. Please check NEXT_PUBLIC_SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, and bucket 'images'.",
+      },
+      { status: 500 }
+    );
   } catch (error: any) {
     console.error("Upload error:", error);
     return NextResponse.json(

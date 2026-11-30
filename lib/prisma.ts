@@ -3,7 +3,7 @@ import { PrismaClient } from "@prisma/client";
 
 // Cegah Prisma crash jika DATABASE_URL belum diisi di .env
 if (!process.env.DATABASE_URL) {
-  process.env.DATABASE_URL = "postgresql://postgres:postgres@localhost:5432/ijentour_dev?schema=public";
+  process.env.DATABASE_URL = "postgresql://postgres:postgres@localhost:5432/bromotour_dev?schema=public";
 }
 
 const globalForPrisma = globalThis as unknown as {

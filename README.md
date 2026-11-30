@@ -1,7 +1,8 @@
-
 # 🌋 Bromo Tour — Fullstack Travel Platform
 
-Platform website pariwisata yang menyediakan informasi destinasi wisata Gunung Bromo, paket perjalanan, artikel wisata, galeri, pemesanan tur, serta layanan asisten perjalanan berbasis AI.
+Bromo Tour merupakan platform website pariwisata yang menyediakan informasi destinasi wisata Gunung Bromo, katalog paket perjalanan, artikel wisata, galeri dokumentasi, serta layanan pemesanan tur. Website ini juga dilengkapi dengan asisten perjalanan berbasis AI untuk membantu pengunjung memperoleh informasi seputar perjalanan wisata.
+
+---
 
 ## 🚀 Fitur Utama
 
@@ -16,6 +17,8 @@ Platform website pariwisata yang menyediakan informasi destinasi wisata Gunung B
 - Integrasi WhatsApp.
 - Sistem FAQ dan Rule Engine chatbot.
 
+---
+
 ## 🛠️ Teknologi
 
 - Next.js
@@ -26,74 +29,87 @@ Platform website pariwisata yang menyediakan informasi destinasi wisata Gunung B
 - Database sesuai konfigurasi project
 - Google Gemini AI
 
+---
+
 ## 💻 Instalasi Lokal
 
-Clone repository:
+### 1. Clone Repository
 
 ```bash
 git clone https://github.com/qurrotanuril/bromotour.git
-```
-
-Masuk ke direktori project:
-
-```bash
 cd bromotour
 ```
 
-Install dependencies:
+### 2. Install Dependencies
 
 ```bash
 npm install
 ```
 
-Buat file `.env` berdasarkan konfigurasi `.env.example` dan isi environment variables yang diperlukan.
+### 3. Konfigurasi Environment Variables
 
-Jalankan server:
+Buat file `.env` berdasarkan `.env.example`, kemudian sesuaikan konfigurasi yang diperlukan.
+
+Contoh variabel lingkungan:
+
+```env
+DATABASE_URL="your_database_url"
+GEMINI_API_KEY="your_gemini_api_key"
+NEXT_PUBLIC_APP_URL="http://localhost:3000"
+ADMIN_WHATSAPP_NUMBER="your_whatsapp_number"
+```
+
+Jangan mengunggah file `.env` yang berisi informasi rahasia ke repository GitHub.
+
+### 4. Jalankan Aplikasi
 
 ```bash
 npm run dev
 ```
 
-Buka:
+Buka aplikasi melalui browser:
 
 ```text
 http://localhost:3000
 ```
 
-## ⚙️ Perintah Pengembangan
+---
+
+## ⚙️ Perintah yang Tersedia
 
 ```bash
-# Development
+# Menjalankan development server
 npm run dev
 
-# Production build
+# Membuat production build
 npm run build
 
-# Production server
+# Menjalankan production server
 npm run start
 
-# Database push
+# Sinkronisasi database menggunakan Prisma
 npm run db:push
 ```
 
-## 🔐 Environment Variables
+---
 
-Konfigurasi environment mengikuti kebutuhan aplikasi, seperti:
+## 🚀 Deployment
 
-- DATABASE_URL
-- GEMINI_API_KEY
-- NEXT_PUBLIC_APP_URL
-- ADMIN_WHATSAPP_NUMBER
-- Kredensial layanan lain yang digunakan project
+Project dapat di-deploy menggunakan Vercel atau platform hosting lain yang mendukung Next.js.
 
-Jangan mengunggah file `.env` atau membagikan API Key dan kredensial rahasia ke repository publik.
+Langkah deployment melalui Vercel:
 
-## 📦 Deployment
+1. Buka [Vercel](https://vercel.com/).
+2. Hubungkan akun GitHub.
+3. Import repository `bromotour`.
+4. Sesuaikan konfigurasi build jika diperlukan.
+5. Tambahkan Environment Variables melalui pengaturan project Vercel.
+6. Jalankan deployment.
 
-Project dapat di-deploy menggunakan Vercel atau platform hosting yang mendukung Next.js.
+Pastikan konfigurasi database dan seluruh environment variables sudah sesuai dengan lingkungan produksi sebelum melakukan deployment.
 
-Pastikan seluruh environment variables telah dikonfigurasi pada platform deployment sebelum melakukan build.
+---
 
-## 📄 License
+## 📄 Lisensi
 
-Project ini dikembangkan untuk kebutuhan pengembangan website Bromo Tour.
+Project Bromo Tour dikembangkan sebagai bagian dari pengembangan platform layanan informasi dan pemesanan wisata.
