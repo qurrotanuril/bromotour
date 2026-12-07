@@ -9,8 +9,8 @@ const defaultReviews = [
     authorName: "Sarah Jenkins",
     rating: 5,
     comment:
-      "Pengalaman paling magis seumur hidup! Melihat api biru Kawah Ijen secara langsung bersama guide lokal Pak Slamet yang sangat ramah dan profesional. Masker respirator sangat nyaman dan safety terjamin.",
-    photoUrls: '["/images/the-best-view-of-kawah.webp"]',
+      "Unforgettable golden sunrise from Mount Penanjakan! Our 4WD jeep driver and local Tenggerese guide were punctual, friendly, and knew the quietest photo spots across the Sea of Sand.",
+    photoUrls: '["/images/bromo/bromo-hero-sunrise.jpg"]',
     isApproved: true,
     createdAt: new Date().toISOString(),
   },
@@ -19,8 +19,8 @@ const defaultReviews = [
     authorName: "Rizky Pratama",
     rating: 5,
     comment:
-      "Private tour Ijen & Baluran bersama keluarga sangat berkesan. Driver on time, mobil bersih ber-AC, dan spot foto yang ditunjukkan guide luar biasa bagus!",
-    photoUrls: '["/images/pkg-crater.png"]',
+      "Our private Mount Bromo & Madakaripura Waterfall tour with family was seamless. Comfortable AC transfer from Surabaya, great 4WD jeep, and crystal-clear timing.",
+    photoUrls: '["/images/bromo/bromo-jeep-adventure.jpg"]',
     isApproved: true,
     createdAt: new Date().toISOString(),
   },
@@ -29,8 +29,8 @@ const defaultReviews = [
     authorName: "David Müller",
     rating: 5,
     comment:
-      "Incredible midnight trekking! The sunrise over the turquoise acid lake took my breath away. Best organized tour in East Java. Highly recommend Ijen Tour!",
-    photoUrls: '["/images/pkg-bluefire.png"]',
+      "Riding across the Sea of Sand at dawn and hiking up to Bromo's steaming crater rim was the highlight of our East Java trip. Highly recommended!",
+    photoUrls: '["/images/bromo/bromo-crater-rim.jpg"]',
     isApproved: true,
     createdAt: new Date().toISOString(),
   },

@@ -7,7 +7,7 @@
 import { callGeminiWithFallback } from "@/lib/ai/gemini";
 
 const SYSTEM_INSTRUCTION =
-  "You are a travel content writer for Ijen Tour. Enhance the following text to be more engaging in natural English. Keep all factual information exactly as provided. Max 150 words.";
+  "You are a travel content writer for Mount Bromo Trip. Enhance the following text to be more engaging in natural English. Keep all factual information exactly as provided. Max 150 words.";
 
 /**
  * Enhance a raw description string using Gemini.

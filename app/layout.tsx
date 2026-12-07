@@ -65,7 +65,7 @@ export const metadata: Metadata = {
     siteName: "Mount Bromo Trip",
     images: [
       {
-        url: `${baseUrl}/images/bromo/bromo-hero-sunrise.png`,
+        url: `${baseUrl}/images/bromo/bromo-hero-sunrise.jpg`,
         width: 1200,
         height: 630,
         alt: "Mount Bromo Golden Sunrise Expedition in East Java",
@@ -79,7 +79,7 @@ export const metadata: Metadata = {
     title: "Mount Bromo Trip | Cinematic Sunrise Tours & 4WD Jeep Expeditions",
     description:
       "Premium Mount Bromo sunrise tours with 4WD Land Cruiser jeeps, licensed local guides, and hotel pickup across East Java.",
-    images: [`${baseUrl}/images/bromo/bromo-hero-sunrise.png`],
+    images: [`${baseUrl}/images/bromo/bromo-hero-sunrise.jpg`],
   },
 };
 

@@ -138,8 +138,8 @@ export default function HeroSection() {
                     >
                       <option value="Malang">Malang City / Station</option>
                       <option value="Surabaya">Surabaya Airport / Hotel</option>
-                      <option value="Probolinggo">Probolinggo / Cemoro Lawang</option>
-                      <option value="Banyuwangi">Banyuwangi / Ijen Overland</option>
+                      <option value="Probolinggo">Probolinggo Station / Hotel</option>
+                      <option value="Cemoro Lawang">Cemoro Lawang Village Rim</option>
                     </select>
                   </div>
                 </div>

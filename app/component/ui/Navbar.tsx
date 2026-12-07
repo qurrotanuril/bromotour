@@ -2,10 +2,10 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useState, useEffect } from 'react';
-import { Menu, X, Mountain, ArrowUpRight, Sparkles } from 'lucide-react';
+import { useState, useEffect, useRef } from 'react';
+import { Menu, X, Mountain, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { MAIN_NAV_LINKS } from './navConfig';
+import { MAIN_NAV_ITEMS, NavItem } from './navConfig';
 import ThemeToggle from './themeToggle';
 import { useBookingModal } from '@/lib/bookingModalStore';
 
@@ -13,9 +13,11 @@ export default function Navbar() {
   const pathname = usePathname();
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [openDesktopDropdown, setOpenDesktopDropdown] = useState<string | null>(null);
+  const [openMobileAccordion, setOpenMobileAccordion] = useState<string | null>('Packages');
   const { openBookingModal } = useBookingModal();
+  const navRef = useRef<HTMLDivElement>(null);
 
-  // Transparent over hero on homepage and top hero pages until scrolled
   const hasHeroHeader =
     pathname === '/' ||
     pathname === '/packages' ||
@@ -25,7 +27,8 @@ export default function Navbar() {
     pathname === '/about' ||
     pathname === '/contact' ||
     pathname === '/custom-package' ||
-    pathname === '/faq';
+    pathname === '/faq' ||
+    pathname === '/booking';
 
   useEffect(() => {
     const onScroll = () => {
@@ -38,20 +41,51 @@ export default function Navbar() {
 
   useEffect(() => {
     setMobileMenuOpen(false);
+    setOpenDesktopDropdown(null);
   }, [pathname]);
+
+  useEffect(() => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (navRef.current && !navRef.current.contains(e.target as Node)) {
+        setOpenDesktopDropdown(null);
+      }
+    };
+    const handleEscape = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOpenDesktopDropdown(null);
+        setMobileMenuOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    window.addEventListener('keydown', handleEscape);
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside);
+      window.removeEventListener('keydown', handleEscape);
+    };
+  }, []);
 
   const isTransparent = hasHeroHeader && !scrolled && !mobileMenuOpen;
 
-  const isActive = (href: string) => {
-    if (href === '/') return pathname === '/';
-    return pathname === href || pathname.startsWith(`${href}/`);
+  const isItemActive = (item: NavItem): boolean => {
+    if (item.href) {
+      if (item.href === '/') return pathname === '/';
+      if (pathname === item.href || pathname.startsWith(`${item.href}/`)) return true;
+    }
+    if (item.children) {
+      return item.children.some((child) => {
+        const basePath = child.href.split('?')[0];
+        return pathname === basePath || pathname.startsWith(`${basePath}/`);
+      });
+    }
+    return false;
   };
 
   return (
     <header
+      ref={navRef}
       className={`fixed top-0 inset-x-0 z-50 transition-all duration-300 ${
         isTransparent
-          ? 'bg-gradient-to-b from-[#17191C]/80 via-[#17191C]/40 to-transparent py-4'
+          ? 'bg-gradient-to-b from-[#17191C]/85 via-[#17191C]/45 to-transparent py-4'
           : 'bg-[#FCFAF6]/95 dark:bg-[#17191C]/95 backdrop-blur-md border-b border-secondary-200/80 dark:border-[#2C2F35] py-3 shadow-xs'
       }`}
     >
@@ -79,26 +113,111 @@ export default function Navbar() {
           </div>
         </Link>
 
-        {/* Center Navigation */}
-        <nav className="hidden xl:flex items-center gap-1" aria-label="Main navigation">
-          {MAIN_NAV_LINKS.map((item) => {
-            const active = isActive(item.href);
+        {/* Desktop Navigation (5 Concise Items with Dropdowns) */}
+        <nav className="hidden lg:flex items-center gap-1" aria-label="Main navigation">
+          {MAIN_NAV_ITEMS.map((item) => {
+            const active = isItemActive(item);
+            const hasChildren = Boolean(item.children && item.children.length > 0);
+            const isDropdownOpen = openDesktopDropdown === item.label;
+
+            if (!hasChildren && item.href) {
+              return (
+                <Link
+                  key={item.label}
+                  href={item.href}
+                  className={`px-4 py-2 text-sm font-medium rounded-full transition-colors ${
+                    active
+                      ? isTransparent
+                        ? 'text-white bg-white/15 font-semibold'
+                        : 'text-primary-600 dark:text-primary-400 bg-primary-500/10 font-semibold'
+                      : isTransparent
+                      ? 'text-white/85 hover:text-white hover:bg-white/10'
+                      : 'text-secondary-700 dark:text-secondary-300 hover:text-secondary-950 dark:hover:text-white hover:bg-secondary-100 dark:hover:bg-[#22252A]'
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              );
+            }
+
             return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`relative px-3.5 py-2 text-sm font-medium rounded-full transition-colors ${
-                  active
-                    ? isTransparent
-                      ? 'text-white bg-white/15 font-semibold'
-                      : 'text-primary-600 dark:text-primary-400 bg-primary-500/10 font-semibold'
-                    : isTransparent
-                    ? 'text-white/85 hover:text-white hover:bg-white/10'
-                    : 'text-secondary-700 dark:text-secondary-300 hover:text-secondary-950 dark:hover:text-white hover:bg-secondary-100 dark:hover:bg-[#22252A]'
-                }`}
+              <div
+                key={item.label}
+                className="relative"
+                onMouseEnter={() => setOpenDesktopDropdown(item.label)}
+                onMouseLeave={() => setOpenDesktopDropdown(null)}
               >
-                {item.label}
-              </Link>
+                <button
+                  type="button"
+                  aria-expanded={isDropdownOpen}
+                  aria-haspopup="menu"
+                  onClick={() =>
+                    setOpenDesktopDropdown((prev) => (prev === item.label ? null : item.label))
+                  }
+                  className={`inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium rounded-full transition-colors cursor-pointer ${
+                    active || isDropdownOpen
+                      ? isTransparent
+                        ? 'text-white bg-white/15 font-semibold'
+                        : 'text-primary-600 dark:text-primary-400 bg-primary-500/10 font-semibold'
+                      : isTransparent
+                      ? 'text-white/85 hover:text-white hover:bg-white/10'
+                      : 'text-secondary-700 dark:text-secondary-300 hover:text-secondary-950 dark:hover:text-white hover:bg-secondary-100 dark:hover:bg-[#22252A]'
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${
+                      isDropdownOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                <AnimatePresence>
+                  {isDropdownOpen && item.children && (
+                    <motion.div
+                      initial={{ opacity: 0, y: 8, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 8, scale: 0.98 }}
+                      transition={{ duration: 0.16, ease: 'easeOut' }}
+                      role="menu"
+                      className="absolute left-0 top-full pt-2 w-76 z-50"
+                    >
+                      <div className="rounded-2xl bg-white dark:bg-[#22252A] border border-secondary-200 dark:border-[#32363E] shadow-2xl p-2 space-y-0.5">
+                        {item.children.map((child) => {
+                          const childBase = child.href.split('?')[0];
+                          const isChildActive =
+                            pathname === childBase && !child.href.includes('?');
+                          return (
+                            <Link
+                              key={child.href}
+                              href={child.href}
+                              role="menuitem"
+                              onClick={() => setOpenDesktopDropdown(null)}
+                              className={`block p-3 rounded-xl transition-colors ${
+                                isChildActive
+                                  ? 'bg-primary-500/10 text-primary-600 dark:text-primary-400'
+                                  : 'hover:bg-secondary-50 dark:hover:bg-[#17191C] text-secondary-950 dark:text-white'
+                              }`}
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-bold">{child.title}</span>
+                                {child.badge && (
+                                  <span className="px-2 py-0.5 rounded-full bg-primary-500/15 text-primary-600 dark:text-primary-400 text-[10px] font-extrabold uppercase tracking-wider">
+                                    {child.badge}
+                                  </span>
+                                )}
+                              </div>
+                              <p className="text-[11px] text-secondary-500 dark:text-secondary-400 mt-0.5 leading-snug">
+                                {child.description}
+                              </p>
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
             );
           })}
         </nav>
@@ -107,24 +226,12 @@ export default function Navbar() {
         <div className="flex items-center gap-2.5 shrink-0">
           <ThemeToggle transparent={isTransparent} />
 
-          <Link
-            href="/custom-package"
-            className={`hidden md:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold border transition-colors ${
-              isTransparent
-                ? 'border-white/25 text-white hover:bg-white/10'
-                : 'border-secondary-200 dark:border-[#32363E] text-secondary-800 dark:text-secondary-200 hover:border-primary-500 hover:text-primary-600'
-            }`}
-          >
-            <Sparkles className="w-3.5 h-3.5 text-primary-500" />
-            <span>Custom Trip</span>
-          </Link>
-
           <button
             type="button"
             onClick={() => openBookingModal()}
             className="hidden sm:inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-primary-500 hover:bg-primary-600 text-white text-xs sm:text-sm font-bold transition-all shadow-sm hover:shadow-md cursor-pointer"
           >
-            <span>Book a Trip</span>
+            <span>Book Now</span>
             <ArrowUpRight className="w-4 h-4" />
           </button>
 
@@ -133,7 +240,7 @@ export default function Navbar() {
             type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            className={`xl:hidden p-2.5 rounded-full border transition-colors cursor-pointer ${
+            className={`lg:hidden p-2.5 rounded-full border transition-colors cursor-pointer ${
               isTransparent
                 ? 'border-white/25 bg-white/10 text-white hover:bg-white/20'
                 : 'border-secondary-200 dark:border-[#32363E] bg-white dark:bg-[#22252A] text-secondary-950 dark:text-white'
@@ -144,7 +251,7 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Mobile Navigation Drawer */}
+      {/* Mobile Navigation Drawer with Accordion Dropdowns */}
       <AnimatePresence>
         {mobileMenuOpen && (
           <motion.div
@@ -152,47 +259,91 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.2 }}
-            className="xl:hidden absolute top-full inset-x-0 bg-[#FCFAF6] dark:bg-[#17191C] border-b border-secondary-200 dark:border-[#2C2F35] shadow-xl px-4 py-6"
+            className="lg:hidden absolute top-full inset-x-0 bg-[#FCFAF6] dark:bg-[#17191C] border-b border-secondary-200 dark:border-[#2C2F35] shadow-xl px-4 py-5 max-h-[calc(100dvh-72px)] overflow-y-auto"
           >
             <nav className="flex flex-col gap-1.5 max-w-md mx-auto">
-              {MAIN_NAV_LINKS.map((item) => {
-                const active = isActive(item.href);
+              {MAIN_NAV_ITEMS.map((item) => {
+                const active = isItemActive(item);
+                const hasChildren = Boolean(item.children && item.children.length > 0);
+                const isExpanded = openMobileAccordion === item.label;
+
+                if (!hasChildren && item.href) {
+                  return (
+                    <Link
+                      key={item.label}
+                      href={item.href}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className={`flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition-colors ${
+                        active
+                          ? 'bg-primary-500 text-white'
+                          : 'text-secondary-800 dark:text-secondary-200 hover:bg-secondary-100 dark:hover:bg-[#22252A]'
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      {active && <span className="w-2 h-2 rounded-full bg-white" />}
+                    </Link>
+                  );
+                }
+
                 return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={() => setMobileMenuOpen(false)}
-                    className={`flex items-center justify-between px-4 py-3 rounded-xl text-sm font-semibold transition-colors ${
-                      active
-                        ? 'bg-primary-500 text-white'
-                        : 'text-secondary-800 dark:text-secondary-200 hover:bg-secondary-100 dark:hover:bg-[#22252A]'
-                    }`}
+                  <div
+                    key={item.label}
+                    className="rounded-xl border border-secondary-200/80 dark:border-[#2C2F35] overflow-hidden bg-white/60 dark:bg-[#22252A]/60"
                   >
-                    <span>{item.label}</span>
-                    {active && <span className="w-2 h-2 rounded-full bg-white" />}
-                  </Link>
+                    <button
+                      type="button"
+                      aria-expanded={isExpanded}
+                      onClick={() =>
+                        setOpenMobileAccordion((prev) => (prev === item.label ? null : item.label))
+                      }
+                      className={`w-full flex items-center justify-between px-4 py-3 text-sm font-semibold transition-colors cursor-pointer ${
+                        active
+                          ? 'text-primary-600 dark:text-primary-400'
+                          : 'text-secondary-800 dark:text-secondary-200'
+                      }`}
+                    >
+                      <span>{item.label}</span>
+                      <ChevronDown
+                        className={`w-4 h-4 transition-transform duration-200 ${
+                          isExpanded ? 'rotate-180 text-primary-500' : ''
+                        }`}
+                      />
+                    </button>
+
+                    {isExpanded && item.children && (
+                      <div className="border-t border-secondary-200/70 dark:border-[#32363E] px-2 py-1.5 space-y-1 bg-secondary-50/70 dark:bg-[#17191C]/60">
+                        {item.children.map((child) => (
+                          <Link
+                            key={child.href}
+                            href={child.href}
+                            onClick={() => setMobileMenuOpen(false)}
+                            className="flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-semibold text-secondary-700 dark:text-secondary-300 hover:bg-primary-500/10 hover:text-primary-600 dark:hover:text-primary-400 transition-colors"
+                          >
+                            <span>{child.title}</span>
+                            {child.badge && (
+                              <span className="px-2 py-0.5 rounded-full bg-primary-500/15 text-primary-600 dark:text-primary-400 text-[9px] font-extrabold uppercase">
+                                {child.badge}
+                              </span>
+                            )}
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
                 );
               })}
 
-              <div className="pt-4 mt-2 border-t border-secondary-200 dark:border-[#2C2F35] grid grid-cols-2 gap-2.5">
-                <Link
-                  href="/custom-package"
-                  onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl border border-secondary-200 dark:border-[#32363E] text-secondary-900 dark:text-white text-xs font-bold"
-                >
-                  <Sparkles className="w-3.5 h-3.5 text-primary-500" />
-                  Custom Trip
-                </Link>
+              <div className="pt-4 mt-2 border-t border-secondary-200 dark:border-[#2C2F35]">
                 <button
                   type="button"
                   onClick={() => {
                     setMobileMenuOpen(false);
                     openBookingModal();
                   }}
-                  className="flex items-center justify-center gap-1.5 px-4 py-3 rounded-xl bg-primary-500 hover:bg-primary-600 text-white text-xs font-bold cursor-pointer"
+                  className="w-full flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-primary-500 hover:bg-primary-600 text-white text-sm font-bold cursor-pointer shadow-sm"
                 >
-                  Book a Trip
-                  <ArrowUpRight className="w-3.5 h-3.5" />
+                  <span>Book Now</span>
+                  <ArrowUpRight className="w-4 h-4" />
                 </button>
               </div>
             </nav>

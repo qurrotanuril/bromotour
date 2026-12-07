@@ -10,6 +10,7 @@ import {
   AlertCircle,
   X,
   Save,
+  Lock,
 } from "lucide-react";
 import { AdminTableSkeleton } from "@/app/component/ui/skeleton";
 
@@ -17,6 +18,7 @@ export default function AdminUsersPage() {
   const [users, setUsers] = useState<any[]>([]);
   const [currentAdmin, setCurrentAdmin] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [forbidden, setForbidden] = useState(false);
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");
 
@@ -27,6 +29,7 @@ export default function AdminUsersPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [phone, setPhone] = useState("");
+  const [role, setRole] = useState<"ADMIN" | "SUPER_ADMIN">("ADMIN");
   const [isActive, setIsActive] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
@@ -37,11 +40,16 @@ export default function AdminUsersPage() {
         fetch("/api/auth/me"),
       ]);
 
-      const dataUsers = await resUsers.json();
       const dataMe = await resMe.json();
-
-      if (dataUsers.success) setUsers(dataUsers.users || []);
       if (dataMe.success) setCurrentAdmin(dataMe.user);
+
+      if (resUsers.status === 403 || resUsers.status === 401) {
+        setForbidden(true);
+        return;
+      }
+
+      const dataUsers = await resUsers.json();
+      if (dataUsers.success) setUsers(dataUsers.users || []);
     } catch (e) {
       console.error(e);
     } finally {
@@ -60,6 +68,7 @@ export default function AdminUsersPage() {
     setEmail("");
     setPassword("");
     setPhone("");
+    setRole("ADMIN");
     setIsActive(true);
     setError("");
   };
@@ -71,6 +80,7 @@ export default function AdminUsersPage() {
     setEmail(u.email || "");
     setPassword("");
     setPhone(u.phone || "");
+    setRole(u.role === "SUPER_ADMIN" ? "SUPER_ADMIN" : "ADMIN");
     setIsActive(u.isActive ?? true);
     setError("");
   };
@@ -88,24 +98,32 @@ export default function AdminUsersPage() {
 
     try {
       if (modalMode === "create") {
-        if (!name || !email || !password) {
-          throw new Error("Nama, email, dan kata sandi wajib diisi.");
+        if (!name.trim() || !email.trim() || !password) {
+          throw new Error("Name, email, and password are required.");
+        }
+        if (password.length < 8) {
+          throw new Error("Password must be at least 8 characters.");
         }
 
         const res = await fetch("/api/users", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, email, password, phone }),
+          body: JSON.stringify({ name, email, password, phone, role }),
         });
 
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Gagal membuat akun admin.");
+        if (!res.ok) throw new Error(data.error || "Failed to create staff account.");
 
         setUsers((prev) => [...prev, data.user]);
-        setSuccessMessage("Akun administrator baru berhasil dibuat!");
+        setSuccessMessage(`${data.user.role} account created successfully.`);
       } else if (modalMode === "edit" && editingUser) {
-        const payload: any = { name, phone, isActive };
-        if (password.trim()) payload.password = password.trim();
+        const payload: any = { name, phone, isActive, role };
+        if (password.trim()) {
+          if (password.trim().length < 8) {
+            throw new Error("Password must be at least 8 characters.");
+          }
+          payload.password = password.trim();
+        }
 
         const res = await fetch(`/api/users/${editingUser.id}`, {
           method: "PUT",
@@ -114,18 +132,18 @@ export default function AdminUsersPage() {
         });
 
         const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Gagal memperbarui akun.");
+        if (!res.ok) throw new Error(data.error || "Failed to update staff account.");
 
         setUsers((prev) =>
           prev.map((u) => (u.id === editingUser.id ? data.user : u))
         );
-        setSuccessMessage("Akun administrator berhasil diperbarui!");
+        setSuccessMessage("Staff account updated successfully.");
       }
 
       closeModal();
       setTimeout(() => setSuccessMessage(""), 4000);
     } catch (err: any) {
-      setError(err.message || "Terjadi kesalahan.");
+      setError(err.message || "An error occurred.");
     } finally {
       setSubmitting(false);
     }
@@ -133,55 +151,69 @@ export default function AdminUsersPage() {
 
   const handleDelete = async (id: string, userName: string) => {
     if (currentAdmin?.id === id) {
-      alert("Anda tidak dapat menghapus akun Anda sendiri saat sedang masuk.");
+      alert("You cannot delete your own account while signed in.");
       return;
     }
 
-    if (!confirm(`Hapus akun admin "${userName}"? Akun ini tidak akan bisa login lagi.`)) {
+    if (!confirm(`Delete staff account "${userName}"? They will lose console access immediately.`)) {
       return;
     }
 
     try {
       const res = await fetch(`/api/users/${id}`, { method: "DELETE" });
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Gagal menghapus akun.");
+      if (!res.ok) throw new Error(data.error || "Failed to delete staff account.");
 
       setUsers((prev) => prev.filter((u) => u.id !== id));
-      setSuccessMessage("Akun administrator berhasil dihapus.");
+      setSuccessMessage("Staff account deleted.");
       setTimeout(() => setSuccessMessage(""), 3000);
     } catch (err: any) {
-      alert(err.message || "Gagal menghapus akun.");
+      alert(err.message || "Failed to delete account.");
     }
   };
+
+  if (forbidden) {
+    return (
+      <div className="max-w-lg mx-auto py-20 text-center space-y-4">
+        <div className="w-16 h-16 rounded-full bg-red-500/15 text-red-600 flex items-center justify-center mx-auto">
+          <Lock className="w-8 h-8" />
+        </div>
+        <h1 className="text-2xl font-black text-secondary-950">Super Admin Access Required</h1>
+        <p className="text-sm text-secondary-600">
+          Only accounts with the <strong>SUPER_ADMIN</strong> role can manage staff accounts and role permissions.
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 pb-12">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <span className="text-xs font-bold uppercase tracking-wider text-primary-600">
-            Keamanan & Hak Akses
+          <span className="text-xs font-bold uppercase tracking-wider text-purple-600 dark:text-purple-400">
+            Super Admin Control
           </span>
           <h1 className="text-2xl sm:text-3xl font-black text-secondary-950 tracking-tight">
-            Manajemen Akun Administrator
+            Staff &amp; Role Access Management
           </h1>
           <p className="text-xs sm:text-sm text-secondary-600 mt-1">
-            Kelola staf administrator yang memiliki hak akses penuh ke panel CMS Ijen Tour.
+            Create, update, and govern ADMIN and SUPER_ADMIN accounts for Mount Bromo Trip operations.
           </p>
         </div>
 
         <button
           onClick={openCreateModal}
-          className="px-5 py-2.5 rounded-2xl bg-primary-500 hover:bg-primary-400 text-secondary-950 font-black text-xs transition shadow-sm inline-flex items-center gap-2 self-start sm:self-auto cursor-pointer"
+          className="px-5 py-2.5 rounded-2xl bg-primary-500 hover:bg-primary-600 text-white font-black text-xs transition shadow-sm inline-flex items-center gap-2 self-start sm:self-auto cursor-pointer"
         >
           <Plus className="w-4 h-4" />
-          <span>Tambah Admin Baru</span>
+          <span>Add Staff Account</span>
         </button>
       </div>
 
       {/* Success Notification */}
       {successMessage && (
-        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center justify-between gap-3 animate-in fade-in duration-200">
+        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
             <span className="font-semibold">{successMessage}</span>
@@ -192,11 +224,11 @@ export default function AdminUsersPage() {
         </div>
       )}
 
-      {/* Info Notice */}
+      {/* Security Notice */}
       <div className="p-4 rounded-2xl bg-primary-50/70 border border-primary-200/80 text-secondary-900 text-xs flex items-start gap-3">
         <ShieldCheck className="w-5 h-5 text-primary-600 shrink-0 mt-0.5" />
         <div className="leading-relaxed">
-          <strong>Kebijakan Keamanan:</strong> Registrasi akun admin bersifat tertutup untuk publik. Akun baru hanya dapat ditambahkan oleh administrator yang sudah terautentikasi melalui panel ini. Seluruh kata sandi diamankan dengan algoritma hash modern (Bcrypt).
+          <strong>Role Separation Policy:</strong> Public registration is disabled. Only <strong>SUPER_ADMIN</strong> users may create or modify staff accounts, assign roles (<code>ADMIN</code> vs <code>SUPER_ADMIN</code>), or deactivate accounts. All passwords are hashed with Bcrypt.
         </div>
       </div>
 
@@ -205,7 +237,7 @@ export default function AdminUsersPage() {
         <AdminTableSkeleton columns={6} rows={4} />
       ) : users.length === 0 ? (
         <div className="bg-white rounded-3xl border border-secondary-200/80 shadow-xs overflow-hidden py-20 text-center text-xs text-secondary-500">
-          Tidak ada akun admin.
+          No staff accounts found.
         </div>
       ) : (
         <div className="bg-white rounded-3xl border border-secondary-200/80 shadow-xs overflow-hidden">
@@ -213,22 +245,23 @@ export default function AdminUsersPage() {
             <table className="w-full text-left text-xs min-w-[650px]">
               <thead>
                 <tr className="bg-secondary-50 border-b border-secondary-100 text-[11px] font-bold text-secondary-500 uppercase tracking-wider">
-                  <th className="py-4 px-6">Nama & Email</th>
+                  <th className="py-4 px-6">Name &amp; Email</th>
                   <th className="py-4 px-6">Role</th>
-                  <th className="py-4 px-6">Kontak / Telepon</th>
-                  <th className="py-4 px-6">Status Akun</th>
-                  <th className="py-4 px-6">Tanggal Dibuat</th>
-                  <th className="py-4 px-6 text-right">Aksi</th>
+                  <th className="py-4 px-6">Phone</th>
+                  <th className="py-4 px-6">Status</th>
+                  <th className="py-4 px-6">Created</th>
+                  <th className="py-4 px-6 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-secondary-100">
                 {users.map((u) => {
                   const isSelf = currentAdmin?.id === u.id;
+                  const isSuper = u.role === "SUPER_ADMIN";
                   return (
                     <tr key={u.id} className="hover:bg-secondary-50/60 transition">
                       <td className="py-4 px-6">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-full bg-secondary-950 text-white font-black flex items-center justify-center shrink-0 text-xs">
+                          <div className={`w-10 h-10 rounded-full text-white font-black flex items-center justify-center shrink-0 text-xs ${isSuper ? "bg-purple-700" : "bg-secondary-950"}`}>
                             {u.name.slice(0, 2).toUpperCase()}
                           </div>
                           <div>
@@ -236,7 +269,7 @@ export default function AdminUsersPage() {
                               <p className="font-bold text-sm text-secondary-950">{u.name}</p>
                               {isSelf && (
                                 <span className="px-2 py-0.5 rounded-full bg-primary-100 text-primary-800 text-[10px] font-extrabold">
-                                  Anda
+                                  You
                                 </span>
                               )}
                             </div>
@@ -245,7 +278,13 @@ export default function AdminUsersPage() {
                         </div>
                       </td>
                       <td className="py-4 px-6">
-                        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-secondary-900 text-white">
+                        <span
+                          className={`px-2.5 py-1 rounded-full text-[10px] font-bold ${
+                            isSuper
+                              ? "bg-purple-100 text-purple-800"
+                              : "bg-secondary-900 text-white"
+                          }`}
+                        >
                           {u.role}
                         </span>
                       </td>
@@ -260,19 +299,19 @@ export default function AdminUsersPage() {
                               : "bg-red-100 text-red-800"
                           }`}
                         >
-                          {u.isActive ? "✓ Aktif" : "Nonaktif"}
+                          {u.isActive ? "✓ Active" : "Disabled"}
                         </span>
                       </td>
                       <td className="py-4 px-6 text-secondary-500">
-                        {new Date(u.createdAt).toLocaleDateString("id-ID")}
+                        {new Date(u.createdAt).toLocaleDateString("en-US")}
                       </td>
                       <td className="py-4 px-6 text-right whitespace-nowrap align-middle">
                         <div className="inline-flex items-center justify-end gap-1.5">
                           <button
                             type="button"
                             onClick={() => openEditModal(u)}
-                            className="w-8 h-8 rounded-xl bg-primary-100 hover:bg-primary-200 text-primary-800 hover:text-primary-950 inline-flex items-center justify-center transition cursor-pointer shrink-0"
-                            title="Sunting Akun"
+                            className="w-8 h-8 rounded-xl bg-primary-100 hover:bg-primary-200 text-primary-800 inline-flex items-center justify-center transition cursor-pointer shrink-0"
+                            title="Edit Account"
                           >
                             <Edit3 className="w-4 h-4 shrink-0" />
                           </button>
@@ -280,8 +319,8 @@ export default function AdminUsersPage() {
                             <button
                               type="button"
                               onClick={() => handleDelete(u.id, u.name)}
-                              className="w-8 h-8 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700 inline-flex items-center justify-center transition cursor-pointer shrink-0"
-                              title="Hapus Akun"
+                              className="w-8 h-8 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 inline-flex items-center justify-center transition cursor-pointer shrink-0"
+                              title="Delete Account"
                             >
                               <Trash2 className="w-4 h-4 shrink-0" />
                             </button>
@@ -309,9 +348,9 @@ export default function AdminUsersPage() {
           >
             <div className="flex items-center justify-between pb-4 border-b border-secondary-100 mb-6">
               <h2 className="text-xl font-black text-secondary-950">
-                {modalMode === "create" ? "Tambah Akun Admin Baru" : `Sunting Akun: ${editingUser?.name}`}
+                {modalMode === "create" ? "Add Staff Account" : `Edit Account: ${editingUser?.name}`}
               </h2>
-              <button onClick={closeModal} className="p-2 rounded-full hover:bg-secondary-100 text-secondary-500">
+              <button onClick={closeModal} className="p-2 rounded-full hover:bg-secondary-100 text-secondary-500 cursor-pointer">
                 <X className="w-5 h-5" />
               </button>
             </div>
@@ -326,21 +365,21 @@ export default function AdminUsersPage() {
             <form onSubmit={handleSave} className="space-y-4">
               <div>
                 <label className="block text-xs font-bold text-secondary-800 mb-1.5">
-                  Nama Lengkap *
+                  Full Name *
                 </label>
                 <input
                   type="text"
                   required
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Contoh: Siti Rahmawati"
+                  placeholder="e.g. Budi Coordinator"
                   className="w-full px-4 py-2.5 bg-secondary-50 border border-secondary-200 rounded-xl text-xs text-secondary-950 focus:outline-none focus:ring-2 focus:ring-primary-500"
                 />
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-secondary-800 mb-1.5">
-                  Alamat Email {modalMode === "create" && "*"}
+                  Email Address {modalMode === "create" && "*"}
                 </label>
                 <input
                   type="email"
@@ -348,36 +387,53 @@ export default function AdminUsersPage() {
                   disabled={modalMode === "edit"}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="admin2@ijentour.com"
+                  placeholder="staff@mountbromotrip.com"
                   className={`w-full px-4 py-2.5 bg-secondary-50 border border-secondary-200 rounded-xl text-xs text-secondary-950 focus:outline-none focus:ring-2 focus:ring-primary-500 ${
                     modalMode === "edit" ? "opacity-60 cursor-not-allowed" : ""
                   }`}
                 />
               </div>
 
-              <div>
-                <label className="block text-xs font-bold text-secondary-800 mb-1.5">
-                  Nomor Telepon / WhatsApp
-                </label>
-                <input
-                  type="text"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  placeholder="6281234567890"
-                  className="w-full px-4 py-2.5 bg-secondary-50 border border-secondary-200 rounded-xl text-xs text-secondary-950 focus:outline-none focus:ring-2 focus:ring-primary-500"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-bold text-secondary-800 mb-1.5">
+                    Role *
+                  </label>
+                  <select
+                    value={role}
+                    disabled={modalMode === "edit" && editingUser?.id === currentAdmin?.id}
+                    onChange={(e) => setRole(e.target.value === "SUPER_ADMIN" ? "SUPER_ADMIN" : "ADMIN")}
+                    className="w-full px-3 py-2.5 bg-secondary-50 border border-secondary-200 rounded-xl text-xs font-bold text-secondary-950 focus:outline-none focus:ring-2 focus:ring-primary-500 disabled:opacity-60"
+                  >
+                    <option value="ADMIN">ADMIN (Operational)</option>
+                    <option value="SUPER_ADMIN">SUPER_ADMIN (System)</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-secondary-800 mb-1.5">
+                    Phone / WhatsApp
+                  </label>
+                  <input
+                    type="text"
+                    value={phone}
+                    onChange={(e) => setPhone(e.target.value)}
+                    placeholder="6281234567890"
+                    className="w-full px-4 py-2.5 bg-secondary-50 border border-secondary-200 rounded-xl text-xs text-secondary-950 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                  />
+                </div>
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-secondary-800 mb-1.5">
-                  {modalMode === "create" ? "Kata Sandi *" : "Ubah Kata Sandi (Kosongkan jika tidak diganti)"}
+                  {modalMode === "create" ? "Password *" : "Reset Password (leave blank to keep current)"}
                 </label>
                 <input
                   type="password"
                   required={modalMode === "create"}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  placeholder="Minimal 6 karakter"
+                  placeholder="Minimum 8 characters"
                   className="w-full px-4 py-2.5 bg-secondary-50 border border-secondary-200 rounded-xl text-xs text-secondary-950 focus:outline-none focus:ring-2 focus:ring-primary-500"
                 />
               </div>
@@ -392,7 +448,7 @@ export default function AdminUsersPage() {
                     className="w-4 h-4 rounded text-primary-600 focus:ring-primary-500"
                   />
                   <label htmlFor="isActive" className="text-xs font-bold text-secondary-800 cursor-pointer">
-                    Akun Aktif (Dapat Login)
+                    Account Active (Permit Console Login)
                   </label>
                 </div>
               )}
@@ -401,17 +457,17 @@ export default function AdminUsersPage() {
                 <button
                   type="button"
                   onClick={closeModal}
-                  className="px-5 py-2.5 rounded-xl border border-secondary-200 bg-white hover:bg-secondary-100 text-secondary-700 font-bold text-xs"
+                  className="px-5 py-2.5 rounded-xl border border-secondary-200 bg-white hover:bg-secondary-100 text-secondary-700 font-bold text-xs cursor-pointer"
                 >
-                  Batal
+                  Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="px-6 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-400 text-secondary-950 font-bold text-xs shadow-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
+                  className="px-6 py-2.5 rounded-xl bg-primary-500 hover:bg-primary-600 text-white font-bold text-xs shadow-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
                 >
                   <Save className="w-4 h-4" />
-                  <span>{submitting ? "Menyimpan..." : "Simpan Akun"}</span>
+                  <span>{submitting ? "Saving..." : "Save Account"}</span>
                 </button>
               </div>
             </form>

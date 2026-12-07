@@ -6,11 +6,33 @@ const prisma = new PrismaClient();
 async function main() {
   console.log("🌱 Starting database seed...");
 
-  // 1. Create / Upsert Users for all roles: ADMIN, CUSTOMER, CUSTOMER_PRO, MITRA
+  // 1. Create / Upsert Users for roles: SUPER_ADMIN, ADMIN, CUSTOMER, CUSTOMER_PRO, MITRA
   // Idempotent: Can be run multiple times safely without duplicate errors
+  const superAdminPass = await bcrypt.hash("superadmin123", 10);
   const adminPass = await bcrypt.hash("admin123", 10);
   const custPass = await bcrypt.hash("customer123", 10);
   const mitraPass = await bcrypt.hash("mitra123", 10);
+
+  await prisma.user.upsert({
+    where: { email: "superadmin@mountbromotrip.com" },
+    update: {
+      name: "Mount Bromo Super Admin",
+      passwordHash: superAdminPass,
+      phone: "6282268177188",
+      role: "SUPER_ADMIN",
+      nationality: "Indonesia",
+      isActive: true,
+    },
+    create: {
+      name: "Mount Bromo Super Admin",
+      email: "superadmin@mountbromotrip.com",
+      passwordHash: superAdminPass,
+      phone: "6282268177188",
+      role: "SUPER_ADMIN",
+      nationality: "Indonesia",
+      isActive: true,
+    },
+  });
 
   const admin = await prisma.user.upsert({
     where: { email: "admin@ijentour.com" },

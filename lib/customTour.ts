@@ -1,5 +1,5 @@
 /**
- * Custom Tour Package Engine & Pricing Rules - Ijen Tour
+ * Custom Tour Package Engine & Pricing Rules - Mount Bromo Trip
  * Provides transparent, deterministic price estimation on both client and server.
  */
 
@@ -44,20 +44,22 @@ export interface CustomAddonOption {
   description: string;
 }
 
-// Operational Pricing Rules for Known Destinations
+// Operational Pricing Rules for Known Mount Bromo & East Java Destinations
 export const DESTINATION_PRICING_MAP: Record<string, number> = {
-  'kawah-ijen': 150000, // Includes SIMAKSI permit, ranger fee, conservation
-  'dest-ijen': 150000,
-  'de-djawatan': 25000, // Hutan Trembesi entrance levy
-  'dest-djawatan': 25000,
-  'tn-baluran': 100000, // National Park entrance & safari vehicle permit
-  'dest-baluran': 100000,
-  'red-island': 25000, // Pantai Pulau Merah entrance fee
-  'dest-red-island': 25000,
-  'green-island': 75000, // Teluk Ijo entry + local boat transport
-  'dest-green-island': 75000,
-  'kawah-wurung': 30000, // Highland savanna entrance fee
-  'dest-kawah-wurung': 30000,
+  'mount-bromo-viewpoint': 255000, // Includes Bromo Tengger Semeru National Park entry & conservation fee
+  'dest-bromo-viewpoint': 255000,
+  'sea-of-sand': 50000, // Sea of Sand & Luhur Poten caldera area pass
+  'dest-sea-of-sand': 50000,
+  'savanna-teletubbies': 35000, // Savanna Teletubbies highland route
+  'dest-savanna': 35000,
+  'whispering-sands': 35000, // Whispering Sands volcanic dunes route
+  'dest-whispering-sands': 35000,
+  'mount-penanjakan': 50000, // Penanjakan / King Kong Hill sunrise ridge access
+  'dest-penanjakan': 50000,
+  'madakaripura-waterfall': 125000, // Madakaripura Waterfall entry, ojek & local guide permit
+  'dest-madakaripura': 125000,
+  'tengger-village': 25000, // Cemoro Lawang highland village stop
+  'dest-tengger-village': 25000,
 };
 
 export const DEFAULT_DESTINATION_TICKET_PRICE = 50000;
@@ -65,55 +67,55 @@ export const DEFAULT_DESTINATION_TICKET_PRICE = 50000;
 export const DURATION_OPTIONS: CustomDurationOption[] = [
   {
     id: '1d',
-    name: '1 Day (Full Day Expedition)',
+    name: '1 Day (Midnight Sunrise Expedition)',
     days: 1,
     nights: 0,
-    description: 'Best for 1-2 nearby destinations (e.g. Midnight Ijen + Morning Baluran/Djawatan)',
+    description: 'Classic midnight departure from Malang or Surabaya for Penanjakan sunrise, Sea of Sand, and Bromo crater',
   },
   {
     id: '2d1n',
-    name: '2 Days 1 Night (2D1N Explorer)',
+    name: '2 Days 1 Night (2D1N Bromo & Waterfall)',
     days: 2,
     nights: 1,
-    description: 'Ideal combination covering Kawah Ijen, Baluran Safari, and Southern Beaches',
+    description: 'Relaxed pace combining Mount Bromo sunrise, Savanna Teletubbies, and Madakaripura Waterfall',
   },
   {
     id: '3d2n',
-    name: '3 Days 2 Nights (3D2N Ultimate)',
+    name: '3 Days 2 Nights (3D2N East Java Explorer)',
     days: 3,
     nights: 2,
-    description: 'Complete overland journey across all major natural wonders of Banyuwangi',
+    description: 'Extended private overland adventure across the Tengger Caldera, waterfalls, and East Java highlands',
   },
 ];
 
 export const TRANSPORT_OPTIONS: CustomTransportOption[] = [
   {
-    id: 'mpv',
-    name: 'Private AC MPV (Avanza / Innova)',
+    id: 'jeep',
+    name: 'Private 4WD Toyota Land Cruiser Jeep',
     capacity: '1 - 5 Travelers',
-    pricePerDay: 650000,
-    description: 'Comfortable family vehicle with licensed driver, fuel, and parking included',
+    pricePerDay: 950000,
+    description: 'Iconic open-terrain 4WD jeep for Mount Penanjakan, Sea of Sand, and Savanna Teletubbies',
+  },
+  {
+    id: 'mpv',
+    name: 'Private AC MPV + 4WD Bromo Jeep Combo',
+    capacity: '1 - 5 Travelers',
+    pricePerDay: 1250000,
+    description: 'Door-to-door Surabaya/Malang hotel transfer by AC MPV paired with Bromo 4WD jeep',
   },
   {
     id: 'hiace',
-    name: 'Executive Minibus (Toyota HiAce)',
+    name: 'Executive Minibus (Toyota HiAce) + Jeep Fleet',
     capacity: '6 - 13 Travelers',
-    pricePerDay: 1250000,
-    description: 'Spacious commuter minibus ideal for group adventures with luggage space',
-  },
-  {
-    id: 'jeep',
-    name: '4x4 Mountain Trooper / 4WD Jeep',
-    capacity: '1 - 5 Travelers',
-    pricePerDay: 950000,
-    description: 'Rugged 4WD vehicle for steep highland terrain and crater access',
+    pricePerDay: 1850000,
+    description: 'Spacious group commuter minibus from Surabaya/Malang plus coordinated 4WD jeeps at Cemoro Lawang',
   },
   {
     id: 'none',
-    name: 'Self-Arranged / Own Vehicle',
-    capacity: 'Meet at Basecamp',
+    name: 'Meet at Cemoro Lawang (Own Transport)',
+    capacity: 'Meet at Village Rim',
     pricePerDay: 0,
-    description: 'Customer brings own vehicle; coordinator will meet at Paltuding basecamp',
+    description: 'Arrive independently at Cemoro Lawang and coordinate directly with our local team',
   },
 ];
 
@@ -122,62 +124,52 @@ export const GUIDE_OPTIONS: CustomGuideOption[] = [
     id: 'certified-guide',
     name: 'Certified English Mountain Guide',
     pricePerDay: 350000,
-    description: 'Licensed local guide with first aid training and deep volcanic insight',
+    description: 'Licensed local Tenggerese guide with photography tips, caldera insights, and first-aid kit',
   },
   {
-    id: 'guide-porter',
-    name: 'Guide + Traditional Trolley Miner Assistant',
-    pricePerDay: 1150000,
-    description: 'Dedicated guide plus local miner companion for safety & assistance',
+    id: 'guide-photographer',
+    name: 'Guide + Dedicated Sunrise Photographer',
+    pricePerDay: 850000,
+    description: 'Licensed local guide paired with an experienced landscape photographer for dawn portraits',
   },
   {
     id: 'none',
-    name: 'No Guide (Self-Guided)',
+    name: 'Driver-Led Tour (No Separate Guide)',
     pricePerDay: 0,
-    description: 'Trek without guide (only recommended for experienced trekkers)',
+    description: 'Experienced 4WD jeep driver navigates the circuit; ideal for independent travelers',
   },
 ];
 
 export const ADDON_OPTIONS: CustomAddonOption[] = [
   {
-    id: 'gasmask-headlamp',
-    name: 'Medical Respirator Gas Mask & High-Lumen Headlamp',
-    price: 50000,
+    id: 'horse-ride',
+    name: 'Roundtrip Sea of Sand Horse Ride',
+    price: 250000,
     perPerson: true,
-    description: 'Essential multi-cartridge mask for crater sulfur smoke plus LED headlamp',
+    description: 'Traditional Tenggerese horse ride across the volcanic sand plain to the crater staircase',
   },
   {
     id: 'thermal-jacket',
-    name: 'Thermal Mountain Windbreaker Jacket Rental',
+    name: 'Warm Mountain Windbreaker & Dust Mask',
     price: 50000,
     perPerson: true,
-    description: 'Warm fleece-lined windproof jacket for 8°C summit temperatures',
-  },
-  {
-    id: 'trolley-taxi',
-    name: 'Roundtrip Crater Trolley Taxi (Troli Tambang)',
-    price: 800000,
-    perPerson: true,
-    description: 'Comfortable human-powered cart pulled by local sulfur miners up & down the crater',
+    description: 'Insulated windproof jacket for 5°C Penanjakan dawn plus volcanic ash dust mask',
   },
   {
     id: 'documentation',
-    name: 'GoPro 4K & Action Photo Documentation',
-    price: 450000,
+    name: '4K Drone & Cinematic Photo Package',
+    price: 650000,
     perPerson: false,
-    description: 'Uncapped photos and 4K footage delivered directly to your smartphone',
+    description: 'Aerial sunrise highlights and high-resolution digital photos delivered to your phone',
   },
   {
     id: 'meal-box',
-    name: 'Breakfast & Energy Snack Pack',
-    price: 450000, // flat for group or per person: let's use 50000 per person
+    name: 'Sunrise Coffee & Highland Breakfast Box',
+    price: 75000,
     perPerson: true,
-    description: 'Hot tea/coffee, sandwiches, boiled eggs, fresh fruits, and mineral water',
+    description: 'Hot coffee or tea at the viewpoint plus freshly packed breakfast box and mineral water',
   },
 ];
-
-// Fix meal-box price to 50000 per person
-ADDON_OPTIONS.find(a => a.id === 'meal-box')!.price = 50000;
 
 export interface CustomTourCalculationInput {
   destinations: Array<{ id: string; name: string; slug?: string }>;

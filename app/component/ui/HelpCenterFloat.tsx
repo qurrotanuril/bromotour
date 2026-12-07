@@ -116,12 +116,12 @@ export default function HelpCenterFloat() {
 
   return (
     <>
-      {/* Single Unified Floating Help Center Container (Reference #3) */}
+      {/* Single Unified Floating Help Center Container */}
       <aside
-        aria-label="Ijen Tour Official Help Center"
+        aria-label="Mount Bromo Trip Official Help Center"
         className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-40 flex flex-col items-end"
       >
-        {/* Help Center Panel (Reference Design #3) */}
+        {/* Help Center Panel */}
         <AnimatePresence>
           {isOpen && (
             <motion.div
@@ -147,10 +147,10 @@ export default function HelpCenterFloat() {
                       id="help-center-heading"
                       className="font-black text-sm text-secondary-950 dark:text-white leading-tight"
                     >
-                      Ijen Tour Help Center
+                      Bromo Trip Help Center
                     </h3>
                     <p className="text-[11px] text-secondary-500 dark:text-secondary-400">
-                      Official assistance & direct contact channels
+                      Official assistance &amp; direct contact channels
                     </p>
                   </div>
                 </div>
@@ -167,7 +167,7 @@ export default function HelpCenterFloat() {
 
               {/* Support Channels */}
               <div className="space-y-2.5">
-                {/* 1. Ijen Tour Assistant (Chatbot) */}
+                {/* 1. Mount Bromo Trip Assistant (Chatbot) */}
                 <button
                   type="button"
                   onClick={openChatAssistant}
@@ -180,14 +180,14 @@ export default function HelpCenterFloat() {
                     <div>
                       <div className="flex items-center gap-1.5">
                         <span className="font-extrabold text-xs sm:text-sm text-secondary-950 dark:text-white">
-                          Ijen Tour Assistant
+                          Bromo Trip Assistant
                         </span>
-                        <span className="px-1.5 py-0.5 rounded-md bg-primary-500 text-secondary-950 font-black text-[9px] uppercase tracking-wider">
+                        <span className="px-1.5 py-0.5 rounded-md bg-primary-500 text-white font-black text-[9px] uppercase tracking-wider">
                           Official
                         </span>
                       </div>
                       <p className="text-[11px] text-secondary-600 dark:text-secondary-300 line-clamp-1 mt-0.5">
-                        Tour packages, prices & departure schedules
+                        Tour packages, prices &amp; sunrise details
                       </p>
                     </div>
                   </div>
@@ -260,7 +260,7 @@ export default function HelpCenterFloat() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Official Instagram"
-                    title="Instagram @alyaanvi"
+                    title="Instagram @mountbromotrip"
                     className="flex flex-col items-center justify-center py-2 px-0.5 sm:py-2.5 sm:px-1 rounded-2xl bg-secondary-50 dark:bg-secondary-900 hover:bg-pink-50 dark:hover:bg-pink-950/30 border border-secondary-200/80 dark:border-secondary-800 hover:border-pink-300 transition text-secondary-700 dark:text-secondary-300 hover:text-pink-600 group"
                   >
                     <FaInstagram className="w-4 h-4 mb-1 group-hover:scale-110 transition-transform" />
@@ -273,7 +273,7 @@ export default function HelpCenterFloat() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Official Facebook"
-                    title="Facebook @ijentour"
+                    title="Facebook @mountbromotrip"
                     className="flex flex-col items-center justify-center py-2 px-0.5 sm:py-2.5 sm:px-1 rounded-2xl bg-secondary-50 dark:bg-secondary-900 hover:bg-blue-50 dark:hover:bg-blue-950/30 border border-secondary-200/80 dark:border-secondary-800 hover:border-blue-300 transition text-secondary-700 dark:text-secondary-300 hover:text-blue-600 group"
                   >
                     <FaFacebook className="w-4 h-4 mb-1 group-hover:scale-110 transition-transform" />
@@ -286,7 +286,7 @@ export default function HelpCenterFloat() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Official YouTube"
-                    title="YouTube @ijentour"
+                    title="YouTube @mountbromotrip"
                     className="flex flex-col items-center justify-center py-2 px-0.5 sm:py-2.5 sm:px-1 rounded-2xl bg-secondary-50 dark:bg-secondary-900 hover:bg-red-50 dark:hover:bg-red-950/30 border border-secondary-200/80 dark:border-secondary-800 hover:border-red-300 transition text-secondary-700 dark:text-secondary-300 hover:text-red-600 group"
                   >
                     <FaYoutube className="w-4 h-4 mb-1 group-hover:scale-110 transition-transform" />
@@ -299,7 +299,7 @@ export default function HelpCenterFloat() {
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="Official TikTok"
-                    title="TikTok @ijentour"
+                    title="TikTok @mountbromotrip"
                     className="flex flex-col items-center justify-center py-2 px-0.5 sm:py-2.5 sm:px-1 rounded-2xl bg-secondary-50 dark:bg-secondary-900 hover:bg-secondary-100 dark:hover:bg-secondary-800 border border-secondary-200/80 dark:border-secondary-800 transition text-secondary-700 dark:text-secondary-300 hover:text-secondary-950 dark:hover:text-white group"
                   >
                     <FaTiktok className="w-4 h-4 mb-1 group-hover:scale-110 transition-transform" />
@@ -318,8 +318,8 @@ export default function HelpCenterFloat() {
           onClick={() => setIsOpen((prev) => !prev)}
           aria-expanded={isOpen}
           aria-haspopup="dialog"
-          aria-label={isOpen ? "Close Help Center" : "Open Ijen Tour Help Center"}
-          title={isOpen ? "Close Help Center" : "Open Ijen Tour Help Center (Chatbot, WhatsApp & Support)"}
+          aria-label={isOpen ? "Close Help Center" : "Open Mount Bromo Trip Help Center"}
+          title={isOpen ? "Close Help Center" : "Open Mount Bromo Trip Help Center (Chatbot, WhatsApp & Support)"}
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           className={`flex items-center gap-2 sm:gap-2.5 rounded-full px-3.5 py-2.5 sm:px-5 sm:py-3.5 shadow-2xl transition-all cursor-pointer font-black text-xs sm:text-sm ${

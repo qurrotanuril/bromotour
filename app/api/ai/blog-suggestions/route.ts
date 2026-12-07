@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { GoogleGenAI, Type } from "@google/genai";
+import { requireAdmin } from "@/lib/auth";
 
 export const runtime = "nodejs";
 
@@ -38,16 +39,24 @@ const FALLBACK_MODELS = [
 ];
 
 const SYSTEM_CATEGORIES = [
-  "Guide",
+  "Guides",
   "Tips & Tricks",
-  "Ijen Geology & Nature",
+  "Volcano & Nature",
   "Local Culture",
   "Destinations",
-  "Culinary",
+  "Photography",
 ];
 
 export async function POST(request: Request) {
   try {
+    const admin = await requireAdmin(request);
+    if (!admin) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized. Please sign in as an administrator." },
+        { status: 401 }
+      );
+    }
+
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey || apiKey.trim() === "") {
       return NextResponse.json(
@@ -88,81 +97,78 @@ export async function POST(request: Request) {
 
     switch (type) {
       case "topics":
-        instruction = `You are an expert travel editor and SEO strategist for Ijen Tour (ijentour.com) in East Java, Indonesia.
-Mount Ijen is famous for its midnight hike, world-renowned electric Blue Fire, turquoise acid crater lake, traditional sulfur miners, and sunrise.
-Your goal is to suggest 5 to 6 compelling, high-CTR, SEO-optimized article topics / titles in English.
+        instruction = `You are an expert travel editor and editorial strategist for Mount Bromo Trip (mountbromotrip.com) in East Java, Indonesia.
+Mount Bromo is famous for its golden sunrise from Mount Penanjakan, 4WD Land Cruiser jeep expeditions across the Sea of Sand, Savanna Teletubbies, Whispering Sands, Tenggerese culture, and Madakaripura Waterfall.
+Your goal is to suggest 5 to 6 compelling, engaging article topics / titles in English.
 - If the user provides a topic or keyword, suggest creative, engaging variations and angles around that theme.
-- If the user provides no topic or a general phrase, suggest top-trending Mount Ijen expedition topics (hiking guides, blue fire safety, travel from Bali/Surabaya, packing lists, best season, etc.).
+- If the user provides no topic or a general phrase, suggest top Mount Bromo expedition topics (sunrise viewpoint guides, 4WD jeep itineraries, Surabaya/Malang transit, highland packing lists, best season, etc.).
 - Titles should be clear, enticing, and professional. Avoid clickbait.`;
         userPrompt = topic.trim()
           ? `User seed topic/keyword: "${topic.trim()}". Suggest 5 to 6 specific, captivating article topic titles in English expanding or refining this topic.`
-          : `Suggest 5 to 6 popular, highly engaging article topic titles in English for an expedition tour blog about Mount Ijen (Kawah Ijen Volcano).`;
+          : `Suggest 5 to 6 popular, highly engaging article topic titles in English for an expedition tour blog about Mount Bromo & the Tengger Caldera.`;
         break;
 
       case "categories":
-        instruction = `You are a content organizer for Ijen Tour.
+        instruction = `You are a content organizer for Mount Bromo Trip.
 The blog has standard primary categories: ${SYSTEM_CATEGORIES.join(", ")}.
-Based on the article topic and focus, suggest 4 to 5 most relevant categories in English.
-Strictly prioritize matching one or more of the existing categories (${SYSTEM_CATEGORIES.join(", ")}) or highly relevant travel niche categories (e.g. "Safety", "Transportation", "Photography").`;
-        userPrompt = `Topic: "${topic || "Mount Ijen Tour"}"
+Based on the article topic and focus, suggest 4 to 5 most relevant categories in English.`;
+        userPrompt = `Topic: "${topic || "Mount Bromo Tour"}"
 ${focus ? `Focus/Angle: "${focus}"` : ""}
 Suggest 4 to 5 relevant category names for this blog article.`;
         break;
 
       case "focus":
-        instruction = `You are a travel content planner for Ijen Tour.
+        instruction = `You are a travel content planner for Mount Bromo Trip.
 Suggest 4 to 5 clear, actionable angles / focal points for the given article topic in English.
 Examples of angles:
-- For first-time international travelers who have never hiked a volcano
-- Focus on the best timing and vantage points to view the Blue Fire
-- Safety-first guide on gas masks and mitigating sulfur smoke exposure
-- Transit logistics and ferry crossing guide from Bali to Banyuwangi
-- Night photography and sunrise capture tips at the crater rim`;
-        userPrompt = `Topic: "${topic || "Mount Ijen Expedition"}"
+- For first-time international travelers planning a Mount Bromo sunrise tour
+- Choosing between Mount Penanjakan, King Kong Hill, and Seruni Point viewpoints
+- Highland cold preparation and dust protection in the Sea of Sand
+- Transit guide from Surabaya Airport or Malang City to Cemoro Lawang
+- Sunrise photography and 4WD jeep route planning across Savanna Teletubbies`;
+        userPrompt = `Topic: "${topic || "Mount Bromo Expedition"}"
 ${category ? `Category: "${category}"` : ""}
 Suggest 4 to 5 distinct article focus angles in English (concise 1-sentence options).`;
         break;
 
       case "audiences":
-        instruction = `You are an audience targeting specialist for Ijen Tour.
+        instruction = `You are an audience targeting specialist for Mount Bromo Trip.
 Suggest 4 to 6 relevant target audience segments for this travel article in English.
-Examples: International Travelers, First-Time Visitors, Beginner Hikers, Adventure Seekers, Solo Travelers, Photography Enthusiasts, Backpackers, Family Travelers, Couples.`;
-        userPrompt = `Topic: "${topic || "Mount Ijen Volcano Tour"}"
+Examples: International Travelers, First-Time Visitors, Adventure Seekers, Solo Travelers, Photography Enthusiasts, Backpackers, Family Travelers, Couples.`;
+        userPrompt = `Topic: "${topic || "Mount Bromo Sunrise Tour"}"
 ${focus ? `Focus: "${focus}"` : ""}
 ${category ? `Category: "${category}"` : ""}
 Suggest 5 to 6 target audiences most interested in this article.`;
         break;
 
       case "purposes":
-        instruction = `You are a content strategist for Ijen Tour.
+        instruction = `You are a content strategist for Mount Bromo Trip.
 Suggest 4 to 5 clear article purposes/goals suitable for the article topic and focus in English.
-Examples: Travel Guide, Safety Guide, How-To Guide, Packing & Gear Guide, Transportation Guide, Destination Overview, Booking-Oriented Conversion.`;
-        userPrompt = `Topic: "${topic || "Mount Ijen Volcano Tour"}"
+Examples: Travel Guide, Sunrise Viewpoint Guide, Packing & Gear Guide, Transportation Guide, Destination Overview, Cultural Story.`;
+        userPrompt = `Topic: "${topic || "Mount Bromo Sunrise Tour"}"
 ${focus ? `Focus: "${focus}"` : ""}
 Suggest 4 to 5 specific article purposes/types.`;
         break;
 
       case "primaryKeywords":
-        instruction = `You are an SEO specialist for Ijen Tour.
-Suggest 4 to 5 high-intent primary SEO keywords (search queries with strong search intent) for this travel article in English.
-Ensure keywords feel organic and directly match how real travelers search on Google. No keyword stuffing.`;
-        userPrompt = `Topic: "${topic || "Mount Ijen"}"
+        instruction = `You are a travel content specialist for Mount Bromo Trip.
+Suggest 4 to 5 natural primary search topics/phrases for this travel article in English.`;
+        userPrompt = `Topic: "${topic || "Mount Bromo"}"
 ${focus ? `Focus: "${focus}"` : ""}
 ${category ? `Category: "${category}"` : ""}
 ${audienceStr ? `Audience: "${audienceStr}"` : ""}
 ${purpose ? `Purpose: "${purpose}"` : ""}
-Suggest 4 to 5 high-value primary SEO keywords.`;
+Suggest 4 to 5 clear primary phrases.`;
         break;
 
       case "secondaryKeywords":
-        instruction = `You are an SEO specialist for Ijen Tour.
-Suggest 6 to 8 secondary/LSI keywords and semantic tags for this article topic in English.
-These should support the primary keyword naturally (e.g. landmarks, equipment, locations, related terms).`;
-        userPrompt = `Topic: "${topic || "Mount Ijen"}"
-${primaryKeyword ? `Primary Keyword: "${primaryKeyword}"` : ""}
+        instruction = `You are a travel content specialist for Mount Bromo Trip.
+Suggest 6 to 8 supporting phrases and semantic tags for this article topic in English.`;
+        userPrompt = `Topic: "${topic || "Mount Bromo"}"
+${primaryKeyword ? `Primary Phrase: "${primaryKeyword}"` : ""}
 ${focus ? `Focus: "${focus}"` : ""}
 ${category ? `Category: "${category}"` : ""}
-Suggest 6 to 8 secondary keywords and LSI phrases.`;
+Suggest 6 to 8 supporting phrases and tags.`;
         break;
 
       default:

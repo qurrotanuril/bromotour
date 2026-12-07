@@ -51,6 +51,7 @@ export const WhatsAppTemplates = {
 };
 
 export interface TourBookingInquiryData {
+  bookingCode?: string;
   fullName: string;
   nationality: string;
   email: string;
@@ -59,14 +60,23 @@ export interface TourBookingInquiryData {
   tourDate: string;
   participants: number | string;
   pickupLocation: string;
+  estimatedTotal?: string;
+  addonsSummary?: string;
   specialRequests?: string;
 }
 
 export function createTourBookingWhatsAppMessage(data: TourBookingInquiryData): string {
   const parts = [
     `*MOUNT BROMO TRIP — RESERVATION INQUIRY*`,
-    `Hello Mount Bromo Trip team, I would like to reserve a tour with the following details:`,
+    `Hello Mount Bromo Trip team, I would like to confirm my tour reservation with the following details:`,
     ``,
+  ];
+
+  if (data.bookingCode) {
+    parts.push(`• *Booking Code*: ${data.bookingCode}`);
+  }
+
+  parts.push(
     `• *Full Name*: ${data.fullName.trim()}`,
     `• *Nationality*: ${data.nationality.trim()}`,
     `• *Email Address*: ${data.email.trim()}`,
@@ -75,13 +85,21 @@ export function createTourBookingWhatsAppMessage(data: TourBookingInquiryData): 
     `• *Tour Package*: ${data.packageName}`,
     `• *Departure Date*: ${data.tourDate}`,
     `• *Travelers*: ${data.participants} Guest(s)`,
-    `• *Pickup Location*: ${data.pickupLocation.trim()}`,
-  ];
+    `• *Pickup Location*: ${data.pickupLocation.trim()}`
+  );
+
+  if (data.addonsSummary && data.addonsSummary.trim()) {
+    parts.push(`• *Selected Add-ons*: ${data.addonsSummary.trim()}`);
+  }
+
+  if (data.estimatedTotal && data.estimatedTotal.trim()) {
+    parts.push(`• *Estimated Total*: ${data.estimatedTotal.trim()}`);
+  }
 
   if (data.specialRequests && data.specialRequests.trim()) {
     parts.push(``, `• *Special Requests*:`, `${data.specialRequests.trim()}`);
   }
 
-  parts.push(``, `Please confirm availability and send the next booking steps. Thank you!`);
+  parts.push(``, `Please confirm 4WD jeep availability and share the next booking steps. Thank you!`);
   return parts.join("\n");
 }

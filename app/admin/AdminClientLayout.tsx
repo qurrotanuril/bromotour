@@ -23,11 +23,13 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   ShieldCheck,
+  Settings2,
 } from "lucide-react";
 import ThemeToggle from "@/app/component/ui/themeToggle";
 
 interface SidebarGroup {
   group: string;
+  superAdminOnly?: boolean;
   items: { label: string; href: string; icon: React.ComponentType<{ className?: string }> }[];
 }
 
@@ -63,9 +65,11 @@ const SIDEBAR_GROUPS: SidebarGroup[] = [
     ],
   },
   {
-    group: "ADMINISTRATION",
+    group: "SUPER ADMIN",
+    superAdminOnly: true,
     items: [
-      { label: "Admin Accounts", href: "/admin/users", icon: Users },
+      { label: "Staff & Roles", href: "/admin/users", icon: Users },
+      { label: "System & Security", href: "/admin/system", icon: Settings2 },
     ],
   },
 ];
@@ -82,6 +86,10 @@ export default function AdminClientLayout({ children }: { children: React.ReactN
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
   const isLoginPage = pathname === "/admin/login";
+  const isSuperAdmin = currentAdmin?.role === "SUPER_ADMIN";
+  const visibleSidebarGroups = SIDEBAR_GROUPS.filter(
+    (g) => !g.superAdminOnly || isSuperAdmin
+  );
 
   useEffect(() => {
     if (isLoginPage) return;
@@ -179,9 +187,13 @@ export default function AdminClientLayout({ children }: { children: React.ReactN
             <span className="font-heading text-base sm:text-lg font-extrabold tracking-tight text-secondary-950 dark:text-white truncate">
               Mount Bromo <span className="text-primary-500">Trip</span>
             </span>
-            <span className="hidden sm:inline-flex items-center gap-1 text-[10px] bg-primary-500/15 text-primary-700 dark:text-primary-400 font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider shrink-0 border border-primary-500/25">
+            <span className={`hidden sm:inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider shrink-0 border ${
+              isSuperAdmin
+                ? "bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30"
+                : "bg-primary-500/15 text-primary-700 dark:text-primary-400 border-primary-500/25"
+            }`}>
               <ShieldCheck className="w-3 h-3" />
-              Admin
+              {isSuperAdmin ? "Super Admin" : "Admin"}
             </span>
           </Link>
         </div>
@@ -282,7 +294,7 @@ export default function AdminClientLayout({ children }: { children: React.ReactN
           }`}
         >
           <div className="space-y-5 overflow-y-auto max-h-[calc(100vh-160px)] pr-1">
-            {SIDEBAR_GROUPS.map((group) => (
+            {visibleSidebarGroups.map((group) => (
               <div key={group.group}>
                 {!collapsed && (
                   <span className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-secondary-400 px-3 mb-2 block">
@@ -369,7 +381,7 @@ export default function AdminClientLayout({ children }: { children: React.ReactN
                 </div>
 
                 <div className="space-y-5">
-                  {SIDEBAR_GROUPS.map((group) => (
+                  {visibleSidebarGroups.map((group) => (
                     <div key={group.group}>
                       <span className="text-[10px] font-extrabold uppercase tracking-[0.18em] text-secondary-400 px-3 mb-1.5 block">
                         {group.group}

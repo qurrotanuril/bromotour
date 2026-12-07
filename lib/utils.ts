@@ -44,7 +44,7 @@ export function formatShortDate(date: Date | string, locale: string = "en-US"): 
 }
 
 /**
- * Generate unique booking code: IJN-YYYYMMDD-XXXX
+ * Generate unique booking code: BRM-YYYYMMDD-XXXX
  */
 export function generateBookingCode(): string {
   const date = new Date();
@@ -56,7 +56,7 @@ export function generateBookingCode(): string {
   for (let i = 0; i < 4; i++) {
     code += chars.charAt(Math.floor(Math.random() * chars.length));
   }
-  return `IJN-${y}${m}${d}-${code}`;
+  return `BRM-${y}${m}${d}-${code}`;
 }
 
 /**

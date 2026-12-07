@@ -83,10 +83,9 @@ function CustomPackageBuilderContent() {
   });
   const [numParticipants, setNumParticipants] = useState<number>(2);
   const [selectedDurationId, setSelectedDurationId] = useState<string>("1d");
-  const [selectedTransportId, setSelectedTransportId] = useState<string>("mpv");
+  const [selectedTransportId, setSelectedTransportId] = useState<string>("jeep");
   const [selectedGuideId, setSelectedGuideId] = useState<string>("certified-guide");
   const [selectedAddonIds, setSelectedAddonIds] = useState<string[]>([
-    "gasmask-headlamp",
     "thermal-jacket",
   ]);
   const [specialRequests, setSpecialRequests] = useState<string>("");
@@ -96,7 +95,7 @@ function CustomPackageBuilderContent() {
   const [whatsappNumber, setWhatsappNumber] = useState<string>("");
   const [email, setEmail] = useState<string>("");
   const [nationality, setNationality] = useState<string>("Indonesia");
-  const [pickupLocation, setPickupLocation] = useState<string>("Hotel in Banyuwangi Area");
+  const [pickupLocation, setPickupLocation] = useState<string>("Hotel in Malang / Surabaya Area");
 
   // Submission State
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -126,12 +125,12 @@ function CustomPackageBuilderContent() {
               DEFAULT_DESTINATION_TICKET_PRICE,
           }));
           setDestinations(mapped);
-          // Default select Mount Ijen if available
-          const ijen = mapped.find(
-            (d) => d.slug?.includes("ijen") || d.name.toLowerCase().includes("ijen")
+          // Default select Mount Bromo viewpoint if available
+          const bromo = mapped.find(
+            (d) => d.slug?.includes("bromo") || d.name.toLowerCase().includes("bromo")
           );
-          if (ijen) {
-            setSelectedDestIds([ijen.id]);
+          if (bromo) {
+            setSelectedDestIds([bromo.id]);
           } else if (mapped[0]) {
             setSelectedDestIds([mapped[0].id]);
           }
@@ -1198,7 +1197,7 @@ function CustomPackageBuilderContent() {
               {/* Pickup Location */}
               <div>
                 <label className="block text-xs font-black uppercase tracking-wider text-secondary-950 mb-1.5">
-                  Pickup Location in Banyuwangi / East Java <span className="text-red-500">*</span>
+                  Pickup Location in East Java (Malang / Surabaya / Probolinggo) <span className="text-red-500">*</span>
                 </label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-red-500">
@@ -1376,7 +1375,7 @@ function CustomPackageBuilderContent() {
             <div className="pt-2 max-w-md mx-auto flex flex-col sm:flex-row gap-3 justify-center">
               <a
                 href={getWhatsAppLink(
-                  `Hello Ijen Tour! I just submitted a custom tour request with code: *${submittedBooking.bookingCode}* for ${submittedBooking.customerName}. Looking forward to discussing the final itinerary!`
+                  `Hello Mount Bromo Trip! I just submitted a custom tour request with code: *${submittedBooking.bookingCode}* for ${submittedBooking.customerName}. Looking forward to discussing the final itinerary!`
                 )}
                 target="_blank"
                 rel="noopener noreferrer"

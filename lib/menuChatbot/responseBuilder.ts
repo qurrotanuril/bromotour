@@ -57,9 +57,9 @@ function navWhatsApp(message?: string): NavigationButton {
 export function buildMainMenuResponse(): MenuChatbotResponse {
   return {
     screen: "MAIN_MENU",
-    title: "🌋 Welcome to Ijen Tour",
+    title: "🌋 Welcome to Mount Bromo Trip",
     subtitle:
-      "Discover the mystical Blue Fire & East Java Wonders. How can we help you today?",
+      "Discover golden sunrises, 4WD Land Cruiser adventures across the Sea of Sand & East Java wonders. How can we help you today?",
     menuItems: MAIN_MENU_ITEMS,
     navigation: [],
   };
@@ -375,7 +375,7 @@ export async function buildItemDetailResponse(
     }
 
     const inquiryLink = getWhatsAppLink(
-      `Hello Ijen Tour! I am interested in visiting ${dest.name}. Could you please share tour options and availability?`
+      `Hello Mount Bromo Trip team! I am interested in visiting ${dest.name}. Could you please share tour options and availability?`
     );
 
     let answerText = "";
@@ -399,9 +399,9 @@ export async function buildItemDetailResponse(
         "",
         `• Region: East Java, Indonesia`,
         dest.tag ? `• Classification: ${dest.tag}` : null,
-        `• Gateway: Banyuwangi City / Blimbingsari Airport (BWX) / Ketapang Ferry Port`,
+        `• Gateway: Surabaya (SUB Airport / Gubeng Station), Malang, or Probolinggo / Cemoro Lawang`,
         "",
-        `We provide full private transportation and pickup from hotels, airports, and train stations directly to ${dest.name}.`,
+        `We provide full private transportation and 4WD jeep coordination directly to ${dest.name}.`,
       ]
         .filter(Boolean)
         .join("\n");
@@ -569,7 +569,7 @@ export async function buildFaqAnswerResponse(
       `📧 Email: ${OFFICIAL_EMAIL}`,
       `⏰ Operating Hours: ${COMPANY_INFO.operatingHours}`,
       "",
-      `Our operational basecamp is located right in Banyuwangi, East Java, ensuring fast support and direct coordination for your Ijen expedition.`,
+      `Our operational basecamp is located in Cemoro Lawang, Probolinggo, East Java, ensuring fast support and direct 4WD jeep coordination for your Mount Bromo expedition.`,
     ];
     return {
       screen: "ANSWER",
@@ -621,19 +621,19 @@ export function buildWhatsAppResponse(
   const topic =
     context?.selectedPackageTitle ??
     context?.selectedDestinationName ??
-    (subAction ? subAction.replace(/_/g, " ") : "Tour Information");
+    (subAction ? subAction.replace(/_/g, " ") : "Mount Bromo Tour Information");
 
   let message: string;
   if (subAction === "booking_inquiry") {
-    message = `Hello Ijen Tour! I would like to inquire about booking availability and reservations. Could you please assist me?`;
+    message = `Hello Mount Bromo Trip team! I would like to inquire about 4WD jeep availability and tour reservations. Could you please assist me?`;
   } else if (subAction === "custom_trip") {
-    message = `Hello Ijen Tour! I would like to inquire about a custom private tour package for my group. Could you please assist me?`;
+    message = `Hello Mount Bromo Trip team! I would like to inquire about a custom private Mount Bromo tour for my group. Could you please assist me?`;
   } else if (subAction === "emergency") {
-    message = `🆘 EMERGENCY: I need immediate assistance regarding my tour. Please contact me as soon as possible.`;
+    message = `🆘 URGENT: I need immediate assistance regarding my Mount Bromo tour. Please contact me as soon as possible.`;
   } else if (subAction === "complaint") {
-    message = `Hello Ijen Tour Team, I would like to share feedback regarding my tour experience.`;
+    message = `Hello Mount Bromo Trip Team, I would like to share feedback regarding my tour experience.`;
   } else {
-    message = `Hello Ijen Tour! I have some questions regarding ${topic}. Could you please assist me?`;
+    message = `Hello Mount Bromo Trip team! I have some questions regarding ${topic}. Could you please assist me?`;
   }
 
   const whatsappLink = getWhatsAppLink(message);
@@ -780,55 +780,47 @@ function deriveKeywordsFromSubAction(
   // Domain-specific synonyms for accurate FAQ matching
   const synonymMap: Record<string, string[]> = {
     // Destinations
-    destination_overview: ["ijen", "crater", "overview", "attraction", "destination"],
-    destination_activities: ["activity", "trekking", "blue fire", "hiking", "photography"],
-    destination_access: ["access", "location", "reach", "how to get", "route", "airport"],
+    destination_overview: ["bromo", "tengger", "caldera", "penanjakan", "overview", "destination"],
+    destination_activities: ["activity", "jeep", "sunrise", "hiking", "crater", "photography"],
+    destination_access: ["access", "location", "reach", "surabaya", "malang", "probolinggo", "airport"],
 
     // Packages
-    tour_itinerary: ["itinerary", "schedule", "timeline", "midnight", "program"],
-    whats_included: ["included", "include", "package", "facility", "facilities"],
+    tour_itinerary: ["itinerary", "schedule", "timeline", "sunrise", "midnight", "program"],
+    whats_included: ["included", "include", "package", "jeep", "ticket", "facilities"],
     tour_duration: ["duration", "how long", "hours", "days", "time"],
 
     // Prices & Payment
     tour_prices: ["price", "cost", "rate", "fee", "package price"],
-    additional_fees: ["fee", "additional", "extra", "rental", "surcharge", "certificate"],
-    payment_methods: ["payment", "pay", "bank transfer", "wise", "credit card", "paypal"],
+    additional_fees: ["fee", "additional", "extra", "horse", "jacket", "upgrade"],
+    payment_methods: ["payment", "pay", "bank transfer", "whatsapp", "deposit"],
     deposit_info: ["deposit", "down payment", "dp", "advance", "booking fee"],
-    payment_policies: ["policy", "payment", "currency", "terms", "receipt"],
 
     // Booking
     how_to_book: ["book", "reserve", "order", "reservation", "how to book"],
-    booking_requirements: ["requirement", "id", "passport", "health", "medical", "certificate"],
+    booking_requirements: ["requirement", "id", "passport", "guest", "name"],
     group_booking: ["group", "discount", "family", "corporate", "pax"],
-    cancellation_policy: ["cancel", "cancellation", "refund", "refund policy"],
-    rescheduling_policy: ["reschedule", "change date", "date change", "postpone"],
-    departure_schedules: ["schedule", "departure", "date", "calendar", "availability"],
+    cancellation_policy: ["cancel", "cancellation", "reschedule", "refund", "policy"],
 
-    // Transport & Accommodation
-    transport_services: ["transport", "car", "driver", "vehicle", "van", "jeep", "4wd"],
-    hotel_pickup: ["hotel", "pick up", "pickup", "ketapang", "banyuwangi", "area"],
-    meeting_point: ["meeting", "trailhead", "start point", "paltuding", "basecamp"],
-    accommodation_info: ["accommodation", "hotel", "homestay", "resort", "lodging", "stay"],
-    station_pickup: ["airport", "station", "train", "bwx", "karangasem", "blimbingsari"],
+    // Transport & Access
+    transport_services: ["transport", "car", "driver", "jeep", "4wd", "land cruiser"],
+    hotel_pickup: ["hotel", "pick up", "pickup", "surabaya", "malang", "probolinggo"],
+    station_pickup: ["airport", "station", "train", "sub", "juanda", "gubeng"],
 
     // Safety & Preparation
-    travel_preparation: ["prepare", "preparation", "ready", "fitness", "physical"],
-    recommended_equipment: ["equipment", "gear", "headlamp", "pole", "shoes", "flashlight"],
+    travel_preparation: ["prepare", "preparation", "ready", "stairs", "altitude"],
+    recommended_equipment: ["equipment", "gear", "headlamp", "mask", "shoes", "dust"],
     clothing_recommendations: ["clothing", "clothes", "jacket", "warm", "cold", "temperature"],
-    gas_mask_equipment: ["gas mask", "mask", "respirator", "sulfur", "safety gear", "smoke"],
-    restrictions: ["age", "restriction", "pregnant", "children", "elderly", "asthma", "heart"],
+    restrictions: ["age", "children", "elderly", "health", "dust"],
 
     // Weather & Conditions
-    trail_conditions: ["trail", "condition", "weather", "rain", "path", "crater"],
-    blue_fire_visibility: ["blue fire", "visibility", "night", "fire", "crater lake"],
-    best_season: ["season", "best time", "month", "weather", "dry season", "when to visit"],
-    volcanic_alert: ["volcanic", "alert", "status", "pvmbg", "crater", "closed", "activity"],
+    trail_conditions: ["trail", "condition", "weather", "rain", "sea of sand", "crater"],
+    best_season: ["season", "best time", "month", "weather", "dry season", "sunrise"],
+    volcanic_alert: ["volcanic", "status", "national park", "tengger", "safety"],
 
-    // About Ijen Tour
-    who_we_are: ["about", "company", "team", "ijen tour", "profile"],
-    our_services: ["service", "services", "tour operator", "trips"],
-    why_choose_us: ["choose", "best", "why", "advantage", "licensed"],
-    company_location: ["location", "address", "office", "where", "licin"],
+    // About Mount Bromo Trip
+    who_we_are: ["about", "company", "team", "mount bromo", "tengger"],
+    why_choose_us: ["choose", "best", "why", "advantage", "licensed", "4wd"],
+    company_location: ["location", "address", "cemoro lawang", "probolinggo"],
     contact_info: ["contact", "phone", "email", "whatsapp", "call"],
   };
 

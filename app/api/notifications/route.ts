@@ -77,23 +77,31 @@ export async function PUT(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const { title, description, link = "/admin/notifications", type = "booking" } = await request.json();
+    const admin = await requireAdmin(request);
+    if (!admin) {
+      return NextResponse.json(
+        { error: "Unauthorized. Please login as an administrator." },
+        { status: 401 }
+      );
+    }
+
+    const { title, description, link = "/admin/notifications", type = "system" } = await request.json();
     if (!title || !description) {
       return NextResponse.json({ error: "Notification title and description are required." }, { status: 400 });
     }
 
     const notif = await prisma.notification.create({
       data: {
-        title,
-        description,
-        link,
-        type,
+        title: String(title).trim(),
+        description: String(description).trim(),
+        link: String(link),
+        type: String(type),
         unread: true,
       },
     });
 
     return NextResponse.json({ success: true, notification: notif });
-  } catch (error: any) {
+  } catch (error) {
     console.error("POST /api/notifications error:", error);
     return NextResponse.json({ error: "Failed to create notification." }, { status: 500 });
   }

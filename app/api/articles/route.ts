@@ -44,8 +44,8 @@ export async function POST(request: Request) {
       category = "Guides",
       excerpt = "",
       content = "",
-      image = "/images/pkg-bluefire.png",
-      author = "Ijen Expedition Team",
+      image = "/images/bromo/bromo-penanjakan.jpg",
+      author = "Mount Bromo Editorial Team",
       readTime = "5 min read",
       isFeatured = false,
     } = body;

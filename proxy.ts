@@ -2,10 +2,21 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { jwtVerify } from "jose";
 
-const JWT_SECRET_STRING =
-  process.env.JWT_SECRET || "bromotour-dev-jwt-secret-change-in-production";
-const JWT_SECRET = new TextEncoder().encode(JWT_SECRET_STRING);
+const DEV_FALLBACK_JWT_SECRET = "bromotour-dev-only-jwt-secret";
 const COOKIE_NAME = "admin_token";
+
+const SUPER_ADMIN_PATHS = ["/admin/users", "/admin/system"];
+
+function getProxyJwtSecret(): Uint8Array | null {
+  const secret = process.env.JWT_SECRET;
+  if (!secret || secret.trim().length < 16) {
+    if (process.env.NODE_ENV === "production") {
+      return null;
+    }
+    return new TextEncoder().encode(secret || DEV_FALLBACK_JWT_SECRET);
+  }
+  return new TextEncoder().encode(secret);
+}
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -16,37 +27,45 @@ export async function proxy(request: NextRequest) {
   }
 
   const token = request.cookies.get(COOKIE_NAME)?.value;
+  const secret = getProxyJwtSecret();
 
-  let isValidAdmin = false;
-  if (token) {
+  let staffRole: "ADMIN" | "SUPER_ADMIN" | null = null;
+  if (token && secret) {
     try {
-      const { payload } = await jwtVerify(token, JWT_SECRET);
-      if (payload && payload.role === "ADMIN") {
-        isValidAdmin = true;
+      const { payload } = await jwtVerify(token, secret);
+      if (payload && (payload.role === "ADMIN" || payload.role === "SUPER_ADMIN")) {
+        staffRole = payload.role;
       }
     } catch {
-      isValidAdmin = false;
+      staffRole = null;
     }
   }
 
   // 1. If user is trying to view the login page
   if (pathname === "/admin/login") {
-    if (isValidAdmin) {
-      // Already authenticated, send to dashboard
+    if (staffRole) {
       const dashboardUrl = new URL("/admin/dashboard", request.url);
       return NextResponse.redirect(dashboardUrl);
     }
-    // Allow unauthenticated admin to access login page
     return NextResponse.next();
   }
 
-  // 2. For all other /admin routes, enforce valid admin token
-  if (!isValidAdmin) {
+  // 2. For all other /admin routes, enforce valid staff token
+  if (!staffRole) {
     const loginUrl = new URL("/admin/login", request.url);
     if (pathname !== "/admin") {
       loginUrl.searchParams.set("from", pathname);
     }
     return NextResponse.redirect(loginUrl);
+  }
+
+  // 3. Enforce SUPER_ADMIN-only routes
+  const requiresSuperAdmin = SUPER_ADMIN_PATHS.some(
+    (p) => pathname === p || pathname.startsWith(`${p}/`)
+  );
+  if (requiresSuperAdmin && staffRole !== "SUPER_ADMIN") {
+    const dashboardUrl = new URL("/admin/dashboard", request.url);
+    return NextResponse.redirect(dashboardUrl);
   }
 
   return NextResponse.next();

@@ -19,6 +19,7 @@ export default function AdminBookingsPage() {
   // Modal Editing States
   const [editFinalPrice, setEditFinalPrice] = useState<string>("");
   const [editAdminNotes, setEditAdminNotes] = useState<string>("");
+  const [editPaymentStatus, setEditPaymentStatus] = useState<string>("PENDING");
   const [isUpdating, setIsUpdating] = useState<boolean>(false);
 
   const loadBookings = () => {
@@ -46,6 +47,7 @@ export default function AdminBookingsPage() {
           : String(selectedBooking.totalPrice || selectedBooking.estimatedPrice || "")
       );
       setEditAdminNotes(selectedBooking.adminNotes || "");
+      setEditPaymentStatus(selectedBooking.paymentStatus || "PENDING");
     }
   }, [selectedBooking]);
 
@@ -79,6 +81,7 @@ export default function AdminBookingsPage() {
       const payload: any = {
         finalPrice: Number(editFinalPrice) || selectedBooking.totalPrice,
         adminNotes: editAdminNotes.trim(),
+        paymentStatus: editPaymentStatus,
       };
       if (newStatus) {
         payload.status = newStatus;
@@ -173,11 +176,10 @@ export default function AdminBookingsPage() {
               <button
                 key={tab.val}
                 onClick={() => setStatusFilter(tab.val)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-                  statusFilter === tab.val
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${statusFilter === tab.val
                     ? "bg-secondary-950 text-white shadow-2xs"
                     : "bg-secondary-50 text-secondary-700 hover:bg-secondary-100"
-                }`}
+                  }`}
               >
                 {tab.label}
               </button>
@@ -196,11 +198,10 @@ export default function AdminBookingsPage() {
               <button
                 key={tab.val}
                 onClick={() => setTypeFilter(tab.val)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${
-                  typeFilter === tab.val
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer ${typeFilter === tab.val
                     ? "bg-purple-950 text-white shadow-2xs"
                     : "bg-purple-50 text-purple-700 hover:bg-purple-100"
-                }`}
+                  }`}
               >
                 {tab.label}
               </button>
@@ -306,15 +307,14 @@ export default function AdminBookingsPage() {
                       </td>
                       <td className="py-4 px-6">
                         <span
-                          className={`inline-block px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${
-                            b.status === "CONFIRMED"
+                          className={`inline-block px-2.5 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${b.status === "CONFIRMED"
                               ? "bg-emerald-100 text-emerald-800"
                               : b.status === "COMPLETED"
-                              ? "bg-blue-100 text-blue-800"
-                              : b.status === "CANCELLED"
-                              ? "bg-red-100 text-red-800"
-                              : "bg-amber-100 text-amber-800"
-                          }`}
+                                ? "bg-blue-100 text-blue-800"
+                                : b.status === "CANCELLED"
+                                  ? "bg-red-100 text-red-800"
+                                  : "bg-amber-100 text-amber-800"
+                            }`}
                         >
                           {b.status}
                         </span>
@@ -385,7 +385,7 @@ export default function AdminBookingsPage() {
               typeof selectedBooking.customDetails === "string"
                 ? JSON.parse(selectedBooking.customDetails)
                 : selectedBooking.customDetails;
-          } catch {}
+          } catch { }
         }
 
         return (
@@ -560,6 +560,22 @@ export default function AdminBookingsPage() {
                     </div>
                   </div>
 
+                  {/* Payment Status */}
+                  <div className="space-y-1">
+                    <label className="text-[11px] font-bold text-secondary-800">
+                      Payment Status:
+                    </label>
+                    <select
+                      value={editPaymentStatus}
+                      onChange={(e) => setEditPaymentStatus(e.target.value)}
+                      className="w-full p-2.5 rounded-xl text-xs font-bold bg-white border border-secondary-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
+                    >
+                      <option value="PENDING">PENDING</option>
+                      <option value="PAID">PAID</option>
+                      <option value="REFUNDED">REFUNDED</option>
+                    </select>
+                  </div>
+
                   {/* Admin Notes */}
                   <div className="space-y-1">
                     <label className="text-[11px] font-bold text-secondary-800">
@@ -569,7 +585,7 @@ export default function AdminBookingsPage() {
                       rows={2}
                       value={editAdminNotes}
                       onChange={(e) => setEditAdminNotes(e.target.value)}
-                      placeholder="e.g. Verified with driver; pickup confirmed at Ketapang port."
+                      placeholder="e.g. Confirmed 4WD jeep & pickup at Malang hotel at 00:30 AM."
                       className="w-full p-2.5 rounded-xl text-xs bg-white border border-secondary-200 focus:outline-none focus:ring-2 focus:ring-primary-500"
                     />
                   </div>
@@ -582,7 +598,7 @@ export default function AdminBookingsPage() {
                       onClick={() => handleSavePriceAndNotes()}
                       className="grow py-2 px-3 rounded-xl bg-secondary-950 hover:bg-secondary-800 text-white font-bold text-xs transition cursor-pointer disabled:opacity-60"
                     >
-                      Save Price & Notes
+                      Save Price &amp; Notes
                     </button>
                     {selectedBooking.status === "PENDING" && (
                       <button
@@ -591,7 +607,7 @@ export default function AdminBookingsPage() {
                         onClick={() => handleSavePriceAndNotes("CONFIRMED")}
                         className="grow py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition cursor-pointer disabled:opacity-60"
                       >
-                        Approve & Confirm
+                        Approve &amp; Confirm
                       </button>
                     )}
                   </div>
@@ -601,14 +617,14 @@ export default function AdminBookingsPage() {
               {/* Modal Footer / WhatsApp Contact */}
               <div className="mt-4 pt-4 border-t border-secondary-100 flex justify-between items-center gap-2 shrink-0">
                 <span className="text-[10px] text-secondary-500">
-                  Status: <strong>{selectedBooking.status}</strong>
+                  Status: <strong>{selectedBooking.status}</strong> • Payment: <strong>{selectedBooking.paymentStatus || "PENDING"}</strong>
                 </span>
 
                 <a
                   href={`https://wa.me/${selectedBooking.whatsappNumber}?text=${encodeURIComponent(
                     isCustom
-                      ? `Hello ${selectedBooking.customerName}! We from Ijen Tour have reviewed your custom expedition request (${selectedBooking.bookingCode}). We would like to confirm your itinerary and the final price quote.`
-                      : `Hello ${selectedBooking.customerName}, we from Ijen Tour would like to confirm your booking schedule (${selectedBooking.bookingCode}).`
+                      ? `Hello ${selectedBooking.customerName}! We from Mount Bromo Trip have reviewed your custom expedition request (${selectedBooking.bookingCode}). Let's confirm your final itinerary and price quote.`
+                      : `Hello ${selectedBooking.customerName}, we from Mount Bromo Trip would like to confirm your 4WD jeep booking (${selectedBooking.bookingCode}).`
                   )}`}
                   target="_blank"
                   rel="noopener noreferrer"

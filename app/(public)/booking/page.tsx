@@ -37,7 +37,7 @@ export default function BookingLookupPage() {
   };
 
   return (
-    <div className="bg-secondary-50 text-secondary-950 min-h-screen pb-24">
+    <div className="bg-[#FCFAF6] dark:bg-[#17191C] text-secondary-950 dark:text-[#FCFAF6] min-h-screen pb-24">
       {/* HERO */}
       <section className="relative pt-32 pb-20 bg-[#17191C] flex items-center justify-center text-center">
         <div
@@ -59,9 +59,9 @@ export default function BookingLookupPage() {
 
       {/* SEARCH BOX */}
       <div className="max-w-2xl mx-auto px-4 -mt-8 relative z-20">
-        <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-xl border border-secondary-200">
+        <div className="bg-white dark:bg-[#22252A] rounded-3xl p-6 sm:p-8 shadow-xl border border-secondary-200 dark:border-[#32363E]">
           <form onSubmit={handleLookup} className="space-y-4">
-            <label className="block text-xs font-black text-secondary-950 uppercase tracking-wider">
+            <label className="block text-xs font-black text-secondary-950 dark:text-white uppercase tracking-wider">
               Enter Official Booking Code
             </label>
             <div className="flex flex-col sm:flex-row gap-3">
@@ -70,13 +70,13 @@ export default function BookingLookupPage() {
                 required
                 value={bookingCode}
                 onChange={(e) => setBookingCode(e.target.value.toUpperCase())}
-                placeholder="e.g. IJN-20260925-B101"
-                className="grow px-4 py-3 bg-secondary-50 border border-secondary-200 rounded-2xl text-sm font-mono font-bold uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-primary-500"
+                placeholder="e.g. BRM-20261201-A1B2 or legacy IJN-..."
+                className="grow px-4 py-3 bg-secondary-50 dark:bg-[#17191C] border border-secondary-200 dark:border-[#32363E] text-secondary-950 dark:text-white rounded-2xl text-sm font-mono font-bold uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-primary-500"
               />
               <button
                 type="submit"
                 disabled={loading}
-                className="px-6 py-3 bg-primary-500 hover:bg-primary-400 text-secondary-950 font-black text-sm rounded-2xl transition shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
+                className="px-6 py-3 bg-primary-500 hover:bg-primary-600 text-white font-black text-sm rounded-2xl transition shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
               >
                 <Search className="w-4 h-4" />
                 <span>{loading ? "Searching..." : "Track Booking"}</span>
@@ -84,28 +84,13 @@ export default function BookingLookupPage() {
             </div>
           </form>
 
-          {/* Quick Demo Codes */}
-          <div className="mt-6 pt-4 border-t border-secondary-100 flex flex-wrap items-center gap-2 text-xs">
-            <span className="text-secondary-500 font-medium">Sample Demo Codes:</span>
-            <button
-              type="button"
-              onClick={() => setBookingCode("IJN-20260925-B101")}
-              className="px-2.5 py-1 rounded-lg bg-secondary-100 hover:bg-primary-100 font-mono font-bold text-secondary-800 transition cursor-pointer"
-            >
-              IJN-20260925-B101
-            </button>
-            <button
-              type="button"
-              onClick={() => setBookingCode("IJN-20260925-C202")}
-              className="px-2.5 py-1 rounded-lg bg-secondary-100 hover:bg-primary-100 font-mono font-bold text-secondary-800 transition cursor-pointer"
-            >
-              IJN-20260925-C202
-            </button>
-          </div>
+          <p className="mt-4 pt-4 border-t border-secondary-100 dark:border-[#32363E] text-xs text-secondary-500 dark:text-secondary-400">
+            Supports both new <span className="font-mono font-bold text-primary-600 dark:text-primary-400">BRM-*</span> codes and historical <span className="font-mono font-bold">IJN-*</span> booking references.
+          </p>
 
           {error && (
-            <div className="mt-4 p-4 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2.5">
-              <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
+            <div className="mt-4 p-4 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs flex items-center gap-2.5">
+              <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{error}</span>
             </div>
           )}
@@ -118,20 +103,20 @@ export default function BookingLookupPage() {
       {/* NEW RESERVATION CTA WHEN NO SEARCH PERFORMED */}
       {!loading && !booking && (
         <div className="max-w-2xl mx-auto px-4 mt-8">
-          <div className="bg-white/80 backdrop-blur-sm rounded-3xl p-6 border border-secondary-200 text-center space-y-3">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-primary-600">
-              Don't Have a Reservation Yet?
+          <div className="bg-white/90 dark:bg-[#22252A] backdrop-blur-sm rounded-3xl p-6 border border-secondary-200 dark:border-[#32363E] text-center space-y-3">
+            <span className="text-[11px] font-bold uppercase tracking-wider text-primary-600 dark:text-primary-400">
+              Don&apos;t Have a Reservation Yet?
             </span>
-            <h2 className="text-lg font-black text-secondary-950">
-              Begin Your Adventure to the Blue Fire Today
+            <h2 className="text-lg font-black text-secondary-950 dark:text-white">
+              Begin Your Mount Bromo Sunrise Adventure Today
             </h2>
-            <p className="text-xs text-secondary-600 max-w-md mx-auto">
-              Choose from our midnight hiking adventures, private family tours, or Bali return overland packages.
+            <p className="text-xs text-secondary-600 dark:text-secondary-400 max-w-md mx-auto">
+              Choose from midnight 4WD sunrise expeditions, private family tours, or multi-day East Java overland journeys.
             </p>
             <div className="pt-2">
               <Link
                 href="/packages"
-                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-secondary-950 hover:bg-primary-500 hover:text-secondary-950 text-white font-bold text-xs transition shadow-sm"
+                className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full bg-primary-500 hover:bg-primary-600 text-white font-bold text-xs transition shadow-sm"
               >
                 <span>Explore Tour Packages Catalog</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -253,9 +238,9 @@ export default function BookingLookupPage() {
                 <p className="text-secondary-600">Participants: {booking.numParticipants} Person(s)</p>
               </div>
 
-              <div className="p-4 rounded-2xl bg-secondary-50 space-y-1">
-                <span className="text-secondary-500 block">Pickup Location:</span>
-                <p className="font-bold text-secondary-950 text-sm">{booking.pickupLocation || "Banyuwangi Area"}</p>
+              <div className="p-4 rounded-2xl bg-secondary-50 dark:bg-[#17191C] space-y-1">
+                <span className="text-secondary-500 dark:text-secondary-400 block">Pickup Location:</span>
+                <p className="font-bold text-secondary-950 dark:text-white text-sm">{booking.pickupLocation || "Malang / Surabaya Area"}</p>
               </div>
 
               <div className="p-4 rounded-2xl bg-secondary-50 space-y-1">
@@ -287,10 +272,10 @@ export default function BookingLookupPage() {
               </div>
             )}
 
-            <div className="pt-4 border-t border-secondary-100 flex flex-col sm:flex-row gap-3 justify-end">
+            <div className="pt-4 border-t border-secondary-100 dark:border-[#32363E] flex flex-col sm:flex-row gap-3 justify-end">
               <a
                 href={getWhatsAppLink(
-                  `Hello Ijen Tour Admin! I would like to inquire about my booking with code: *${booking.bookingCode}*. Thank you.`
+                  `Hello Mount Bromo Trip Admin! I would like to inquire about my booking with code: *${booking.bookingCode}*. Thank you.`
                 )}
                 target="_blank"
                 rel="noopener noreferrer"

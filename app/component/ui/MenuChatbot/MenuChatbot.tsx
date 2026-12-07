@@ -273,7 +273,7 @@ export default function MenuChatbot({ isOpen, onClose }: MenuChatbotProps) {
                   id="menu-chatbot-title"
                   className="font-black text-sm text-white tracking-tight flex items-center gap-1.5"
                 >
-                  <span>Ijen Tour Assistant</span>
+                  <span>Bromo Trip Assistant</span>
                   <span className="px-1.5 py-0.5 rounded-full text-[10px] bg-primary-500 text-secondary-950 font-black uppercase">
                     Official
                   </span>

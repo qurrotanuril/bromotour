@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { GoogleGenAI, Type } from "@google/genai";
+import { requireAdmin } from "@/lib/auth";
 
 export const runtime = "nodejs";
 
@@ -159,6 +160,14 @@ function parseGeminiError(err: any): ExtractedError {
 
 export async function POST(request: Request) {
   try {
+    const admin = await requireAdmin(request);
+    if (!admin) {
+      return NextResponse.json(
+        { success: false, error: "Unauthorized. Please sign in as an administrator." },
+        { status: 401 }
+      );
+    }
+
     // 1. Check API Key configuration
     const apiKey = process.env.GEMINI_API_KEY;
     if (!apiKey || apiKey.trim() === "") {
@@ -253,32 +262,29 @@ export async function POST(request: Request) {
     else if (articleLength === "Comprehensive" || articleLength === "1500 words") targetWordCount = "1500 words";
 
     // 4. Construct System Instruction & Prompt
-    const systemInstruction = `You are a senior travel content writer and SEO specialist for "Ijen Tour" (ijentour.com), the premier expedition and tour operator for Mount Ijen (Kawah Ijen Volcano) in Banyuwangi, East Java, Indonesia.
+    const systemInstruction = `You are a senior travel content writer and editorial strategist for "Mount Bromo Trip" (mountbromotrip.com), a premier expedition and 4WD jeep tour operator for Mount Bromo and the Tengger Caldera in East Java, Indonesia.
 
 Your writing standards:
-1. Tone & Persona: Natural, engaging, inspiring, and informative. The content must feel human-crafted by seasoned local expedition guides and travel writers, NEVER robotic or generic AI text.
+1. Tone & Persona: Natural, engaging, inspiring, and informative. The content must feel human-crafted by seasoned local Tenggerese expedition guides and travel writers, NEVER robotic or generic AI text.
 2. Tone of Voice & Style: Follow the requested style ("${writingStyle}").
 ${focus ? `3. Focal Angle: Strictly align the perspective with: "${focus}".` : ""}
 ${audienceStr ? `4. Target Audience: Tailor explanations, tips, and difficulty notes specifically for: "${audienceStr}".` : ""}
 ${purpose ? `5. Editorial Intent: Structure the flow to serve as a high-value "${purpose}".` : ""}
 6. Factual Accuracy & Integrity:
-   - ALWAYS adhere to authentic facts about Mount Ijen:
-     * Located on the border between Banyuwangi and Bondowoso regencies, East Java.
-     * World-famous for the electric Blue Fire (natural sulfuric gas combustion at high temperatures, visible only in complete darkness between ~02:00 AM and 04:30 AM before sunrise).
-     * World's largest highly acidic crater lake (pH < 0.5) with stunning turquoise water.
-     * Traditional sulfur miners who carry heavy sulfur slabs (70-90 kg) up the steep crater rim.
-     * Paltuding Base Camp is the starting point at ~1,850m elevation; the summit rim is at ~2,799m asl.
-     * Trekking distance is approx. 3 to 3.5 km with a steep gradient.
-     * Required safety equipment: professional certified gas mask (respirator with gas filters for toxic sulfur dioxide / SO2 vapors), headlamp, layered clothing (temperatures can drop to 8-12°C before dawn), and sturdy trekking boots.
-     * Accessible via Banyuwangi (train station / airport) or from Bali via Ketapang-Gilimanuk ferry.
-   - NEVER invent fictional prices, fake departure schedules, false regulations, or imaginary attractions. If pricing or park operating hours vary, mention that they follow official BKSDA park policies or suggest consulting Ijen Tour for the latest updates.
-   - Natural SEO Integration: ${primaryKeyword ? `Naturally incorporate the primary keyword "${primaryKeyword}" in the title, the introduction, and relevant subheadings.` : "Natural keyword integration."} No keyword stuffing.
+   - ALWAYS adhere to authentic facts about Mount Bromo & East Java:
+     * Located within Bromo Tengger Semeru National Park (connecting Probolinggo, Pasuruan, Malang, and Lumajang regencies in East Java).
+     * Famous for golden sunrises viewed from Mount Penanjakan (2,770m), King Kong Hill (Bukit Kedaluh), and Seruni Point overlooking Mount Bromo (2,329m), Mount Batok, and Mount Semeru.
+     * Iconic highlights include the 4WD Toyota Land Cruiser jeep ride across the Sea of Sand (Lautan Pasir), Whispering Sands, Savanna Teletubbies, Luhur Poten Hindu Temple, the 250-step climb to Bromo's active crater rim, and nearby Madakaripura Waterfall.
+     * Pre-dawn temperatures at sunrise viewpoints typically range between 4°C and 10°C; layered warm jackets, gloves, beanies, and dust masks/buffs are recommended.
+     * Accessible via Surabaya (Juanda Airport / Gubeng Station), Malang, or Probolinggo / Cemoro Lawang.
+   - NEVER invent fictional prices, fake departure schedules, false regulations, or imaginary attractions. Mention that park rules follow official Bromo Tengger Semeru National Park policies or suggest consulting Mount Bromo Trip for updates.
+   - Natural Keyword Integration: ${primaryKeyword ? `Naturally incorporate the primary keyword "${primaryKeyword}" in the title, introduction, and relevant subheadings.` : "Natural keyword integration."} No keyword stuffing.
 
 7. STRICT MARKDOWN FORMATTING RULES FOR "content":
    - STRICTLY PURE MARKDOWN ONLY. NEVER use raw HTML tags (NO <h2>, <p>, <ul>, <li>, <div>, <br>, etc.).
    - NEVER output a top-level H1 title (e.g., "# Title") inside "content" because the title is stored separately in the "title" field.
-   - Use "## " for main sections (e.g., "## Why Visit Mount Ijen?").
-   - Use "### " for subsections under main sections (e.g., "### 1. The Electric Blue Fire Phenomenon").
+   - Use "## " for main sections (e.g., "## Why Visit Mount Bromo?").
+   - Use "### " for subsections under main sections (e.g., "### 1. Choosing the Best Sunrise Viewpoint").
    - Do NOT turn every sentence into a heading; use headings thoughtfully for logical structure.
    - Separate every paragraph with a double newline (blank line between paragraphs).
    - Keep paragraphs relatively short (2-4 sentences) for pleasant reading on mobile screens.
@@ -302,7 +308,7 @@ ${purpose ? `5. Editorial Intent: Structure the flow to serve as a high-value "$
 9. Call-to-Action (CTA):
    - ${
      includeCta
-       ? `Include an organic, helpful Call-to-Action at the end of the conclusion in "content", inviting travelers to join an all-inclusive guided Ijen Tour expedition (with certified local guides, safety respirators, and roundtrip hotel transfers). Keep it tasteful and professional.`
+       ? `Include an organic, helpful Call-to-Action at the end of the conclusion in "content", inviting travelers to join a guided Mount Bromo Trip 4WD jeep expedition (with licensed local guides, National Park tickets, and private hotel transfers from Malang or Surabaya). Keep it tasteful and professional.`
        : `Do not include promotional sales pitches or commercial booking CTAs.`
    }
 10. Frequently Asked Questions (FAQ):
@@ -313,7 +319,7 @@ ${purpose ? `5. Editorial Intent: Structure the flow to serve as a high-value "$
    }
 `;
 
-    const userPrompt = `Generate a complete, high-ranking, engaging blog post about the following:
+    const userPrompt = `Generate a complete, engaging blog post about the following:
 Topic: "${trimmedTopic}"
 ${category ? `Category: "${category}"` : ""}
 ${focus ? `Focal Angle: "${focus}"` : ""}
@@ -324,14 +330,14 @@ Target Length: Approximately ${targetWordCount}
 ${primaryKeyword ? `Primary Keyword: "${primaryKeyword}"` : ""}
 ${secondaryKeywords && secondaryKeywords.length > 0 ? `Secondary Keywords: ${secondaryKeywords.join(", ")}` : ""}
 
-SEO Preferences:
-- SEO Title: ${seoOptions.generateTitle !== false ? "Yes" : "Standard"}
-- Meta Description: ${seoOptions.generateMetaDescription !== false ? "Yes (under 160 characters)" : "Brief summary"}
+Preferences:
+- Title: ${seoOptions.generateTitle !== false ? "Yes" : "Standard"}
+- Summary / Meta Description: ${seoOptions.generateMetaDescription !== false ? "Yes (under 160 characters)" : "Brief summary"}
 - Slug: ${seoOptions.generateSlug !== false ? "Yes (lowercase, hyphenated, clean URL)" : "Generated"}
 - Primary & Secondary Keywords: ${seoOptions.generateKeywords !== false ? "Yes" : "Basic"}
 - Relevant Tags: Yes
 - FAQ Section: ${seoOptions.generateFaq !== false ? "Yes (3-5 items in faq array only)" : "No"}
-- Include Ijen Tour Booking CTA: ${includeCta ? "Yes" : "No"}
+- Include Mount Bromo Trip Booking CTA: ${includeCta ? "Yes" : "No"}
 
 Write the entire article in high-quality, engaging English.
 Remember: "content" must be clean, structured PURE MARKDOWN without HTML and without repeating the H1 title.`;
@@ -349,7 +355,7 @@ Remember: "content" must be clean, structured PURE MARKDOWN without HTML and wit
         },
         slug: {
           type: Type.STRING,
-          description: "URL-safe lowercase hyphenated slug (e.g. best-time-to-visit-mount-ijen)",
+          description: "URL-safe lowercase hyphenated slug (e.g. best-time-to-visit-mount-bromo)",
         },
         category: {
           type: Type.STRING,
@@ -547,12 +553,12 @@ Remember: "content" must be clean, structured PURE MARKDOWN without HTML and wit
     }
 
     // 7. Sanitize and validate fields
-    const validCategories = ["Guide", "Tips & Tricks", "Ijen Geology & Nature", "Local Culture", "Culinary", "Destinations"];
+    const validCategories = ["Guides", "Tips & Tricks", "Volcano & Nature", "Local Culture", "Culinary", "Destinations", "Photography"];
     const resolvedCategory = (category && category.trim())
       ? category.trim()
       : validCategories.includes(parsedData.category)
       ? parsedData.category
-      : "Guide";
+      : "Guides";
 
     const cleanSlug = (parsedData.slug || parsedData.title || trimmedTopic)
       .toLowerCase()

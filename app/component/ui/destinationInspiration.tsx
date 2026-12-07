@@ -21,7 +21,7 @@ export default function DestinationInspiration() {
       .catch(() => {});
   }, []);
 
-  const visibleDestinations = destinations.slice(0, 7);
+  const visibleDestinations = destinations.slice(0, 6);
 
   return (
     <section className="py-20 lg:py-24 bg-[#FCFAF6] dark:bg-[#17191C]">
@@ -48,18 +48,15 @@ export default function DestinationInspiration() {
           </Link>
         </div>
 
-        {/* Varying Vertical & Editorial Photography Grid */}
+        {/* Balanced 12-Column Editorial Photography Grid (6 + 3 + 3 on Row 1, 4 + 4 + 4 on Row 2) */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-5">
           {visibleDestinations.map((dest, idx) => {
-            // Varying column spans & heights for editorial composition
             const layoutClass =
               idx === 0
-                ? 'lg:col-span-5 aspect-[4/5] sm:aspect-[4/5]'
+                ? 'sm:col-span-2 lg:col-span-6 h-[320px] sm:h-[360px] lg:h-[400px]'
                 : idx === 1 || idx === 2
-                ? 'lg:col-span-3 sm:aspect-[3/4] aspect-[4/5]'
-                : idx === 3
-                ? 'lg:col-span-4 aspect-[4/4]'
-                : 'lg:col-span-4 aspect-[4/4]';
+                ? 'lg:col-span-3 h-[300px] sm:h-[340px] lg:h-[400px]'
+                : 'lg:col-span-4 h-[290px] sm:h-[320px]';
 
             const slug = dest.slug || dest.id.replace('dest-', '');
 

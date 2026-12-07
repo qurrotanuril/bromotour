@@ -2,10 +2,23 @@
 
 import { create } from 'zustand';
 
+export interface BookingModalAddon {
+  id: string;
+  name: string;
+  price: number;
+}
+
 export interface BookingModalInitialData {
+  tripPackageId?: string;
   packageName?: string;
   tourDate?: string;
   participants?: number;
+  basePrice?: number;
+  addons?: BookingModalAddon[];
+  addonTotal?: number;
+  totalPrice?: number;
+  addonsSummary?: string;
+  estimatedTotal?: string;
   pickupLocation?: string;
   fullName?: string;
   nationality?: string;

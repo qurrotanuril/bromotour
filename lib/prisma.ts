@@ -1,9 +1,8 @@
 import "dotenv/config";
 import { PrismaClient } from "@prisma/client";
 
-// Cegah Prisma crash jika DATABASE_URL belum diisi di .env
 if (!process.env.DATABASE_URL) {
-  process.env.DATABASE_URL = "postgresql://postgres:postgres@localhost:5432/bromotour_dev?schema=public";
+  console.error("[Prisma] DATABASE_URL is not configured in the environment. Please check your .env file.");
 }
 
 const globalForPrisma = globalThis as unknown as {

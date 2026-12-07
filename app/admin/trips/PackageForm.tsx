@@ -106,27 +106,27 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
   const [autoSlug, setAutoSlug] = useState(mode === "create");
   const [category, setCategory] = useState(initialData?.category || "midnight");
   const [packageType, setPackageType] = useState(initialData?.packageType || "Open Trip");
-  const [duration, setDuration] = useState(initialData?.duration || "1 Hari (Midnight)");
+  const [duration, setDuration] = useState(initialData?.duration || "1 Day (Midnight Sunrise)");
   const [durationDays, setDurationDays] = useState<number>(initialData?.durationDays ?? 1);
   const [durationNights, setDurationNights] = useState<number>(initialData?.durationNights ?? 0);
   const [minParticipants, setMinParticipants] = useState<number>(initialData?.minParticipants ?? 1);
-  const [maxParticipants, setMaxParticipants] = useState<number>(initialData?.maxParticipants ?? 15);
-  const [difficulty, setDifficulty] = useState(initialData?.difficulty || "Sedang (Trekking 3 Km)");
-  const [altitude, setAltitude] = useState(initialData?.altitude || "2.769 mdpl");
-  const [meetingPoint, setMeetingPoint] = useState(initialData?.meetingPoint || "Banyuwangi (Hotel / Stasiun / Bandara)");
-  const [pickupArea, setPickupArea] = useState(initialData?.pickupArea || "Banyuwangi City Area & Surrounds");
-  const [departureTime, setDepartureTime] = useState(initialData?.departureTime || "00:00 - 00:30 WIB Dini Hari");
-  const [recommendedAge, setRecommendedAge] = useState(initialData?.recommendedAge || "7 - 65 Tahun");
+  const [maxParticipants, setMaxParticipants] = useState<number>(initialData?.maxParticipants ?? 12);
+  const [difficulty, setDifficulty] = useState(initialData?.difficulty || "Easy – Moderate (250 Crater Stairs)");
+  const [altitude, setAltitude] = useState(initialData?.altitude || "2,770m ASL");
+  const [meetingPoint, setMeetingPoint] = useState(initialData?.meetingPoint || "Malang / Surabaya / Probolinggo");
+  const [pickupArea, setPickupArea] = useState(initialData?.pickupArea || "Surabaya & Malang City Area");
+  const [departureTime, setDepartureTime] = useState(initialData?.departureTime || "00:00 – 00:30 AM");
+  const [recommendedAge, setRecommendedAge] = useState(initialData?.recommendedAge || "7 - 65 Years");
   const [shortDescription, setShortDescription] = useState(initialData?.shortDescription || "");
   const [description, setDescription] = useState(initialData?.description || "");
   const [safetyInfo, setSafetyInfo] = useState(initialData?.safetyInfo || "");
   const [importantNotes, setImportantNotes] = useState(initialData?.importantNotes || "");
 
   // Pricing
-  const [basePrice, setBasePrice] = useState<number>(initialData?.basePrice ?? 750000);
-  const [price, setPrice] = useState(initialData?.price || "Rp 750.000");
+  const [basePrice, setBasePrice] = useState<number>(initialData?.basePrice ?? 850000);
+  const [price, setPrice] = useState(initialData?.price || "IDR 850,000");
   const [currency, setCurrency] = useState(initialData?.currency || "IDR");
-  const [pricingUnit, setPricingUnit] = useState(initialData?.pricingUnit || "per orang");
+  const [pricingUnit, setPricingUnit] = useState(initialData?.pricingUnit || "per person");
   const [discountPrice, setDiscountPrice] = useState<string>(
     initialData?.discountPrice !== null && initialData?.discountPrice !== undefined
       ? String(initialData.discountPrice)
@@ -138,13 +138,13 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
   const [priceNotes, setPriceNotes] = useState(initialData?.priceNotes || "");
 
   // Media
-  const [coverImage, setCoverImage] = useState(initialData?.coverImage || initialData?.image || "/images/pkg-bluefire.png");
+  const [coverImage, setCoverImage] = useState(initialData?.coverImage || initialData?.image || "/images/bromo/bromo-hero-sunrise.jpg");
   const [galleryImages, setGalleryImages] = useState<string[]>(() => {
     if (Array.isArray(initialData?.gallery)) return initialData.gallery;
     if (Array.isArray(initialData?.galleryImages)) {
       return initialData.galleryImages.map((g: any) => (typeof g === "string" ? g : g?.url || ""));
     }
-    return ["/images/pkg-bluefire.png", "/images/the-best-view-of-kawah.webp", "/images/pkg-crater.png"];
+    return ["/images/bromo/bromo-hero-sunrise.jpg", "/images/bromo/bromo-jeep-adventure.jpg", "/images/bromo/bromo-sea-of-sand.jpg"];
   });
 
   // Itinerary
@@ -155,66 +155,55 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
     }
     return [
       {
-        day: "00:00 WIB",
-        startTime: "00:00",
-        endTime: "01:30",
-        title: "Penjemputan di Hotel / Stasiun",
-        desc: "Driver kami akan menjemput Anda di hotel atau stasiun area Banyuwangi dengan armada nyaman ber-AC.",
-        location: "Banyuwangi City Area",
-        note: "Harap bersiap 15 menit sebelum waktu penjemputan.",
+        day: "00:30 AM",
+        startTime: "00:30",
+        endTime: "02:30",
+        title: "Hotel / Station Pickup",
+        desc: "Private AC transfer from your hotel, airport, or train station in Surabaya or Malang toward Cemoro Lawang.",
+        location: "Surabaya / Malang Area",
+        note: "Please be ready 15 minutes prior to pickup.",
       },
       {
-        day: "01:30 WIB",
-        startTime: "01:30",
-        endTime: "02:00",
-        title: "Tiba di Basecamp Paltuding & Briefing",
-        desc: "Briefing keselamatan dari guide lokal, pembagian masker respirator gas belerang dan senter kepala.",
-        location: "Pos Paltuding",
-        note: "Cek kelengkapan masker dan headlamp.",
+        day: "03:00 AM",
+        startTime: "03:00",
+        endTime: "04:00",
+        title: "4WD Land Cruiser Ascent to Penanjakan",
+        desc: "Board your classic 4WD Land Cruiser jeep and ascend to Mount Penanjakan sunrise viewpoint.",
+        location: "Mount Penanjakan (2,770m)",
+        note: "Wear warm windbreaker layers and gloves.",
       },
       {
-        day: "02:00 WIB",
-        startTime: "02:00",
-        endTime: "03:45",
-        title: "Mulai Pendakian Jalur Kawah Ijen",
-        desc: "Trekking santai sejauh 3 km menuju bibir kawah di bawah keindahan langit malam bertabur bintang.",
-        location: "Jalur Trekking Ijen",
-        note: "Jalur awal menanjak, atur ritme langkah dengan santai.",
-      },
-      {
-        day: "03:45 WIB",
-        startTime: "03:45",
-        endTime: "05:15",
-        title: "Eksplorasi Fenomena Blue Fire",
-        desc: "Turun ke dasar kawah didampingi guide untuk mengagumi nyala api biru yang langka dan magis.",
-        location: "Dasar Kawah Ijen",
-        note: "Gunakan masker respirator dengan benar saat mendekati area solfatara.",
-      },
-      {
-        day: "05:15 WIB",
+        day: "05:15 AM",
         startTime: "05:15",
-        endTime: "07:00",
-        title: "Golden Sunrise & Danau Kawah Toska",
-        desc: "Menyaksikan matahari terbit yang menyinari danau asam terbesar di dunia.",
-        location: "Bibir Kawah Ijen",
-        note: "Spot foto terbaik bersama pemandu.",
+        endTime: "06:15",
+        title: "Golden Sunrise Over Tengger Caldera",
+        desc: "Watch first light illuminate Mount Bromo, Mount Batok, and distant Mount Semeru above the morning mist.",
+        location: "Penanjakan / King Kong Hill",
       },
       {
-        day: "07:00 WIB",
-        startTime: "07:00",
-        endTime: "08:30",
-        title: "Kembali ke Basecamp & Refreshment",
-        desc: "Perjalanan turun santai, rehat sejenak menikmati minuman hangat dan kudapan.",
-        location: "Pos Paltuding",
+        day: "06:30 AM",
+        startTime: "06:30",
+        endTime: "08:00",
+        title: "Sea of Sand & Crater Rim Ascent",
+        desc: "Cross the volcanic ash plain to Luhur Poten Temple and climb the 250 steps up to Bromo crater rim.",
+        location: "Mount Bromo Crater",
+        note: "Optional local horse rides available across the sand basin.",
       },
       {
-        day: "08:30 WIB",
+        day: "08:30 AM",
         startTime: "08:30",
-        endTime: "10:00",
-        title: "Transfer Kembali ke Penginapan / Stasiun",
-        desc: "Perjalanan pulang menuju hotel atau titik drop-off yang telah disepakati.",
-        location: "Banyuwangi",
-        note: "Tour selesai dengan sejuta kenangan indah.",
+        endTime: "09:30",
+        title: "Savanna Teletubbies & Whispering Sands",
+        desc: "Explore the lush emerald highland meadows and dramatic volcanic dunes before returning.",
+        location: "Savanna & Whispering Sands",
+      },
+      {
+        day: "10:00 AM",
+        startTime: "10:00",
+        endTime: "12:30",
+        title: "Return Transfer to Hotel / Drop-off",
+        desc: "Relax on the return drive to your hotel, airport, or station in Malang or Surabaya.",
+        location: "Malang / Surabaya",
       },
     ];
   });
@@ -228,13 +217,11 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
       );
     }
     return [
-      { item: "Transportasi AC PP dari Hotel/Stasiun Banyuwangi" },
-      { item: "Tiket Masuk Resmi BKSDA / Kawah Ijen & Asuransi Pengunjung" },
-      { item: "Pemandu Lokal Berlisensi (Former Sulfur Miner)" },
-      { item: "Masker Gas Respirator Medis Standar Belerang" },
-      { item: "Headlamp / Senter Kepala Penerangan" },
-      { item: "Air Mineral & Snack Hangat" },
-      { item: "P3K Dasar Standar Gunung" },
+      { item: "Private AC Car Transfer (Surabaya / Malang)" },
+      { item: "4WD Toyota Land Cruiser Jeep & Experienced Driver" },
+      { item: "Bromo Tengger Semeru National Park Entry Ticket" },
+      { item: "Licensed English-Speaking Local Guide" },
+      { item: "Mineral Water & Dust Mask" },
     ];
   });
 
@@ -246,10 +233,9 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
       );
     }
     return [
-      { item: "Pengeluaran Pribadi di Luar Paket" },
-      { item: "Taksi Troly Dorong Kawah (Opsional jika lelah)" },
-      { item: "Makan Berat Tambahan" },
-      { item: "Tip Sukarela untuk Guide / Driver" },
+      { item: "Optional Horse Rental Across the Sea of Sand" },
+      { item: "Personal Meals & Travel Insurance" },
+      { item: "Voluntary Tips for Guide & Driver" },
     ];
   });
 
@@ -259,11 +245,11 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
       return initialData.highlights;
     }
     return [
-      "Berangkat Jam 00:00 Dini Hari dari Banyuwangi",
-      "Guide Penambang Belerang Lokal Berlisensi",
-      "Masker Respirator Standar Keamanan & Senter Kepala",
-      "Spot Foto Sunrise & Danau Asam Terbesar di Dunia",
-      "Antar-Jemput Privat Armada Ber-AC",
+      "Golden Sunrise at Mount Penanjakan / King Kong Hill",
+      "Classic 4WD Land Cruiser Across the Sea of Sand",
+      "Mount Bromo Crater Rim Walk & Luhur Poten Temple",
+      "Savanna Teletubbies & Whispering Sands Photo Stops",
+      "Private Pickup & Drop-off in Malang or Surabaya",
     ];
   });
 
@@ -273,12 +259,10 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
       return initialData.packingList;
     }
     return [
-      { item: "Jaket Tebal / Windbreaker", note: "Suhu puncak dini hari bisa mencapai 6°C - 10°C", category: "Pakaian" },
-      { item: "Sepatu Trekking / Sneakers Anti-Slip", note: "Jalur berpasir dan menanjak", category: "Alas Kaki" },
-      { item: "Celana Panjang & Kaos Kaki Tebal", note: "Melindungi dari hawa dingin dan debu", category: "Pakaian" },
-      { item: "Kamera / Smartphone & Powerbank", note: "Untuk mengabadikan momen Blue Fire & Sunrise", category: "Elektronik" },
-      { item: "Uang Tunai Secukupnya", note: "Untuk cinderamata belerang atau minuman hangat di pos", category: "Dokumen & Uang" },
-      { item: "Obat-obatan Pribadi", note: "Khusus bagi yang memiliki riwayat asma atau alergi dingin", category: "Kesehatan" },
+      { item: "Warm Windproof Jacket", note: "Pre-dawn ridge temperatures range from 4°C to 10°C", category: "Clothing" },
+      { item: "Grip Walking Shoes", note: "For dusty sand paths and 250 concrete crater stairs", category: "Footwear" },
+      { item: "Dust Mask / Buff & Sunglasses", note: "Protects against fine volcanic ash", category: "Accessories" },
+      { item: "Camera & Powerbank", note: "Cold air drains batteries faster before sunrise", category: "Electronics" },
     ];
   });
 
@@ -289,20 +273,16 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
     }
     return [
       {
-        q: "Apakah pemula atau anak-anak bisa mengikuti tour ini?",
-        a: "Sangat bisa! Jalur pendakian cukup lebar dan jelas. Jika merasa lelah, tersedia jasa troli dorong lokal (trolley taxi) yang siap mengantar sampai ke puncak.",
+        q: "Is this tour suitable for beginners and families?",
+        a: "Yes! Most of the sunrise circuit is covered by 4WD Land Cruiser jeep, followed by a moderate walk across the Sea of Sand and 250 steps up to the crater rim.",
       },
       {
-        q: "Kapan waktu terbaik melihat Blue Fire?",
-        a: "Waktu terbaik adalah antara pukul 03:00 hingga 04:30 WIB saat langit masih gelap pekat. Kami mengatur jadwal agar Anda tiba tepat waktu di spot terbaik.",
+        q: "How cold does it get before sunrise?",
+        a: "Temperatures at Penanjakan viewpoint (2,770m) range between 4°C and 10°C. We recommend layered warm clothing, gloves, and a beanie.",
       },
       {
-        q: "Apakah bau gas belerang berbahaya?",
-        a: "Kami menyediakan masker respirator khusus berfilter aktif yang aman menyaring asap belerang. Guide kami juga selalu memantau arah angin demi keamanan Anda.",
-      },
-      {
-        q: "Bagaimana sistem pembayaran dan pembatalan?",
-        a: "Pemesanan dikonfirmasi dengan deposit fleksibel melalui transfer bank / QRIS. Reschedule gratis dapat dilakukan hingga 48 jam sebelum jadwal keberangkatan.",
+        q: "Are National Park entry tickets and 4WD jeep included?",
+        a: "Yes, all standard packages include Bromo Tengger Semeru National Park admission and the 4WD Toyota Land Cruiser jeep.",
       },
     ];
   });
@@ -314,30 +294,30 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
     }
     return [
       {
-        id: "trolley",
-        name: "Kawah Ijen Trolley Taxi (PP)",
-        description: "Layanan becak dorong tradisional oleh penambang lokal untuk tamu yang ingin menghemat tenaga fisik",
-        price: 800000,
+        id: "horse",
+        name: "Sea of Sand Horse Ride (Roundtrip)",
+        description: "Traditional local horse ride from jeep parking to the crater staircase",
+        price: 250000,
         currency: "IDR",
-        pricingUnit: "per troli",
+        pricingUnit: "per person",
         isActive: true,
       },
       {
         id: "drone",
-        name: "Dokumentasi Drone & Kamera 4K",
-        description: "Video sinematik highlight + puluhan foto resolusi tinggi berlatar Blue Fire & Sunrise",
+        name: "4K Drone & Sunrise Photography",
+        description: "Edited aerial highlights and high-resolution sunrise portraits",
         price: 650000,
         currency: "IDR",
-        pricingUnit: "per grup",
+        pricingUnit: "per group",
         isActive: true,
       },
       {
         id: "pickup",
-        name: "Antar-Jemput Bandara Juanda Surabaya / Malang",
-        description: "Private car transfer via tol antar kota langsung ke hotel Banyuwangi",
-        price: 600000,
+        name: "Surabaya Airport (SUB) Private Transfer",
+        description: "Direct AC toll transfer from Juanda Airport to Mount Bromo",
+        price: 550000,
         currency: "IDR",
-        pricingUnit: "per mobil",
+        pricingUnit: "per car",
         isActive: true,
       },
     ];
@@ -1492,7 +1472,7 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
               <div>
                 <h4 className="text-base font-black text-secondary-950">Layanan Tambahan (Tour Add-ons)</h4>
                 <p className="text-xs text-secondary-500">
-                  Layanan opsional berbayar yang dapat dipilih tamu saat checkout (Taksi Troli, Dokumentasi Drone, dll)
+                  Layanan opsional berbayar yang dapat dipilih tamu saat reservasi (Sewa Kuda Bromo, Dokumentasi Drone, dll)
                 </p>
               </div>
               <button
@@ -1527,7 +1507,7 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
                         type="text"
                         value={ad.name}
                         onChange={(e) => updateAddon(idx, "name", e.target.value)}
-                        placeholder="Contoh: Taksi Troli Kawah Ijen PP"
+                        placeholder="Contoh: Sea of Sand Horse Ride (PP)"
                         className="w-full px-3 py-1.5 bg-white border border-secondary-200 rounded-xl text-xs font-bold text-secondary-950"
                       />
                     </div>

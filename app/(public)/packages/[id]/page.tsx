@@ -22,12 +22,11 @@ import {
   Flame,
   Maximize2,
   Info,
-  Car
 } from 'lucide-react';
 import { FaWhatsapp } from 'react-icons/fa';
-import { getWhatsAppLink } from '@/lib/whatsapp';
+import { getWhatsAppLink, WhatsAppTemplates } from '@/lib/whatsapp';
 import { useBookingModal } from '@/lib/bookingModalStore';
-import { TourPackage, defaultPackages } from '../../../lib/packagesStorage';
+import { defaultPackages } from '../../../lib/packagesStorage';
 import { Skeleton } from '@/app/component/ui/skeleton';
 
 interface PageProps {
@@ -53,17 +52,6 @@ export default function PackageDetailPage({ params }: PageProps) {
   const [selectedDate, setSelectedDate] = useState<string>('');
   const [selectedAddons, setSelectedAddons] = useState<{ [key: string]: boolean }>({});
 
-  // Online Booking Modal State
-  const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
-  const [customerName, setCustomerName] = useState('');
-  const [customerEmail, setCustomerEmail] = useState('');
-  const [whatsappNumber, setWhatsappNumber] = useState('');
-  const [pickupLocation, setPickupLocation] = useState('Malang / Surabaya City Area');
-  const [specialRequests, setSpecialRequests] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [bookingError, setBookingError] = useState('');
-  const [confirmedBooking, setConfirmedBooking] = useState<any>(null);
-
   // Load package from API by id or slug
   useEffect(() => {
     setLoading(true);
@@ -72,9 +60,6 @@ export default function PackageDetailPage({ params }: PageProps) {
       .then((data) => {
         if (data.success && data.package) {
           setCurrentPkg(data.package);
-          if (data.package.pickupArea) {
-            setPickupLocation(data.package.pickupArea);
-          }
         } else {
           // Check fallback memory packages if DB returns 404
           const norm = packageId.toLowerCase().trim();
@@ -201,91 +186,51 @@ export default function PackageDetailPage({ params }: PageProps) {
     }
   };
 
-  const handleWhatsAppBooking = () => {
-    const selectedAddonNames = rawAddons
+  const handleBookNow = () => {
+    const activeAddonsList = rawAddons
       .filter((a: any) => selectedAddons[a.id])
-      .map((a: any) => `${a.name} (Rp ${Number(a.price).toLocaleString('id-ID')})`)
+      .map((a: any) => ({
+        id: String(a.id),
+        name: String(a.name),
+        price: Number(a.price) || 0,
+      }));
+
+    const addonsSummary = activeAddonsList
+      .map((a: { name: string; price: number }) => `${a.name} (Rp ${a.price.toLocaleString('id-ID')})`)
       .join(', ');
 
     openBookingModal({
+      tripPackageId: currentPkg.id,
       packageName: currentPkg.title,
       tourDate: selectedDate || '',
       participants: selectedPax,
-      specialRequests: selectedAddonNames ? `Tambahan Add-ons: ${selectedAddonNames}` : '',
+      basePrice: cleanPrice,
+      addons: activeAddonsList,
+      addonTotal: calculatedAddonTotal,
+      totalPrice,
+      addonsSummary,
+      estimatedTotal: formattedTotal,
+      pickupLocation: currentPkg.pickupArea || 'Malang / Surabaya City Area',
     });
   };
 
-  const handleOnlineBookingSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!customerName || !whatsappNumber) {
-      setBookingError('Mohon isi nama lengkap dan nomor WhatsApp aktif Anda.');
-      return;
-    }
-
-    setIsSubmitting(true);
-    setBookingError('');
-
-    try {
-      const activeAddonsList = rawAddons
-        .filter((a: any) => selectedAddons[a.id])
-        .map((a: any) => ({
-          id: a.id,
-          name: a.name,
-          price: Number(a.price) || 0,
-        }));
-
-      const res = await fetch('/api/bookings', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          tripPackageId: currentPkg.id,
-          packageName: currentPkg.title,
-          customerName,
-          customerEmail,
-          whatsappNumber,
-          customerPhone: whatsappNumber,
-          departureDate: selectedDate,
-          numParticipants: selectedPax,
-          basePrice: cleanPrice,
-          addons: activeAddonsList,
-          addonTotal: calculatedAddonTotal,
-          totalPrice,
-          pickupLocation,
-          specialRequests,
-        }),
-      });
-
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || 'Gagal memproses reservasi.');
-      }
-
-      setConfirmedBooking(data.booking);
-      setIsBookingModalOpen(false);
-    } catch (err: any) {
-      setBookingError(err.message || 'Terjadi kesalahan sistem, silakan coba lagi.');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   return (
-    <div className="bg-secondary-50 text-secondary-950 min-h-screen pt-16 pb-24 selection:bg-primary-500 selection:text-white">
+    <div className="bg-[#FCFAF6] dark:bg-[#17191C] text-secondary-950 dark:text-[#FCFAF6] min-h-screen pt-16 pb-24 selection:bg-primary-500 selection:text-white">
       {/* BREADCRUMBS & TOP BAR */}
-      <div className="border-b border-secondary-200/80 bg-white/85 dark:bg-[#17191C]/85 backdrop-blur-md sticky top-16 z-30">
+      <div className="border-b border-secondary-200/80 dark:border-[#32363E] bg-white/90 dark:bg-[#17191C]/90 backdrop-blur-md sticky top-[60px] z-30">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex items-center justify-between">
-          <nav className="flex items-center space-x-2 text-xs sm:text-sm text-secondary-600 font-medium overflow-x-auto whitespace-nowrap py-1">
+          <nav className="flex items-center space-x-2 text-xs sm:text-sm text-secondary-600 dark:text-secondary-400 font-medium overflow-x-auto whitespace-nowrap py-1">
             <Link href="/" className="hover:text-primary-600 transition-colors">Home</Link>
             <ChevronRight className="w-3.5 h-3.5 text-secondary-400 shrink-0" />
             <Link href="/packages" className="hover:text-primary-600 transition-colors">Tour Packages</Link>
             <ChevronRight className="w-3.5 h-3.5 text-secondary-400 shrink-0" />
-            <span className="text-secondary-950 font-bold truncate max-w-40 sm:max-w-xs">{currentPkg.title}</span>
+            <span className="text-secondary-950 dark:text-white font-bold truncate max-w-40 sm:max-w-xs">{currentPkg.title}</span>
           </nav>
 
           <div className="flex items-center gap-2">
             <button
               onClick={handleShare}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border border-secondary-300 hover:border-primary-500 hover:bg-primary-50 text-secondary-800 transition-all cursor-pointer shadow-2xs"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-bold border border-secondary-300 dark:border-[#32363E] hover:border-primary-500 hover:bg-primary-50 dark:hover:bg-[#22252A] text-secondary-800 dark:text-secondary-200 transition-all cursor-pointer shadow-2xs"
               title="Share this tour package"
             >
               <Share2 className="w-3.5 h-3.5 text-primary-600" />
@@ -382,11 +327,11 @@ export default function PackageDetailPage({ params }: PageProps) {
               >
                 <img
                   src={imgUrl}
-                  alt={`Galeri ${idx + 1}`}
+                  alt={`${currentPkg.title} photo ${idx + 1}`}
                   className="w-full h-full object-cover"
                 />
                 <div className="absolute bottom-2 left-2 bg-secondary-950/70 text-white text-[10px] font-bold px-2 py-0.5 rounded-md backdrop-blur-xs">
-                  Foto {idx + 1}
+                  Photo {idx + 1}
                 </div>
               </div>
             ))}
@@ -426,21 +371,21 @@ export default function PackageDetailPage({ params }: PageProps) {
           {/* LEFT 8 COLUMNS: TABS & CONTENT */}
           <div className="lg:col-span-8 space-y-8">
             {/* TABS SELECTOR */}
-            <div className="flex items-center gap-2 border-b border-secondary-200/80 overflow-x-auto pb-px no-scrollbar">
+            <div className="flex items-center gap-2 border-b border-secondary-200/80 dark:border-[#32363E] overflow-x-auto pb-px no-scrollbar">
               {[
-                { id: 'overview', label: '✨ Ringkasan' },
-                { id: 'itinerary', label: '🗺️ Jadwal Itinerary' },
-                { id: 'facilities', label: '✅ Fasilitas' },
-                { id: 'packing', label: '🎒 Perlengkapan' },
-                { id: 'faq', label: '❓ FAQ Paket' },
+                { id: 'overview', label: '✨ Overview' },
+                { id: 'itinerary', label: '🗺️ Itinerary' },
+                { id: 'facilities', label: '✅ Inclusions' },
+                { id: 'packing', label: '🎒 Packing List' },
+                { id: 'faq', label: '❓ Package FAQ' },
               ].map((tab) => (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id as any)}
                   className={`px-4 py-3 text-xs sm:text-sm font-extrabold transition-all border-b-2 whitespace-nowrap cursor-pointer ${
                     activeTab === tab.id
-                      ? 'border-primary-500 text-primary-700 bg-primary-50/50 rounded-t-xl'
-                      : 'border-transparent text-secondary-600 hover:text-secondary-950 hover:border-secondary-300'
+                      ? 'border-primary-500 text-primary-700 dark:text-primary-400 bg-primary-50/50 dark:bg-primary-500/10 rounded-t-xl'
+                      : 'border-transparent text-secondary-600 dark:text-secondary-400 hover:text-secondary-950 dark:hover:text-white hover:border-secondary-300'
                   }`}
                 >
                   {tab.label}
@@ -452,34 +397,34 @@ export default function PackageDetailPage({ params }: PageProps) {
             {activeTab === 'overview' && (
               <div className="space-y-8 animate-fadeIn">
                 {/* Description Narrative */}
-                <div className="bg-white rounded-3xl p-6 sm:p-8 border border-secondary-200/80 shadow-sm space-y-4">
-                  <h3 className="text-xl sm:text-2xl font-black text-secondary-950">
-                    Tentang Paket Ini
+                <div className="bg-white dark:bg-[#22252A] rounded-3xl p-6 sm:p-8 border border-secondary-200/80 dark:border-[#32363E] shadow-sm space-y-4">
+                  <h3 className="text-xl sm:text-2xl font-black text-secondary-950 dark:text-white">
+                    About This Expedition
                   </h3>
-                  <p className="text-secondary-700 text-sm sm:text-base leading-relaxed whitespace-pre-line">
+                  <p className="text-secondary-700 dark:text-secondary-300 text-sm sm:text-base leading-relaxed whitespace-pre-line">
                     {currentPkg.description}
                   </p>
                 </div>
 
                 {/* Highlights Grid */}
                 {Array.isArray(currentPkg.highlights) && currentPkg.highlights.length > 0 && (
-                  <div className="bg-white rounded-3xl p-6 sm:p-8 border border-secondary-200/80 shadow-sm">
-                    <div className="flex items-center gap-2 text-primary-600 font-bold text-xs uppercase tracking-wider mb-2">
-                      <Sparkles className="w-4 h-4" /> Sorotan Wisata
+                  <div className="bg-white dark:bg-[#22252A] rounded-3xl p-6 sm:p-8 border border-secondary-200/80 dark:border-[#32363E] shadow-sm">
+                    <div className="flex items-center gap-2 text-primary-600 dark:text-primary-400 font-bold text-xs uppercase tracking-wider mb-2">
+                      <Sparkles className="w-4 h-4" /> Expedition Highlights
                     </div>
-                    <h3 className="text-xl sm:text-2xl font-black text-secondary-950 mb-6">
-                      Daya Tarik Utama
+                    <h3 className="text-xl sm:text-2xl font-black text-secondary-950 dark:text-white mb-6">
+                      Key Experiences Included
                     </h3>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       {currentPkg.highlights.map((highlight: string, idx: number) => (
                         <div
                           key={idx}
-                          className="flex items-start gap-3.5 p-4 rounded-2xl bg-secondary-50 border border-secondary-200/60 hover:border-primary-400 hover:bg-primary-50/20 transition-all"
+                          className="flex items-start gap-3.5 p-4 rounded-2xl bg-secondary-50 dark:bg-[#17191C] border border-secondary-200/60 dark:border-[#32363E] hover:border-primary-400 transition-all"
                         >
                           <div className="w-6 h-6 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center shrink-0 mt-0.5 font-black text-xs">
                             ✓
                           </div>
-                          <span className="text-xs sm:text-sm font-bold text-secondary-900 leading-snug">
+                          <span className="text-xs sm:text-sm font-bold text-secondary-900 dark:text-secondary-200 leading-snug">
                             {highlight}
                           </span>
                         </div>
@@ -489,26 +434,26 @@ export default function PackageDetailPage({ params }: PageProps) {
                 )}
 
                 {/* Safety & Meeting Point Card */}
-                <div className="bg-linear-to-br from-primary-500/10 via-white to-secondary-100 rounded-3xl p-6 sm:p-8 border border-primary-200/80 shadow-sm">
+                <div className="bg-linear-to-br from-primary-500/10 via-white to-secondary-100 dark:from-primary-500/10 dark:via-[#22252A] dark:to-[#17191C] rounded-3xl p-6 sm:p-8 border border-primary-200/80 dark:border-primary-500/30 shadow-sm">
                   <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 rounded-2xl bg-primary-500 text-secondary-950 flex items-center justify-center shrink-0 shadow-md">
+                    <div className="w-12 h-12 rounded-2xl bg-primary-500 text-white flex items-center justify-center shrink-0 shadow-md">
                       <ShieldCheck className="w-6 h-6" />
                     </div>
                     <div className="space-y-3">
-                      <h4 className="text-base sm:text-lg font-black text-secondary-950">
-                        Standar Keselamatan & Kenyamanan Terbaik
+                      <h4 className="text-base sm:text-lg font-black text-secondary-950 dark:text-white">
+                        Safety Standards &amp; 4WD Comfort
                       </h4>
-                      <p className="text-xs sm:text-sm text-secondary-700 leading-relaxed">
+                      <p className="text-xs sm:text-sm text-secondary-700 dark:text-secondary-300 leading-relaxed">
                         {currentPkg.safetyInfo ||
-                          'Setiap peserta dibekali masker respirator gas khusus standar BKSDA untuk menyaring asap belerang kawah. Pemandu berlisensi kami membawa tabung oksigen darurat dan perlengkapan P3K.'}
+                          'Every expedition uses well-maintained 4WD Toyota Land Cruisers operated by experienced local Tenggerese drivers, accompanied by licensed guides, National Park entry permits, and first-aid support.'}
                       </p>
 
-                      <div className="flex flex-wrap items-center gap-4 text-xs font-bold text-secondary-800 pt-1">
+                      <div className="flex flex-wrap items-center gap-4 text-xs font-bold text-secondary-800 dark:text-secondary-200 pt-1">
                         <span className="flex items-center gap-1.5">
-                          <Check className="w-4 h-4 text-emerald-600" /> Antar-Jemput: {currentPkg.pickupArea || 'Area Banyuwangi'}
+                          <Check className="w-4 h-4 text-emerald-600" /> Pickup Area: {currentPkg.pickupArea || 'Malang / Surabaya / Probolinggo'}
                         </span>
                         <span className="flex items-center gap-1.5">
-                          <Check className="w-4 h-4 text-emerald-600" /> Asuransi Pengunjung Resmi
+                          <Check className="w-4 h-4 text-emerald-600" /> Official National Park Permit Included
                         </span>
                       </div>
                     </div>
@@ -517,14 +462,14 @@ export default function PackageDetailPage({ params }: PageProps) {
 
                 {/* Important Notes if provided */}
                 {currentPkg.importantNotes && (
-                  <div className="bg-amber-50/60 border border-amber-200 rounded-3xl p-6 sm:p-8 text-secondary-950">
+                  <div className="bg-amber-50/80 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-700/40 rounded-3xl p-6 sm:p-8 text-secondary-950 dark:text-amber-100">
                     <div className="flex items-start gap-3">
-                      <Info className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
+                      <Info className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                       <div>
-                        <h4 className="text-sm font-black text-amber-900 uppercase tracking-wider mb-1">
-                          Catatan Penting Perjalanan
+                        <h4 className="text-sm font-black text-amber-900 dark:text-amber-300 uppercase tracking-wider mb-1">
+                          Important Travel Notes
                         </h4>
-                        <p className="text-xs sm:text-sm text-amber-800 leading-relaxed whitespace-pre-line">
+                        <p className="text-xs sm:text-sm text-amber-800 dark:text-amber-200/90 leading-relaxed whitespace-pre-line">
                           {currentPkg.importantNotes}
                         </p>
                       </div>
@@ -536,14 +481,14 @@ export default function PackageDetailPage({ params }: PageProps) {
 
             {/* TAB 2: ITINERARY TIMELINE */}
             {activeTab === 'itinerary' && (
-              <div className="bg-white rounded-3xl p-6 sm:p-8 border border-secondary-200/80 shadow-sm animate-fadeIn">
+              <div className="bg-white dark:bg-[#22252A] rounded-3xl p-6 sm:p-8 border border-secondary-200/80 dark:border-[#32363E] shadow-sm animate-fadeIn">
                 <div className="mb-6">
-                  <span className="text-xs font-bold uppercase tracking-wider text-primary-600">Rangkaian Perjalanan</span>
-                  <h3 className="text-xl sm:text-2xl font-black text-secondary-950 mt-1">
-                    Jadwal & Rute Lengkap (Itinerary)
+                  <span className="text-xs font-bold uppercase tracking-wider text-primary-600">Journey Timeline</span>
+                  <h3 className="text-xl sm:text-2xl font-black text-secondary-950 dark:text-white mt-1">
+                    Complete Schedule &amp; Route (Itinerary)
                   </h3>
-                  <p className="text-xs sm:text-sm text-secondary-600 mt-1">
-                    Jadwal fleksibel menyesuaikan kondisi cuaca dan ritme trekking wisatawan.
+                  <p className="text-xs sm:text-sm text-secondary-600 dark:text-secondary-400 mt-1">
+                    Timing may adapt smoothly to mountain weather, sunrise conditions, and your pace.
                   </p>
                 </div>
 
@@ -551,28 +496,28 @@ export default function PackageDetailPage({ params }: PageProps) {
                   <div className="relative border-l-2 border-primary-400/50 ml-4 sm:ml-6 space-y-8 pl-6 sm:pl-8 py-2">
                     {currentPkg.itinerary.map((item: any, idx: number) => (
                       <div key={idx} className="relative group">
-                        <div className="absolute -left-[31px] sm:-left-[39px] top-1 w-5 h-5 rounded-full bg-primary-500 ring-4 ring-white shadow-md flex items-center justify-center text-[10px] font-bold text-secondary-950" />
-                        <div className="bg-secondary-50 p-4 sm:p-5 rounded-2xl border border-secondary-200/70 hover:border-primary-400 transition-all space-y-1.5">
+                        <div className="absolute -left-[31px] sm:-left-[39px] top-1 w-5 h-5 rounded-full bg-primary-500 ring-4 ring-white dark:ring-[#22252A] shadow-md flex items-center justify-center text-[10px] font-bold text-white" />
+                        <div className="bg-secondary-50 dark:bg-[#17191C] p-4 sm:p-5 rounded-2xl border border-secondary-200/70 dark:border-[#32363E] hover:border-primary-400 transition-all space-y-1.5">
                           <div className="flex flex-wrap items-center gap-2 mb-1">
                             <span className="inline-block px-3 py-1 rounded-lg bg-primary-100 text-primary-800 text-xs font-black">
-                              {item.day || item.startTime || `Langkah ${idx + 1}`}
+                              {item.day || item.startTime || `Step ${idx + 1}`}
                             </span>
                             {item.location && (
-                              <span className="text-xs text-secondary-500 font-semibold flex items-center gap-1">
+                              <span className="text-xs text-secondary-500 dark:text-secondary-400 font-semibold flex items-center gap-1">
                                 <MapPin className="w-3 h-3 text-secondary-400" />
                                 {item.location}
                               </span>
                             )}
                           </div>
-                          <h4 className="text-base sm:text-lg font-black text-secondary-950">
+                          <h4 className="text-base sm:text-lg font-black text-secondary-950 dark:text-white">
                             {item.title}
                           </h4>
-                          <p className="text-xs sm:text-sm text-secondary-700 leading-relaxed">
+                          <p className="text-xs sm:text-sm text-secondary-700 dark:text-secondary-300 leading-relaxed">
                             {item.desc}
                           </p>
                           {item.note && (
-                            <p className="text-[11px] text-primary-800 bg-primary-50 px-2.5 py-1 rounded-lg font-medium inline-block mt-1">
-                              💡 Catatan: {item.note}
+                            <p className="text-[11px] text-primary-800 dark:text-primary-300 bg-primary-50 dark:bg-primary-500/10 px-2.5 py-1 rounded-lg font-medium inline-block mt-1">
+                              💡 Note: {item.note}
                             </p>
                           )}
                         </div>
@@ -581,7 +526,7 @@ export default function PackageDetailPage({ params }: PageProps) {
                   </div>
                 ) : (
                   <div className="py-12 text-center text-xs text-secondary-500">
-                    Jadwal itinerary belum dikonfigurasi untuk paket ini.
+                    Detailed itinerary is available upon inquiry with our coordinator.
                   </div>
                 )}
               </div>
@@ -591,14 +536,14 @@ export default function PackageDetailPage({ params }: PageProps) {
             {activeTab === 'facilities' && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fadeIn">
                 {/* Included Card */}
-                <div className="bg-white rounded-3xl p-6 sm:p-8 border border-emerald-200/80 shadow-sm">
-                  <div className="flex items-center gap-2 mb-4 pb-3 border-b border-emerald-100">
+                <div className="bg-white dark:bg-[#22252A] rounded-3xl p-6 sm:p-8 border border-emerald-200/80 dark:border-emerald-700/40 shadow-sm">
+                  <div className="flex items-center gap-2 mb-4 pb-3 border-b border-emerald-100 dark:border-emerald-800/40">
                     <div className="w-8 h-8 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-black">
                       ✓
                     </div>
                     <div>
-                      <h4 className="text-base sm:text-lg font-black text-secondary-950">Termasuk (Inclusions)</h4>
-                      <p className="text-[11px] text-emerald-700 font-bold">Layanan & peralatan yang disediakan</p>
+                      <h4 className="text-base sm:text-lg font-black text-secondary-950 dark:text-white">Included</h4>
+                      <p className="text-[11px] text-emerald-700 dark:text-emerald-400 font-bold">Services &amp; permits covered</p>
                     </div>
                   </div>
 
@@ -606,7 +551,7 @@ export default function PackageDetailPage({ params }: PageProps) {
                     {(Array.isArray(currentPkg.included) ? currentPkg.included : []).map((inc: any, i: number) => {
                       const text = typeof inc === 'string' ? inc : inc.item || '';
                       return (
-                        <li key={i} className="flex items-start gap-3 text-xs sm:text-sm font-semibold text-secondary-800">
+                        <li key={i} className="flex items-start gap-3 text-xs sm:text-sm font-semibold text-secondary-800 dark:text-secondary-200">
                           <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                           <span>{text}</span>
                         </li>
@@ -616,14 +561,14 @@ export default function PackageDetailPage({ params }: PageProps) {
                 </div>
 
                 {/* Excluded Card */}
-                <div className="bg-white rounded-3xl p-6 sm:p-8 border border-rose-200/80 shadow-sm">
-                  <div className="flex items-center gap-2 mb-4 pb-3 border-b border-rose-100">
+                <div className="bg-white dark:bg-[#22252A] rounded-3xl p-6 sm:p-8 border border-rose-200/80 dark:border-rose-700/40 shadow-sm">
+                  <div className="flex items-center gap-2 mb-4 pb-3 border-b border-rose-100 dark:border-rose-800/40">
                     <div className="w-8 h-8 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center font-black">
                       ✕
                     </div>
                     <div>
-                      <h4 className="text-base sm:text-lg font-black text-secondary-950">Tidak Termasuk (Exclusions)</h4>
-                      <p className="text-[11px] text-rose-600 font-bold">Biaya opsional & keperluan pribadi</p>
+                      <h4 className="text-base sm:text-lg font-black text-secondary-950 dark:text-white">Not Included</h4>
+                      <p className="text-[11px] text-rose-600 dark:text-rose-400 font-bold">Optional &amp; personal expenses</p>
                     </div>
                   </div>
 
@@ -631,7 +576,7 @@ export default function PackageDetailPage({ params }: PageProps) {
                     {(Array.isArray(currentPkg.excluded) ? currentPkg.excluded : []).map((exc: any, i: number) => {
                       const text = typeof exc === 'string' ? exc : exc.item || '';
                       return (
-                        <li key={i} className="flex items-start gap-3 text-xs sm:text-sm font-semibold text-secondary-700">
+                        <li key={i} className="flex items-start gap-3 text-xs sm:text-sm font-semibold text-secondary-700 dark:text-secondary-300">
                           <X className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
                           <span>{text}</span>
                         </li>
@@ -644,65 +589,92 @@ export default function PackageDetailPage({ params }: PageProps) {
 
             {/* TAB 4: PACKING LIST */}
             {activeTab === 'packing' && (
-              <div className="bg-white rounded-3xl p-6 sm:p-8 border border-secondary-200/80 shadow-sm animate-fadeIn space-y-6">
+              <div className="bg-white dark:bg-[#22252A] rounded-3xl p-6 sm:p-8 border border-secondary-200/80 dark:border-[#32363E] shadow-sm animate-fadeIn space-y-6">
                 <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-primary-600">Persiapan Pendakian</span>
-                  <h3 className="text-xl sm:text-2xl font-black text-secondary-950 mt-1">
-                    Daftar Perlengkapan yang Disarankan
+                  <span className="text-xs font-bold uppercase tracking-wider text-primary-600">Highland Preparation</span>
+                  <h3 className="text-xl sm:text-2xl font-black text-secondary-950 dark:text-white mt-1">
+                    Recommended Packing List
                   </h3>
-                  <p className="text-xs sm:text-sm text-secondary-600 mt-1">
-                    Pastikan pendakian Anda nyaman menghadapi suhu sejuk kawah (sekitar 6°C - 12°C).
+                  <p className="text-xs sm:text-sm text-secondary-600 dark:text-secondary-400 mt-1">
+                    Stay comfortable during brisk pre-dawn temperatures (4°C – 10°C) at Penanjakan viewpoint.
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {(Array.isArray(currentPkg.packingList) ? currentPkg.packingList : []).map((pack: any, idx: number) => (
-                    <div
-                      key={idx}
-                      className="p-4 rounded-2xl bg-secondary-50 border border-secondary-200/70 flex items-start gap-3"
-                    >
-                      <div className="w-7 h-7 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0 font-black text-xs mt-0.5">
-                        {idx + 1}
-                      </div>
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <h5 className="font-black text-sm text-secondary-950 truncate">{pack.item}</h5>
-                          {pack.category && (
-                            <span className="text-[10px] bg-secondary-200/70 text-secondary-700 px-2 py-0.5 rounded-md font-bold">
-                              {pack.category}
-                            </span>
-                          )}
+                {Array.isArray(currentPkg.packingList) && currentPkg.packingList.length > 0 ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {currentPkg.packingList.map((pack: any, idx: number) => (
+                      <div
+                        key={idx}
+                        className="p-4 rounded-2xl bg-secondary-50 dark:bg-[#17191C] border border-secondary-200/70 dark:border-[#32363E] flex items-start gap-3"
+                      >
+                        <div className="w-7 h-7 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0 font-black text-xs mt-0.5">
+                          {idx + 1}
                         </div>
-                        {pack.note && <p className="text-xs text-secondary-600 mt-0.5 leading-relaxed">{pack.note}</p>}
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <h5 className="font-black text-sm text-secondary-950 dark:text-white truncate">{pack.item}</h5>
+                            {pack.category && (
+                              <span className="text-[10px] bg-secondary-200/70 dark:bg-[#2C2F35] text-secondary-700 dark:text-secondary-300 px-2 py-0.5 rounded-md font-bold">
+                                {pack.category}
+                              </span>
+                            )}
+                          </div>
+                          {pack.note && <p className="text-xs text-secondary-600 dark:text-secondary-400 mt-0.5 leading-relaxed">{pack.note}</p>}
+                        </div>
                       </div>
-                    </div>
-                  ))}
-                </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                    {[
+                      { item: 'Warm Windproof Jacket & Fleece', note: 'Pre-dawn temperatures at 2,770m drop to 4°C–10°C.' },
+                      { item: 'Dust Mask / Buff & Sunglasses', note: 'Protects against volcanic ash across the Sea of Sand.' },
+                      { item: 'Sturdy Walking Shoes', note: 'Grip soles for the 250 concrete stairs up Bromo crater.' },
+                      { item: 'Beanie, Gloves & Headlamp', note: 'Keeps hands warm while waiting for golden sunrise.' },
+                    ].map((pack, idx) => (
+                      <div key={idx} className="p-4 rounded-2xl bg-secondary-50 dark:bg-[#17191C] border border-secondary-200/70 dark:border-[#32363E] flex items-start gap-3">
+                        <div className="w-7 h-7 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center shrink-0 font-black text-xs mt-0.5">
+                          {idx + 1}
+                        </div>
+                        <div>
+                          <h5 className="font-black text-sm text-secondary-950 dark:text-white">{pack.item}</h5>
+                          <p className="text-xs text-secondary-600 dark:text-secondary-400 mt-0.5">{pack.note}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
 
             {/* TAB 5: FAQ */}
             {activeTab === 'faq' && (
-              <div className="bg-white rounded-3xl p-6 sm:p-8 border border-secondary-200/80 shadow-sm animate-fadeIn space-y-4">
+              <div className="bg-white dark:bg-[#22252A] rounded-3xl p-6 sm:p-8 border border-secondary-200/80 dark:border-[#32363E] shadow-sm animate-fadeIn space-y-4">
                 <div>
-                  <span className="text-xs font-bold uppercase tracking-wider text-primary-600">Bantuan & Informasi</span>
-                  <h3 className="text-xl sm:text-2xl font-black text-secondary-950 mt-1">
-                    Pertanyaan Seputar Paket (FAQ)
+                  <span className="text-xs font-bold uppercase tracking-wider text-primary-600">Help &amp; Information</span>
+                  <h3 className="text-xl sm:text-2xl font-black text-secondary-950 dark:text-white mt-1">
+                    Package Frequently Asked Questions
                   </h3>
                 </div>
 
                 <div className="space-y-3 pt-2">
-                  {(Array.isArray(currentPkg.faqs) ? currentPkg.faqs : []).map((faq: any, idx: number) => {
+                  {(Array.isArray(currentPkg.faqs) && currentPkg.faqs.length > 0
+                    ? currentPkg.faqs
+                    : [
+                        { q: 'How do I confirm my 4WD jeep and departure date?', a: 'Click "Book This Package" to submit your preferred date and group size. You will receive a booking code and be directed to our coordinator on WhatsApp for instant confirmation.' },
+                        { q: 'Can I customize pickup from Surabaya or Malang?', a: 'Yes, pickup and drop-off from hotels, airports, or train stations in Surabaya, Malang, or Probolinggo can be arranged.' },
+                      ]
+                  ).map((faq: any, idx: number) => {
                     const isOpen = openFaq === idx;
                     return (
                       <div
                         key={idx}
-                        className="rounded-2xl border border-secondary-200 overflow-hidden transition-all"
+                        className="rounded-2xl border border-secondary-200 dark:border-[#32363E] overflow-hidden transition-all"
                       >
                         <button
                           type="button"
                           onClick={() => setOpenFaq(isOpen ? null : idx)}
-                          className="w-full text-left p-4 sm:p-5 bg-secondary-50/50 hover:bg-secondary-100 flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-secondary-950 cursor-pointer"
+                          className="w-full text-left p-4 sm:p-5 bg-secondary-50/50 dark:bg-[#17191C] hover:bg-secondary-100 dark:hover:bg-[#2A2E35] flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-secondary-950 dark:text-white cursor-pointer"
                         >
                           <span className="flex items-center gap-2">
                             <HelpCircle className="w-4 h-4 text-primary-600 shrink-0" />
@@ -711,7 +683,7 @@ export default function PackageDetailPage({ params }: PageProps) {
                           <ChevronDown className={`w-4 h-4 text-secondary-500 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                         </button>
                         {isOpen && (
-                          <div className="p-4 sm:p-5 bg-white border-t border-secondary-200 text-xs sm:text-sm text-secondary-700 leading-relaxed whitespace-pre-line">
+                          <div className="p-4 sm:p-5 bg-white dark:bg-[#22252A] border-t border-secondary-200 dark:border-[#32363E] text-xs sm:text-sm text-secondary-700 dark:text-secondary-300 leading-relaxed whitespace-pre-line">
                             {faq.a}
                           </div>
                         )}
@@ -724,60 +696,63 @@ export default function PackageDetailPage({ params }: PageProps) {
           </div>
 
           {/* RIGHT 4 COLUMNS: INTERACTIVE BOOKING CALCULATOR (STICKY) */}
-          <div className="lg:col-span-4 sticky top-28">
-            <div className="bg-white rounded-3xl p-6 sm:p-7 border border-secondary-200/90 shadow-xl space-y-6">
+          <div className="lg:col-span-4 lg:sticky lg:top-28">
+            <div className="bg-white dark:bg-[#22252A] rounded-3xl p-6 sm:p-7 border border-secondary-200/90 dark:border-[#32363E] shadow-xl space-y-6">
               {/* Price Banner */}
-              <div className="pb-4 border-b border-secondary-100">
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-secondary-500 block mb-1">
-                  Tarif Resmi Paket
+              <div className="pb-4 border-b border-secondary-100 dark:border-[#32363E]">
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-secondary-500 dark:text-secondary-400 block mb-1">
+                  Official Package Rate
                 </span>
                 <div className="flex items-baseline gap-2">
-                  <span className="text-2xl sm:text-3xl font-black text-primary-600">
-                    {currentPkg.price || `Rp ${cleanPrice.toLocaleString('id-ID')}`}
+                  <span className="text-2xl sm:text-3xl font-black text-primary-600 dark:text-primary-400">
+                    {currentPkg.price || `IDR ${cleanPrice.toLocaleString('id-ID')}`}
                   </span>
-                  <span className="text-xs font-semibold text-secondary-600">
-                    {currentPkg.pricingUnit ? `/ ${currentPkg.pricingUnit}` : '/ orang'}
+                  <span className="text-xs font-semibold text-secondary-600 dark:text-secondary-400">
+                    {currentPkg.pricingUnit ? `/ ${currentPkg.pricingUnit}` : '/ person'}
                   </span>
                 </div>
-                <p className="text-[11px] text-emerald-600 font-bold mt-1">
-                  ✓ Termasuk tiket resmi BKSDA & pemandu lokal berlisensi
+                <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-bold mt-1">
+                  ✓ Includes 4WD Jeep, National Park ticket &amp; local guide
                 </p>
               </div>
 
               {/* Form Input: Date Picker */}
               <div>
-                <label className="block text-xs font-extrabold text-secondary-950 uppercase tracking-wider mb-2">
-                  1. Pilih Tanggal Keberangkatan
+                <label className="block text-xs font-extrabold text-secondary-950 dark:text-white uppercase tracking-wider mb-2">
+                  1. Select Departure Date
                 </label>
                 <input
                   type="date"
                   value={selectedDate}
+                  min={new Date().toISOString().split('T')[0]}
                   onChange={(e) => setSelectedDate(e.target.value)}
-                  className="w-full px-4 py-3 rounded-xl border border-secondary-200 bg-secondary-50 text-secondary-950 text-sm font-bold focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all"
+                  className="w-full px-4 py-3 rounded-xl border border-secondary-200 dark:border-[#32363E] bg-secondary-50 dark:bg-[#17191C] text-secondary-950 dark:text-white text-sm font-bold focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all"
                 />
               </div>
 
               {/* Form Input: Number of Pax Selector */}
               <div>
-                <label className="block text-xs font-extrabold text-secondary-950 uppercase tracking-wider mb-2">
-                  2. Jumlah Peserta (Pax)
+                <label className="block text-xs font-extrabold text-secondary-950 dark:text-white uppercase tracking-wider mb-2">
+                  2. Number of Travelers (Pax)
                 </label>
-                <div className="flex items-center justify-between bg-secondary-50 border border-secondary-200 rounded-xl p-2">
+                <div className="flex items-center justify-between bg-secondary-50 dark:bg-[#17191C] border border-secondary-200 dark:border-[#32363E] rounded-xl p-2">
                   <button
                     type="button"
                     onClick={() => setSelectedPax((prev) => Math.max(1, prev - 1))}
-                    className="w-10 h-10 rounded-lg bg-white border border-secondary-300 hover:bg-secondary-100 text-secondary-950 font-black text-lg flex items-center justify-center transition cursor-pointer"
+                    className="w-10 h-10 rounded-lg bg-white dark:bg-[#22252A] border border-secondary-300 dark:border-[#32363E] hover:bg-secondary-100 text-secondary-950 dark:text-white font-black text-lg flex items-center justify-center transition cursor-pointer"
                   >
                     -
                   </button>
                   <div className="text-center">
-                    <span className="text-lg font-black text-secondary-950">{selectedPax}</span>
-                    <span className="text-xs text-secondary-500 font-medium block">Peserta</span>
+                    <span className="text-lg font-black text-secondary-950 dark:text-white">{selectedPax}</span>
+                    <span className="text-xs text-secondary-500 dark:text-secondary-400 font-medium block">
+                      {selectedPax === 1 ? 'Guest' : 'Guests'}
+                    </span>
                   </div>
                   <button
                     type="button"
                     onClick={() => setSelectedPax((prev) => prev + 1)}
-                    className="w-10 h-10 rounded-lg bg-primary-500 hover:bg-primary-400 text-secondary-950 font-black text-lg flex items-center justify-center transition cursor-pointer shadow-sm"
+                    className="w-10 h-10 rounded-lg bg-primary-500 hover:bg-primary-400 text-white font-black text-lg flex items-center justify-center transition cursor-pointer shadow-sm"
                   >
                     +
                   </button>
@@ -787,8 +762,8 @@ export default function PackageDetailPage({ params }: PageProps) {
               {/* Dynamic Add-ons Checklist */}
               {rawAddons.length > 0 && (
                 <div>
-                  <label className="block text-xs font-extrabold text-secondary-950 uppercase tracking-wider mb-2">
-                    3. Layanan Tambahan (Add-ons Opsional)
+                  <label className="block text-xs font-extrabold text-secondary-950 dark:text-white uppercase tracking-wider mb-2">
+                    3. Optional Add-ons
                   </label>
                   <div className="space-y-2.5">
                     {rawAddons.map((addon: any) => (
@@ -796,8 +771,8 @@ export default function PackageDetailPage({ params }: PageProps) {
                         key={addon.id}
                         className={`flex items-start gap-3 p-3 rounded-xl border transition cursor-pointer ${
                           selectedAddons[addon.id]
-                            ? 'border-primary-500 bg-primary-50/40'
-                            : 'border-secondary-200/80 bg-white hover:border-secondary-300'
+                            ? 'border-primary-500 bg-primary-50/40 dark:bg-primary-500/10'
+                            : 'border-secondary-200/80 dark:border-[#32363E] bg-white dark:bg-[#17191C] hover:border-secondary-300'
                         }`}
                       >
                         <input
@@ -827,43 +802,46 @@ export default function PackageDetailPage({ params }: PageProps) {
               )}
 
               {/* Total Calculation Display */}
-              <div className="bg-secondary-100 p-4 rounded-2xl border border-secondary-200">
-                <div className="flex justify-between text-xs text-secondary-600 mb-1">
+              <div className="bg-secondary-100 dark:bg-[#17191C] p-4 rounded-2xl border border-secondary-200 dark:border-[#32363E]">
+                <div className="flex justify-between text-xs text-secondary-600 dark:text-secondary-400 mb-1">
                   <span>
-                    Rp {cleanPrice.toLocaleString('id-ID')} x {selectedPax} peserta
+                    Rp {cleanPrice.toLocaleString('id-ID')} x {selectedPax} {selectedPax === 1 ? 'guest' : 'guests'}
                   </span>
                   <span>Rp {(cleanPrice * selectedPax).toLocaleString('id-ID')}</span>
                 </div>
                 {calculatedAddonTotal > 0 && (
-                  <div className="flex justify-between text-xs text-secondary-600 mb-1">
-                    <span>Layanan Tambahan (Add-ons)</span>
+                  <div className="flex justify-between text-xs text-secondary-600 dark:text-secondary-400 mb-1">
+                    <span>Optional Add-ons</span>
                     <span>Rp {calculatedAddonTotal.toLocaleString('id-ID')}</span>
                   </div>
                 )}
-                <div className="border-t border-secondary-300/60 pt-2 mt-2 flex justify-between items-baseline">
-                  <span className="font-black text-xs uppercase tracking-wider text-secondary-950">Estimasi Total</span>
-                  <span className="text-xl font-black text-primary-600">{formattedTotal}</span>
+                <div className="border-t border-secondary-300/60 dark:border-[#32363E] pt-2 mt-2 flex justify-between items-baseline">
+                  <span className="font-black text-xs uppercase tracking-wider text-secondary-950 dark:text-white">Estimated Total</span>
+                  <span className="text-xl font-black text-primary-600 dark:text-primary-400">{formattedTotal}</span>
                 </div>
               </div>
 
               {/* CTA Booking Buttons */}
               <button
                 type="button"
-                onClick={() => setIsBookingModalOpen(true)}
+                onClick={handleBookNow}
                 className="w-full py-4 px-6 rounded-2xl bg-primary-500 hover:bg-primary-600 text-white font-black text-sm tracking-wide shadow-lg hover:shadow-xl transition-all flex items-center justify-center gap-2 cursor-pointer transform hover:-translate-y-0.5"
               >
                 <Sparkles className="w-5 h-5 text-white" />
-                <span>BOOK NOW (ONLINE RESERVATION)</span>
+                <span>BOOK THIS PACKAGE</span>
               </button>
 
-              <button
-                type="button"
-                onClick={handleWhatsAppBooking}
-                className="w-full py-3 px-6 rounded-2xl bg-[#25D366]/10 hover:bg-[#25D366]/20 border border-[#25D366]/40 text-[#128C7E] font-bold text-xs tracking-wide transition-all flex items-center justify-center gap-2 cursor-pointer"
+              <a
+                href={getWhatsAppLink(
+                  WhatsAppTemplates.bookTrip(currentPkg.title, formattedTotal, selectedDate, selectedPax)
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full py-3 px-6 rounded-2xl bg-[#25D366]/10 hover:bg-[#25D366]/20 border border-[#25D366]/40 text-[#128C7E] dark:text-[#25D366] font-bold text-xs tracking-wide transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <FaWhatsapp className="w-4 h-4 text-[#25D366]" />
-                <span>CONSULT VIA WHATSAPP</span>
-              </button>
+                <span>QUICK INQUIRY VIA WHATSAPP</span>
+              </a>
 
               <p className="text-[11px] text-center text-secondary-500 leading-tight">
                 No hidden fees. Instant confirmation and guaranteed 4WD jeep fleet.
@@ -895,9 +873,9 @@ export default function PackageDetailPage({ params }: PageProps) {
                   className="bg-white rounded-3xl border border-secondary-200/80 overflow-hidden shadow-sm hover:shadow-md transition-all flex flex-col justify-between group"
                 >
                   <div>
-                    <div className="relative aspect-16/10 overflow-hidden bg-secondary-100">
+                    <div className="relative aspect-16/10 overflow-hidden bg-secondary-100 dark:bg-[#17191C]">
                       <img
-                        src={pkg.coverImage || pkg.image || '/images/pkg-bluefire.png'}
+                        src={pkg.coverImage || pkg.image || '/images/bromo/bromo-hero-sunrise.jpg'}
                         alt={pkg.title}
                         className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                       />
@@ -911,25 +889,25 @@ export default function PackageDetailPage({ params }: PageProps) {
                         <Star className="w-3.5 h-3.5 fill-primary-500" />
                         <span>{(pkg.rating || 5.0).toFixed(1)}</span>
                       </div>
-                      <h4 className="font-extrabold text-base text-secondary-950 group-hover:text-primary-600 transition leading-snug line-clamp-2 mb-2">
+                      <h4 className="font-extrabold text-base text-secondary-950 dark:text-white group-hover:text-primary-600 transition leading-snug line-clamp-2 mb-2">
                         {pkg.title}
                       </h4>
-                      <p className="text-xs text-secondary-600 line-clamp-2">
+                      <p className="text-xs text-secondary-600 dark:text-secondary-400 line-clamp-2">
                         {Array.isArray(pkg.highlights) ? pkg.highlights.join(' • ') : pkg.description}
                       </p>
                     </div>
                   </div>
 
-                  <div className="p-5 pt-0 border-t border-secondary-100 mt-4 flex items-center justify-between">
+                  <div className="p-5 pt-0 border-t border-secondary-100 dark:border-[#32363E] mt-4 flex items-center justify-between">
                     <div>
-                      <span className="text-[10px] text-secondary-500 block">Mulai dari</span>
-                      <span className="text-sm font-black text-primary-600">{pkg.price}</span>
+                      <span className="text-[10px] text-secondary-500 dark:text-secondary-400 block">Starting from</span>
+                      <span className="text-sm font-black text-primary-600 dark:text-primary-400">{pkg.price}</span>
                     </div>
                     <Link
                       href={`/packages/${pkg.slug || pkg.id}`}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-secondary-950 hover:bg-primary-500 hover:text-secondary-950 text-white text-xs font-bold transition-all"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-secondary-950 hover:bg-primary-500 text-white text-xs font-bold transition-all"
                     >
-                      <span>Detail</span>
+                      <span>Details</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                   </div>
@@ -948,7 +926,7 @@ export default function PackageDetailPage({ params }: PageProps) {
         >
           <div className="flex items-center justify-between text-white max-w-7xl mx-auto w-full">
             <span className="text-sm font-bold">
-              {currentPkg.title} - Foto {activeImageIndex + 1} dari {galleryList.length}
+              {currentPkg.title} - Photo {activeImageIndex + 1} of {galleryList.length}
             </span>
             <button
               onClick={() => setIsLightboxOpen(false)}
@@ -981,193 +959,6 @@ export default function PackageDetailPage({ params }: PageProps) {
                 <img src={img} alt="thumb" className="w-full h-full object-cover" />
               </button>
             ))}
-          </div>
-        </div>
-      )}
-
-      {/* ONLINE BOOKING FORM MODAL */}
-      {isBookingModalOpen && (
-        <div
-          className="fixed inset-0 z-50 bg-secondary-950/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto"
-          onClick={() => setIsBookingModalOpen(false)}
-        >
-          <div
-            className="bg-white rounded-3xl p-6 sm:p-8 max-w-lg w-full border border-secondary-200 shadow-2xl relative animate-scale-in my-8 text-secondary-950"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="flex items-center justify-between pb-4 border-b border-secondary-100 mb-6">
-              <div>
-                <span className="text-[11px] font-black uppercase tracking-wider text-primary-600 block">
-                  Konfirmasi Pemesanan Tur
-                </span>
-                <h3 className="text-xl font-black text-secondary-950">{currentPkg.title}</h3>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsBookingModalOpen(false)}
-                className="p-2 rounded-full hover:bg-secondary-100 text-secondary-500 hover:text-secondary-950 transition cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            {bookingError && (
-              <div className="mb-4 p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 shrink-0 text-red-600" />
-                <span>{bookingError}</span>
-              </div>
-            )}
-
-            {/* Summary preview */}
-            <div className="bg-secondary-50 p-4 rounded-2xl border border-secondary-200/80 mb-6 text-xs space-y-1.5">
-              <div className="flex justify-between">
-                <span className="text-secondary-600">Tanggal Keberangkatan:</span>
-                <span className="font-bold text-secondary-950">{selectedDate || 'Mendatang'}</span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-secondary-600">Jumlah Peserta:</span>
-                <span className="font-bold text-secondary-950">{selectedPax} Peserta</span>
-              </div>
-              <div className="flex justify-between border-t border-secondary-200 pt-1.5 font-bold">
-                <span>Total Estimasi:</span>
-                <span className="text-primary-600 text-sm">{formattedTotal}</span>
-              </div>
-            </div>
-
-            <form onSubmit={handleOnlineBookingSubmit} className="space-y-4">
-              <div>
-                <label className="block text-xs font-bold text-secondary-800 mb-1.5">
-                  Nama Lengkap Pemesan *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={customerName}
-                  onChange={(e) => setCustomerName(e.target.value)}
-                  placeholder="Contoh: Dimas Pratama"
-                  className="w-full px-4 py-2.5 bg-secondary-50 border border-secondary-200 rounded-xl text-sm text-secondary-950 focus:outline-none focus:ring-2 focus:ring-primary-500"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-secondary-800 mb-1.5">
-                    Nomor WhatsApp Aktif *
-                  </label>
-                  <input
-                    type="tel"
-                    required
-                    value={whatsappNumber}
-                    onChange={(e) => setWhatsappNumber(e.target.value)}
-                    placeholder="081234567890"
-                    className="w-full px-4 py-2.5 bg-secondary-50 border border-secondary-200 rounded-xl text-sm text-secondary-950 focus:outline-none focus:ring-2 focus:ring-primary-500"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-bold text-secondary-800 mb-1.5">
-                    Email (Opsional)
-                  </label>
-                  <input
-                    type="email"
-                    value={customerEmail}
-                    onChange={(e) => setCustomerEmail(e.target.value)}
-                    placeholder="nama@email.com"
-                    className="w-full px-4 py-2.5 bg-secondary-50 border border-secondary-200 rounded-xl text-sm text-secondary-950 focus:outline-none focus:ring-2 focus:ring-primary-500"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-secondary-800 mb-1.5">
-                  Lokasi Penjemputan di Banyuwangi
-                </label>
-                <input
-                  type="text"
-                  value={pickupLocation}
-                  onChange={(e) => setPickupLocation(e.target.value)}
-                  placeholder="Contoh: Hotel Ketapang Indah / Stasiun Banyuwangi Kota"
-                  className="w-full px-4 py-2.5 bg-secondary-50 border border-secondary-200 rounded-xl text-sm text-secondary-950 focus:outline-none focus:ring-2 focus:ring-primary-500"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-bold text-secondary-800 mb-1.5">
-                  Permintaan Khusus / Catatan Tambahan
-                </label>
-                <textarea
-                  rows={2}
-                  value={specialRequests}
-                  onChange={(e) => setSpecialRequests(e.target.value)}
-                  placeholder="Catatan menu makanan khusus, ukuran masker anak, dll."
-                  className="w-full px-4 py-2 bg-secondary-50 border border-secondary-200 rounded-xl text-sm text-secondary-950 focus:outline-none focus:ring-2 focus:ring-primary-500"
-                ></textarea>
-              </div>
-
-              <div className="pt-2">
-                <button
-                  type="submit"
-                  disabled={isSubmitting}
-                  className="w-full py-3.5 px-6 rounded-2xl bg-primary-500 hover:bg-primary-400 text-secondary-950 font-black text-sm tracking-wide shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
-                >
-                  {isSubmitting ? (
-                    <span>MEMPROSES RESERVASI...</span>
-                  ) : (
-                    <span>KONFIRMASI RESERVASI SEKARANG</span>
-                  )}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-      {/* CONFIRMED BOOKING SUCCESS MODAL */}
-      {confirmedBooking && (
-        <div
-          className="fixed inset-0 z-50 bg-secondary-950/85 backdrop-blur-sm flex items-center justify-center p-4"
-          onClick={() => setConfirmedBooking(null)}
-        >
-          <div
-            className="bg-white rounded-3xl p-6 sm:p-8 max-w-md w-full border border-secondary-200 shadow-2xl text-center animate-scale-in text-secondary-950"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4">
-              <Check className="w-8 h-8 stroke-[3]" />
-            </div>
-
-            <span className="text-xs font-black uppercase tracking-wider text-emerald-600 block mb-1">
-              Reservasi Berhasil Dibuat!
-            </span>
-            <h3 className="text-2xl font-black text-secondary-950 mb-2">Kode Reservasi Anda</h3>
-
-            <div className="bg-primary-50 border-2 border-dashed border-primary-400 p-3 rounded-2xl mb-4 font-mono text-xl font-black text-primary-700 tracking-wider">
-              {confirmedBooking.bookingCode}
-            </div>
-
-            <p className="text-xs text-secondary-600 leading-relaxed mb-6">
-              Rincian booking untuk <span className="font-bold text-secondary-950">{confirmedBooking.customerName}</span> ({confirmedBooking.numParticipants} Peserta) telah tercatat di sistem kami.
-            </p>
-
-            <div className="space-y-3">
-              <a
-                href={getWhatsAppLink(
-                  `Halo Admin Ijen Tour! Saya telah melakukan reservasi online dengan Kode Booking: *${confirmedBooking.bookingCode}* untuk paket *${confirmedBooking.packageName}* pada tanggal ${confirmedBooking.departureDate}. Mohon konfirmasi ketersediaan armada dan guide. Terima kasih!`
-                )}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full py-3.5 px-6 rounded-2xl bg-[#25D366] hover:bg-[#20bd5a] text-white font-black text-sm flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
-              >
-                <FaWhatsapp className="w-5 h-5" />
-                <span>KONFIRMASI VIA WHATSAPP</span>
-              </a>
-
-              <Link
-                href="/booking"
-                className="block w-full py-3 px-6 rounded-2xl bg-secondary-100 hover:bg-secondary-200 text-secondary-800 font-bold text-xs transition"
-              >
-                Cek Status Pemesanan
-              </Link>
-            </div>
           </div>
         </div>
       )}

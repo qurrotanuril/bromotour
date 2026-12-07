@@ -37,12 +37,12 @@ interface GeminiBlogModalProps {
 }
 
 const SYSTEM_CATEGORIES = [
-  "Guide",
+  "Guides",
   "Tips & Tricks",
-  "Ijen Geology & Nature",
+  "Volcano & Nature",
   "Local Culture",
   "Destinations",
-  "Culinary",
+  "Photography",
 ];
 
 const PRESET_AUDIENCES = [

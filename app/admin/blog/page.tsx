@@ -31,7 +31,7 @@ export default function AdminBlogPage() {
   const [category, setCategory] = useState("Guide");
   const [excerpt, setExcerpt] = useState("");
   const [content, setContent] = useState("");
-  const [image, setImage] = useState("/images/pkg-bluefire.png");
+  const [image, setImage] = useState("/images/bromo/bromo-penanjakan.jpg");
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [successMessage, setSuccessMessage] = useState("");

@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
+import { prisma, safeJsonParse } from "@/lib/prisma";
 import { generateBookingCode } from "@/lib/utils";
 import { requireAdmin } from "@/lib/auth";
 import { calculateCustomTourEstimate } from "@/lib/customTour";
@@ -17,7 +17,7 @@ export async function GET(request: Request) {
     const userId = searchParams.get("userId");
     const bookingType = searchParams.get("type");
 
-    const where: any = {};
+    const where: Record<string, unknown> = {};
     if (status && status !== "ALL") {
       where.status = status;
     }
@@ -61,26 +61,35 @@ export async function POST(request: Request) {
       whatsappNumber,
       departureDate,
       numParticipants = 1,
-      basePrice = 750000,
+      basePrice = 850000,
       addons = [],
       specialRequests = "",
-      pickupLocation = "Banyuwangi",
+      pickupLocation = "Malang / Surabaya",
       // Custom Tour Specific Fields
       destinations = [],
       durationId = "1d",
-      transportId = "mpv",
+      transportId = "jeep-4wd",
       guideId = "certified-guide",
       addonIds = [],
     } = body;
 
-    if (!customerName || !whatsappNumber) {
+    if (!customerName || !String(customerName).trim() || !whatsappNumber) {
       return NextResponse.json(
         { error: "Customer name and WhatsApp number are required." },
         { status: 400 }
       );
     }
 
-    const sanitizedWhatsApp = whatsappNumber.replace(/[^0-9]/g, "");
+    const cleanName = String(customerName).trim();
+    const cleanEmail = customerEmail ? String(customerEmail).trim() : null;
+    if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      return NextResponse.json(
+        { error: "Please enter a valid email address." },
+        { status: 400 }
+      );
+    }
+
+    const sanitizedWhatsApp = String(whatsappNumber).replace(/[^0-9]/g, "");
     if (sanitizedWhatsApp.length < 8) {
       return NextResponse.json(
         { error: "Please enter a valid WhatsApp number (at least 8 digits)." },
@@ -88,9 +97,44 @@ export async function POST(request: Request) {
       );
     }
 
-    const bookingCode = generateBookingCode();
     const pax = Math.max(1, Math.min(50, Number(numParticipants) || 1));
-    const validDepartureDate = departureDate || new Date().toISOString().split("T")[0];
+    const validDepartureDate =
+      departureDate && String(departureDate).trim()
+        ? String(departureDate).trim()
+        : new Date().toISOString().split("T")[0];
+
+    // Prevent accidental double-submit duplicates within 60 seconds
+    const recentCutoff = new Date(Date.now() - 60 * 1000);
+    const targetPackageLabel =
+      bookingType === "CUSTOM"
+        ? undefined
+        : packageName
+        ? String(packageName).trim()
+        : undefined;
+
+    const duplicateRecent = await prisma.booking.findFirst({
+      where: {
+        whatsappNumber: sanitizedWhatsApp,
+        departureDate: validDepartureDate,
+        numParticipants: pax,
+        bookingType: bookingType === "CUSTOM" ? "CUSTOM" : "REGULAR",
+        ...(targetPackageLabel ? { packageName: targetPackageLabel } : {}),
+        createdAt: { gte: recentCutoff },
+      },
+      orderBy: { createdAt: "desc" },
+    });
+
+    if (duplicateRecent) {
+      return NextResponse.json({
+        success: true,
+        duplicatePrevented: true,
+        message: "Your reservation is already recorded.",
+        bookingCode: duplicateRecent.bookingCode,
+        booking: duplicateRecent,
+      });
+    }
+
+    const bookingCode = generateBookingCode();
 
     // ==========================================
     // 1. HANDLE CUSTOM TOUR PACKAGE REQUEST
@@ -155,8 +199,8 @@ export async function POST(request: Request) {
           bookingType: "CUSTOM",
           tripPackageId: null,
           packageName: customTripTitle,
-          customerName: customerName.trim(),
-          customerEmail: customerEmail ? customerEmail.trim() : null,
+          customerName: cleanName,
+          customerEmail: cleanEmail,
           customerPhone: customerPhone || sanitizedWhatsApp,
           whatsappNumber: sanitizedWhatsApp,
           departureDate: validDepartureDate,
@@ -169,8 +213,8 @@ export async function POST(request: Request) {
           estimatedPrice: breakdown.estimatedTotal,
           finalPrice: null, // Admin must review and approve
           customDetails: JSON.stringify(customSnapshot),
-          specialRequests: specialRequests ? specialRequests.trim() : null,
-          pickupLocation: pickupLocation ? pickupLocation.trim() : "Banyuwangi Area",
+          specialRequests: specialRequests ? String(specialRequests).trim() : null,
+          pickupLocation: pickupLocation ? String(pickupLocation).trim() : "Malang / Surabaya Area",
           status: "PENDING",
           paymentStatus: "PENDING",
         },
@@ -181,7 +225,7 @@ export async function POST(request: Request) {
         data: {
           type: "booking",
           title: "New Custom Trip Request",
-          description: `${customerName.trim()} requested a custom trip: ${verifiedDestinations.map((d) => d.name).join(", ")} (${pax} pax). Estimated: Rp ${breakdown.estimatedTotal.toLocaleString("id-ID")}`,
+          description: `${cleanName} requested a custom trip: ${verifiedDestinations.map((d) => d.name).join(", ")} (${pax} pax). Estimated: Rp ${breakdown.estimatedTotal.toLocaleString("id-ID")}`,
           link: "/admin/bookings",
           unread: true,
         },
@@ -204,16 +248,39 @@ export async function POST(request: Request) {
     // ==========================================
     // 2. HANDLE REGULAR TOUR PACKAGE RESERVATION
     // ==========================================
-    if (!packageName) {
+    if (!packageName || !String(packageName).trim()) {
       return NextResponse.json(
         { error: "Tour package name is required for regular booking." },
         { status: 400 }
       );
     }
 
-    const addonList = Array.isArray(addons) ? addons : [];
-    const addonTotal = addonList.reduce((sum: number, a: any) => sum + (Number(a.price) || 0), 0);
-    const subtotal = Number(basePrice) * pax;
+    const cleanPackageName = String(packageName).trim();
+
+    // Server-side authoritative pricing lookup when package exists in DB
+    const dbPackage = await prisma.tripPackage.findFirst({
+      where: tripPackageId
+        ? { id: String(tripPackageId), isActive: true }
+        : { title: cleanPackageName, isActive: true },
+      select: { id: true, title: true, basePrice: true, addons: true },
+    });
+
+    const authoritativeBasePrice = dbPackage ? Number(dbPackage.basePrice) : Math.max(0, Number(basePrice) || 850000);
+    const dbAddons = dbPackage ? safeJsonParse<Array<{ id?: string; name?: string; price?: number }>>(dbPackage.addons, []) : [];
+
+    const requestedAddons = Array.isArray(addons) ? addons : [];
+    const verifiedAddonList = requestedAddons.map((a: { id?: string; name?: string; price?: number }) => {
+      if (dbAddons.length > 0) {
+        const matched = dbAddons.find((da) => (a.id && da.id === a.id) || (a.name && da.name === a.name));
+        if (matched) {
+          return { id: matched.id || a.id, name: matched.name || a.name, price: Number(matched.price) || 0 };
+        }
+      }
+      return { id: a.id, name: String(a.name || "Add-on"), price: Math.max(0, Number(a.price) || 0) };
+    });
+
+    const addonTotal = verifiedAddonList.reduce((sum, a) => sum + (Number(a.price) || 0), 0);
+    const subtotal = authoritativeBasePrice * pax;
     const discountAmount = 0;
     const totalPrice = subtotal + addonTotal - discountAmount;
 
@@ -222,23 +289,23 @@ export async function POST(request: Request) {
         bookingCode,
         bookingType: "REGULAR",
         userId: null,
-        tripPackageId: tripPackageId || null,
-        packageName,
-        customerName: customerName.trim(),
-        customerEmail: customerEmail ? customerEmail.trim() : null,
+        tripPackageId: dbPackage?.id || (tripPackageId ? String(tripPackageId) : null),
+        packageName: dbPackage?.title || cleanPackageName,
+        customerName: cleanName,
+        customerEmail: cleanEmail,
         customerPhone: customerPhone || sanitizedWhatsApp,
         whatsappNumber: sanitizedWhatsApp,
         departureDate: validDepartureDate,
         numParticipants: pax,
-        basePrice: Number(basePrice),
-        addons: JSON.stringify(addonList),
+        basePrice: authoritativeBasePrice,
+        addons: JSON.stringify(verifiedAddonList),
         addonTotal,
         discountAmount,
         totalPrice,
         estimatedPrice: totalPrice,
         finalPrice: totalPrice,
-        specialRequests: specialRequests ? specialRequests.trim() : null,
-        pickupLocation: pickupLocation ? pickupLocation.trim() : "Banyuwangi",
+        specialRequests: specialRequests ? String(specialRequests).trim() : null,
+        pickupLocation: pickupLocation ? String(pickupLocation).trim() : "Malang / Surabaya Area",
         status: "PENDING",
         paymentStatus: "PENDING",
       },
@@ -249,7 +316,7 @@ export async function POST(request: Request) {
       data: {
         type: "booking",
         title: "New Reservation Received",
-        description: `${customerName.trim()} booked '${packageName}' (${pax} pax). Code: ${bookingCode}`,
+        description: `${cleanName} booked '${booking.packageName}' (${pax} pax). Code: ${bookingCode}`,
         link: "/admin/bookings",
         unread: true,
       },

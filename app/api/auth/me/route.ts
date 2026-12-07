@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getAdminSession } from "@/lib/auth";
+import { getAdminSession, isStaffRole } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 export async function GET(request: NextRequest) {
@@ -21,11 +21,12 @@ export async function GET(request: NextRequest) {
         role: true,
         phone: true,
         avatarUrl: true,
+        isActive: true,
         createdAt: true,
       },
     });
 
-    if (!user || user.role !== "ADMIN") {
+    if (!user || !user.isActive || !isStaffRole(user.role)) {
       return NextResponse.json(
         { success: false, authenticated: false },
         { status: 401 }
@@ -39,7 +40,7 @@ export async function GET(request: NextRequest) {
     });
   } catch {
     return NextResponse.json(
-      { success: false, error: "Gagal memverifikasi sesi." },
+      { success: false, error: "Failed to verify session." },
       { status: 500 }
     );
   }

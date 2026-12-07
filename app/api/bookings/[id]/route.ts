@@ -1,6 +1,21 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/auth";
+import { requireAdmin, getAdminSession } from "@/lib/auth";
+
+function maskPhone(phone?: string | null): string {
+  if (!phone) return "";
+  const clean = phone.trim();
+  if (clean.length <= 6) return "****";
+  return `${clean.slice(0, 4)}****${clean.slice(-3)}`;
+}
+
+function maskEmail(email?: string | null): string | null {
+  if (!email) return null;
+  const [user, domain] = email.split("@");
+  if (!domain) return "***";
+  const prefix = user.length <= 2 ? user[0] || "*" : user.slice(0, 2);
+  return `${prefix}***@${domain}`;
+}
 
 export async function GET(
   request: Request,
@@ -8,11 +23,21 @@ export async function GET(
 ) {
   try {
     const { id } = await params;
+    const normalized = id.trim().toUpperCase();
+
     const booking = await prisma.booking.findFirst({
-      where: { OR: [{ id }, { bookingCode: id }] },
+      where: {
+        OR: [
+          { id: id.trim() },
+          { bookingCode: id.trim() },
+          { bookingCode: normalized },
+        ],
+      },
       include: {
         user: { select: { id: true, name: true, email: true, phone: true } },
-        tripPackage: true,
+        tripPackage: {
+          select: { id: true, title: true, slug: true, duration: true, price: true, coverImage: true },
+        },
       },
     });
 
@@ -20,7 +45,35 @@ export async function GET(
       return NextResponse.json({ error: "Booking not found." }, { status: 404 });
     }
 
-    return NextResponse.json({ success: true, booking });
+    const admin = await getAdminSession(request);
+    if (admin) {
+      return NextResponse.json({ success: true, booking });
+    }
+
+    // Mask sensitive customer PII for public booking code lookup
+    const publicBooking = {
+      id: booking.id,
+      bookingCode: booking.bookingCode,
+      bookingType: booking.bookingType,
+      packageName: booking.packageName,
+      departureDate: booking.departureDate,
+      numParticipants: booking.numParticipants,
+      customerName: booking.customerName,
+      customerEmail: maskEmail(booking.customerEmail),
+      whatsappNumber: maskPhone(booking.whatsappNumber),
+      pickupLocation: booking.pickupLocation,
+      customDetails: booking.customDetails,
+      estimatedPrice: booking.estimatedPrice,
+      finalPrice: booking.finalPrice,
+      totalPrice: booking.totalPrice,
+      status: booking.status,
+      paymentStatus: booking.paymentStatus,
+      adminNotes: booking.adminNotes,
+      tripPackage: booking.tripPackage,
+      createdAt: booking.createdAt,
+    };
+
+    return NextResponse.json({ success: true, booking: publicBooking });
   } catch (error) {
     console.error("GET /api/bookings/[id] error:", error);
     return NextResponse.json({ error: "Failed to load reservation details." }, { status: 500 });

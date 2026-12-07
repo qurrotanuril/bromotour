@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useId } from 'react';
+import Link from 'next/link';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   X,
@@ -20,6 +21,8 @@ import {
   Eye,
   Plus,
   Minus,
+  Copy,
+  Check,
 } from 'lucide-react';
 import { FaWhatsapp } from 'react-icons/fa';
 import { useBookingModal } from '@/lib/bookingModalStore';
@@ -82,9 +85,12 @@ export default function BookingModal() {
 
   // UI state
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [submitError, setSubmitError] = useState('');
   const [isPreviewOpen, setIsPreviewOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [confirmedCode, setConfirmedCode] = useState('');
+  const [copiedCode, setCopiedCode] = useState(false);
   const [lastWhatsAppUrl, setLastWhatsAppUrl] = useState('');
 
   // Unique IDs for accessibility
@@ -149,8 +155,11 @@ export default function BookingModal() {
       }
 
       setErrors({});
+      setSubmitError('');
       setIsSuccess(false);
       setIsSubmitting(false);
+      setConfirmedCode('');
+      setCopiedCode(false);
     }
   }, [isOpen, initialData]);
 
@@ -193,6 +202,7 @@ export default function BookingModal() {
 
   // Preview message generator
   const currentWhatsAppMessage = createTourBookingWhatsAppMessage({
+    bookingCode: confirmedCode || undefined,
     fullName: fullName || '(Your full name)',
     nationality: nationality || '(Nationality)',
     email: email || '(Email address)',
@@ -201,6 +211,8 @@ export default function BookingModal() {
     tourDate: getFormattedDateDisplay(tourDate) || '(dd/mm/yyyy)',
     participants: participants || 1,
     pickupLocation: pickupLocation || '(Pickup location)',
+    addonsSummary: initialData.addonsSummary,
+    estimatedTotal: initialData.estimatedTotal,
     specialRequests: specialRequests || '',
   });
 
@@ -248,62 +260,82 @@ export default function BookingModal() {
     setParticipants(next);
   };
 
-  // Handle submit and redirect to WhatsApp
+  // Handle submit: validate, save booking to DB, generate BRM code, then open WhatsApp
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
 
     if (!validateForm()) {
-      // Find first error and scroll if needed
       return;
     }
 
     setIsSubmitting(true);
+    setSubmitError('');
 
-    const bookingData: TourBookingInquiryData = {
-      fullName: fullName.trim(),
-      nationality: nationality.trim(),
-      email: email.trim(),
-      whatsapp: whatsapp.trim(),
-      packageName: selectedPackage,
-      tourDate: getFormattedDateDisplay(tourDate),
-      participants,
-      pickupLocation: pickupLocation.trim(),
-      specialRequests: specialRequests.trim(),
-    };
-
-    const finalMessage = createTourBookingWhatsAppMessage(bookingData);
-    const waUrl = getWhatsAppLink(finalMessage);
-    setLastWhatsAppUrl(waUrl);
-
-    // Asynchronously record lead to backend if API exists (non-blocking)
     try {
-      fetch('/api/bookings', {
+      const matchedPkg = packageOptions.find((p) => p.title === selectedPackage);
+      const res = await fetch('/api/bookings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
+          tripPackageId: initialData.tripPackageId || (matchedPkg?.id !== 'custom-private' ? matchedPkg?.id : undefined),
           packageName: selectedPackage,
           customerName: fullName.trim(),
           customerEmail: email.trim(),
           whatsappNumber: whatsapp.trim(),
+          customerPhone: whatsapp.trim(),
           departureDate: tourDate,
           numParticipants: Number(participants) || 1,
+          basePrice: initialData.basePrice,
+          addons: initialData.addons || [],
           pickupLocation: pickupLocation.trim(),
-          specialRequests: `Nationality: ${nationality.trim()}\n${specialRequests.trim()}`,
+          specialRequests: `Nationality: ${nationality.trim()}${specialRequests.trim() ? `\n${specialRequests.trim()}` : ''}`,
         }),
-      }).catch(() => {
-        // ignore background logging errors so user experience is never blocked
       });
-    } catch {
-      // ignore
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to save your booking. Please try again.');
+      }
+
+      const generatedCode = data.bookingCode || data.booking?.bookingCode || '';
+      setConfirmedCode(generatedCode);
+
+      const bookingData: TourBookingInquiryData = {
+        bookingCode: generatedCode || undefined,
+        fullName: fullName.trim(),
+        nationality: nationality.trim(),
+        email: email.trim(),
+        whatsapp: whatsapp.trim(),
+        packageName: selectedPackage,
+        tourDate: getFormattedDateDisplay(tourDate),
+        participants,
+        pickupLocation: pickupLocation.trim(),
+        addonsSummary: initialData.addonsSummary,
+        estimatedTotal: initialData.estimatedTotal,
+        specialRequests: specialRequests.trim(),
+      };
+
+      const finalMessage = createTourBookingWhatsAppMessage(bookingData);
+      const waUrl = getWhatsAppLink(finalMessage);
+      setLastWhatsAppUrl(waUrl);
+      setIsSuccess(true);
+
+      if (typeof window !== 'undefined') {
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+      }
+    } catch (err: any) {
+      setSubmitError(err.message || 'An error occurred while creating your booking.');
+    } finally {
+      setIsSubmitting(false);
     }
+  };
 
-    // Direct redirect to WhatsApp
-    setIsSuccess(true);
-    setIsSubmitting(false);
-
-    // Open WhatsApp in new tab / window
-    if (typeof window !== 'undefined') {
-      window.open(waUrl, '_blank', 'noopener,noreferrer');
+  const handleCopyBookingCode = () => {
+    if (confirmedCode && navigator.clipboard) {
+      navigator.clipboard.writeText(confirmedCode);
+      setCopiedCode(true);
+      setTimeout(() => setCopiedCode(false), 2000);
     }
   };
 
@@ -351,7 +383,7 @@ export default function BookingModal() {
                   Book Your Tour
                 </h2>
                 <p className="text-xs sm:text-sm text-secondary-600 dark:text-secondary-300">
-                  Fill in the details below to reserve directly with the Ijen Tour guide and coordinator team.
+                  Fill in the details below to reserve directly with the Mount Bromo Trip guide and coordinator team.
                 </p>
               </div>
 
@@ -372,34 +404,63 @@ export default function BookingModal() {
                 <motion.div
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  className="py-8 text-center space-y-5"
+                  className="py-6 text-center space-y-5"
                 >
-                  <div className="w-20 h-20 rounded-full bg-[#25D366]/15 text-[#25D366] flex items-center justify-center mx-auto shadow-inner">
-                    <CheckCircle2 className="w-12 h-12" />
+                  <div className="w-18 h-18 rounded-full bg-[#25D366]/15 text-[#25D366] flex items-center justify-center mx-auto shadow-inner">
+                    <CheckCircle2 className="w-10 h-10" />
                   </div>
 
                   <div className="space-y-2 max-w-md mx-auto">
+                    <span className="inline-block text-[11px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/60 px-3 py-1 rounded-full">
+                      Reservation Saved
+                    </span>
                     <h3 className="text-2xl font-black text-secondary-950 dark:text-white">
-                      Opening WhatsApp...
+                      Continue on WhatsApp
                     </h3>
                     <p className="text-xs sm:text-sm text-secondary-600 dark:text-secondary-300">
-                      Your adventure details for{' '}
-                      <strong className="text-secondary-950 dark:text-white">{fullName}</strong> have been prepared.
-                      If WhatsApp does not open automatically, please click the button below.
+                      Your reservation for{' '}
+                      <strong className="text-secondary-950 dark:text-white">{fullName}</strong> is recorded.
+                      Please send the pre-filled message in WhatsApp to confirm 4WD jeep availability.
                     </p>
                   </div>
 
+                  {confirmedCode && (
+                    <div className="max-w-md mx-auto p-3.5 bg-primary-500/10 border border-primary-500/30 rounded-2xl flex items-center justify-between gap-3">
+                      <div className="text-left">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-secondary-500 dark:text-secondary-400 block">
+                          Booking Reference Code
+                        </span>
+                        <span className="font-mono text-base font-black text-primary-600 dark:text-primary-400">
+                          {confirmedCode}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleCopyBookingCode}
+                        className="px-3 py-1.5 rounded-xl bg-white dark:bg-secondary-800 border border-secondary-200 dark:border-secondary-700 text-xs font-bold text-secondary-800 dark:text-secondary-200 inline-flex items-center gap-1.5 cursor-pointer"
+                      >
+                        {copiedCode ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
+                        <span>{copiedCode ? 'Copied' : 'Copy'}</span>
+                      </button>
+                    </div>
+                  )}
+
                   <div className="bg-secondary-50 dark:bg-secondary-800/60 p-4 rounded-2xl border border-secondary-200/80 dark:border-secondary-700 text-left max-w-md mx-auto text-xs space-y-1.5 font-sans">
                     <p className="font-bold text-secondary-900 dark:text-white flex items-center gap-1.5">
-                      <Compass className="w-4 h-4 text-primary-500" />
+                      <Compass className="w-4 h-4 text-primary-500 shrink-0" />
                       <span>{selectedPackage}</span>
                     </p>
                     <p className="text-secondary-600 dark:text-secondary-300">
-                      📅 Date: {getFormattedDateDisplay(tourDate)} • 👥 {participants} Participants
+                      📅 Date: {getFormattedDateDisplay(tourDate)} • 👥 {participants} Guest(s)
                     </p>
                     <p className="text-secondary-600 dark:text-secondary-300">
                       📍 Pickup: {pickupLocation}
                     </p>
+                    {initialData.estimatedTotal && (
+                      <p className="font-bold text-primary-600 dark:text-primary-400 pt-1">
+                        💰 Estimated Total: {initialData.estimatedTotal}
+                      </p>
+                    )}
                   </div>
 
                   <div className="pt-2 flex flex-col sm:flex-row gap-3 justify-center max-w-md mx-auto">
@@ -410,20 +471,26 @@ export default function BookingModal() {
                       className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-2xl bg-[#25D366] hover:bg-[#1ebe5b] text-white font-extrabold text-sm shadow-lg shadow-[#25D366]/25 transition"
                     >
                       <FaWhatsapp className="w-5 h-5" />
-                      <span>Open WhatsApp Again</span>
+                      <span>Open WhatsApp Chat</span>
                     </a>
-                    <button
-                      type="button"
+                    <Link
+                      href="/booking"
                       onClick={closeBookingModal}
-                      className="px-6 py-3.5 rounded-2xl border border-secondary-300 dark:border-secondary-700 hover:bg-secondary-100 dark:hover:bg-secondary-800 text-secondary-700 dark:text-secondary-200 font-bold text-sm transition cursor-pointer"
+                      className="inline-flex items-center justify-center px-5 py-3.5 rounded-2xl border border-secondary-300 dark:border-secondary-700 hover:bg-secondary-100 dark:hover:bg-secondary-800 text-secondary-700 dark:text-secondary-200 font-bold text-sm transition"
                     >
-                      Done
-                    </button>
+                      Track Booking
+                    </Link>
                   </div>
                 </motion.div>
               ) : (
                 /* MAIN FORM */
                 <form id={formId} onSubmit={handleSubmit} className="space-y-5" noValidate>
+                  {submitError && (
+                    <div className="p-3.5 rounded-2xl bg-red-500/10 border border-red-500/30 text-red-600 dark:text-red-400 text-xs flex items-center gap-2.5">
+                      <AlertCircle className="w-4 h-4 shrink-0" />
+                      <span className="font-semibold">{submitError}</span>
+                    </div>
+                  )}
                   {/* FIELD 1: Full Name */}
                   <div>
                     <label
@@ -867,7 +934,7 @@ export default function BookingModal() {
                   <div className="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-secondary-100/70 dark:bg-secondary-800/50 text-[11px] text-secondary-600 dark:text-secondary-400">
                     <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                     <span>
-                      Your information is safe. Click below to connect directly with official Ijen Tour WhatsApp support.
+                      Your information is safe. Submitting saves your booking reference and connects you directly with Mount Bromo Trip WhatsApp support.
                     </span>
                   </div>
 
