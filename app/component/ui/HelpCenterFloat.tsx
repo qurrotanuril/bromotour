@@ -244,69 +244,74 @@ export default function HelpCenterFloat() {
                 </a>
               </div>
 
-              {/* 4. Verified Official Social Media Row */}
-              <div className="mt-3.5 pt-3 border-t border-secondary-100 dark:border-secondary-800">
-                <div className="flex items-center justify-between mb-2 px-0.5">
-                  <span className="text-[11px] font-bold text-secondary-500 uppercase tracking-wider">
-                    Official Social Channels
-                  </span>
-                  <span className="text-[10px] text-secondary-400">Verified</span>
+              {/* 4. Official Social Media Row (only displayed when social links are configured) */}
+              {(OFFICIAL_SOCIAL_LINKS.instagram ||
+                OFFICIAL_SOCIAL_LINKS.facebook ||
+                OFFICIAL_SOCIAL_LINKS.youtube ||
+                OFFICIAL_SOCIAL_LINKS.tiktok) && (
+                <div className="mt-3.5 pt-3 border-t border-secondary-100 dark:border-secondary-800">
+                  <div className="flex items-center justify-between mb-2 px-0.5">
+                    <span className="text-[11px] font-bold text-secondary-500 uppercase tracking-wider">
+                      Official Social Channels
+                    </span>
+                    <span className="text-[10px] text-secondary-400">Verified</span>
+                  </div>
+
+                  <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
+                    {OFFICIAL_SOCIAL_LINKS.instagram && (
+                      <a
+                        href={OFFICIAL_SOCIAL_LINKS.instagram}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Official Instagram"
+                        className="flex flex-col items-center justify-center py-2 px-0.5 sm:py-2.5 sm:px-1 rounded-2xl bg-secondary-50 dark:bg-secondary-900 hover:bg-pink-50 dark:hover:bg-pink-950/30 border border-secondary-200/80 dark:border-secondary-800 hover:border-pink-300 transition text-secondary-700 dark:text-secondary-300 hover:text-pink-600 group"
+                      >
+                        <FaInstagram className="w-4 h-4 mb-1 group-hover:scale-110 transition-transform" />
+                        <span className="text-[9px] sm:text-[10px] font-semibold">Instagram</span>
+                      </a>
+                    )}
+
+                    {OFFICIAL_SOCIAL_LINKS.facebook && (
+                      <a
+                        href={OFFICIAL_SOCIAL_LINKS.facebook}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Official Facebook"
+                        className="flex flex-col items-center justify-center py-2 px-0.5 sm:py-2.5 sm:px-1 rounded-2xl bg-secondary-50 dark:bg-secondary-900 hover:bg-blue-50 dark:hover:bg-blue-950/30 border border-secondary-200/80 dark:border-secondary-800 hover:border-blue-300 transition text-secondary-700 dark:text-secondary-300 hover:text-blue-600 group"
+                      >
+                        <FaFacebook className="w-4 h-4 mb-1 group-hover:scale-110 transition-transform" />
+                        <span className="text-[9px] sm:text-[10px] font-semibold">Facebook</span>
+                      </a>
+                    )}
+
+                    {OFFICIAL_SOCIAL_LINKS.youtube && (
+                      <a
+                        href={OFFICIAL_SOCIAL_LINKS.youtube}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Official YouTube"
+                        className="flex flex-col items-center justify-center py-2 px-0.5 sm:py-2.5 sm:px-1 rounded-2xl bg-secondary-50 dark:bg-secondary-900 hover:bg-red-50 dark:hover:bg-red-950/30 border border-secondary-200/80 dark:border-secondary-800 hover:border-red-300 transition text-secondary-700 dark:text-secondary-300 hover:text-red-600 group"
+                      >
+                        <FaYoutube className="w-4 h-4 mb-1 group-hover:scale-110 transition-transform" />
+                        <span className="text-[9px] sm:text-[10px] font-semibold">YouTube</span>
+                      </a>
+                    )}
+
+                    {OFFICIAL_SOCIAL_LINKS.tiktok && (
+                      <a
+                        href={OFFICIAL_SOCIAL_LINKS.tiktok}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label="Official TikTok"
+                        className="flex flex-col items-center justify-center py-2 px-0.5 sm:py-2.5 sm:px-1 rounded-2xl bg-secondary-50 dark:bg-secondary-900 hover:bg-secondary-100 dark:hover:bg-secondary-800 border border-secondary-200/80 dark:border-secondary-800 transition text-secondary-700 dark:text-secondary-300 hover:text-secondary-950 dark:hover:text-white group"
+                      >
+                        <FaTiktok className="w-4 h-4 mb-1 group-hover:scale-110 transition-transform" />
+                        <span className="text-[9px] sm:text-[10px] font-semibold">TikTok</span>
+                      </a>
+                    )}
+                  </div>
                 </div>
-
-                <div className="grid grid-cols-4 gap-1.5 sm:gap-2">
-                  {/* Instagram */}
-                  <a
-                    href={OFFICIAL_SOCIAL_LINKS.instagram}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Official Instagram"
-                    title="Instagram @mountbromotrip"
-                    className="flex flex-col items-center justify-center py-2 px-0.5 sm:py-2.5 sm:px-1 rounded-2xl bg-secondary-50 dark:bg-secondary-900 hover:bg-pink-50 dark:hover:bg-pink-950/30 border border-secondary-200/80 dark:border-secondary-800 hover:border-pink-300 transition text-secondary-700 dark:text-secondary-300 hover:text-pink-600 group"
-                  >
-                    <FaInstagram className="w-4 h-4 mb-1 group-hover:scale-110 transition-transform" />
-                    <span className="text-[9px] sm:text-[10px] font-semibold">Instagram</span>
-                  </a>
-
-                  {/* Facebook */}
-                  <a
-                    href={OFFICIAL_SOCIAL_LINKS.facebook}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Official Facebook"
-                    title="Facebook @mountbromotrip"
-                    className="flex flex-col items-center justify-center py-2 px-0.5 sm:py-2.5 sm:px-1 rounded-2xl bg-secondary-50 dark:bg-secondary-900 hover:bg-blue-50 dark:hover:bg-blue-950/30 border border-secondary-200/80 dark:border-secondary-800 hover:border-blue-300 transition text-secondary-700 dark:text-secondary-300 hover:text-blue-600 group"
-                  >
-                    <FaFacebook className="w-4 h-4 mb-1 group-hover:scale-110 transition-transform" />
-                    <span className="text-[9px] sm:text-[10px] font-semibold">Facebook</span>
-                  </a>
-
-                  {/* YouTube */}
-                  <a
-                    href={OFFICIAL_SOCIAL_LINKS.youtube}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Official YouTube"
-                    title="YouTube @mountbromotrip"
-                    className="flex flex-col items-center justify-center py-2 px-0.5 sm:py-2.5 sm:px-1 rounded-2xl bg-secondary-50 dark:bg-secondary-900 hover:bg-red-50 dark:hover:bg-red-950/30 border border-secondary-200/80 dark:border-secondary-800 hover:border-red-300 transition text-secondary-700 dark:text-secondary-300 hover:text-red-600 group"
-                  >
-                    <FaYoutube className="w-4 h-4 mb-1 group-hover:scale-110 transition-transform" />
-                    <span className="text-[9px] sm:text-[10px] font-semibold">YouTube</span>
-                  </a>
-
-                  {/* TikTok */}
-                  <a
-                    href={OFFICIAL_SOCIAL_LINKS.tiktok}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="Official TikTok"
-                    title="TikTok @mountbromotrip"
-                    className="flex flex-col items-center justify-center py-2 px-0.5 sm:py-2.5 sm:px-1 rounded-2xl bg-secondary-50 dark:bg-secondary-900 hover:bg-secondary-100 dark:hover:bg-secondary-800 border border-secondary-200/80 dark:border-secondary-800 transition text-secondary-700 dark:text-secondary-300 hover:text-secondary-950 dark:hover:text-white group"
-                  >
-                    <FaTiktok className="w-4 h-4 mb-1 group-hover:scale-110 transition-transform" />
-                    <span className="text-[9px] sm:text-[10px] font-semibold">TikTok</span>
-                  </a>
-                </div>
-              </div>
+              )}
             </motion.div>
           )}
         </AnimatePresence>
@@ -349,7 +354,7 @@ export default function HelpCenterFloat() {
         </motion.button>
       </aside>
 
-      {/* Full Ijen Tour Assistant Window */}
+      {/* Full Mount Bromo Trip Assistant Window */}
       <MenuChatbot
         isOpen={isAssistantOpen}
         onClose={() => setIsAssistantOpen(false)}

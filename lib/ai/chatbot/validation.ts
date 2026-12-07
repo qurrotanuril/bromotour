@@ -56,12 +56,12 @@ export function detectPromptInjection(text: string): { isInjection: boolean; rea
 }
 
 /**
- * Checks if the query is strictly relevant to Ijen Tour services, travel, destinations, or bookings.
- * Allows language feedback/corrections and general knowledge about Mount Ijen.
+ * Checks if the query is relevant to Mount Bromo Trip services, travel, destinations, or inquiries.
+ * Allows language feedback/corrections and general knowledge about Mount Bromo.
  */
 export function checkTopicRelevance(text: string): {
   isRelevant: boolean;
-  category?: "ijen_tour" | "off_topic";
+  category?: "bromo_tour" | "off_topic";
 } {
   const lower = text.toLowerCase().trim();
 
@@ -86,55 +86,54 @@ export function checkTopicRelevance(text: string): {
     /(english|indo|indonesian|bahasa|language|speak|explain|apologize|sorry)/i.test(lower) &&
     /(why|please|tolong|pakai|gunakan|use|speak|explain|still|bisa|in english)/i.test(lower)
   ) {
-    return { isRelevant: true, category: "ijen_tour" };
+    return { isRelevant: true, category: "bromo_tour" };
   }
 
   // Conversational greetings
   if (/^(halo|hai|hi|hello|pagi|siang|malam|good morning|good afternoon|help|bantuan)[\s!.]*$/i.test(lower)) {
-    return { isRelevant: true, category: "ijen_tour" };
+    return { isRelevant: true, category: "bromo_tour" };
   }
 
   // Allowed domain keywords
   const allowedKeywords = [
     "package", "packages", "offer", "catalog", "katalog", "available", "list",
-    "ijen", "kawah", "crater", "blue fire", "api biru", "paket", "tour", "trip", "wisata", "liburan", "vacation",
-    "banyuwangi", "bondowoso", "paltuding", "gunung", "mountain", "volcano", "baluran", "djawatan", "de djawatan",
-    "kawah wurung", "sukamade", "red island", "pulau merah", "bromo", "tumpak sewu", "harga", "biaya", "tarif", "cost", "price",
-    "budget", "jadwal", "schedule", "date", "tanggal", "durasi", "duration", "hari", "day", "malam", "night",
-    "itinerary", "rute", "fasilitas", "facility", "include", "termasuk", "exclude", "tidak termasuk", "masker",
-    "gas mask", "respirator", "sepatu", "baju", "jaket", "suhu", "dingin", "cold", "weather", "cuaca", "sehat", "surat sehat",
-    "anak", "lansia", "troli", "trolley", "taxi ijen", "safety", "aman", "bahaya", "booking", "pesan", "reservasi",
-    "custom", "pax", "orang", "person", "group", "rombongan", "private", "open trip", "sharing", "midnight",
-    "sunrise", "penjemputan", "pickup", "hotel", "stasiun", "bandara", "ferry", "bali", "gilimanuk", "ketapang",
+    "bromo", "kawah", "crater", "sunrise", "penanjakan", "king kong", "savanna", "teletubbies", "paket", "tour", "trip", "wisata", "liburan", "vacation",
+    "malang", "surabaya", "probolinggo", "cemoro lawang", "gunung", "mountain", "volcano", "tengger", "caldera", "kaldera",
+    "lautan pasir", "sea of sand", "whispering sands", "pasir berbisik", "madakaripura", "tumpak sewu", "semeru", "batok", "jeep", "4wd", "hardtop",
+    "harga", "biaya", "tarif", "cost", "price", "budget", "jadwal", "schedule", "date", "tanggal", "durasi", "duration", "hari", "day", "malam", "night",
+    "itinerary", "rute", "fasilitas", "facility", "include", "termasuk", "exclude", "tidak termasuk", "masker", "dust mask", "jaket", "jacket",
+    "sepatu", "baju", "suhu", "dingin", "cold", "weather", "cuaca", "sehat", "anak", "lansia", "kuda", "horse", "safety", "aman", "bahaya",
+    "booking", "inquiry", "pesan", "reservasi", "custom", "pax", "orang", "person", "group", "rombongan", "private", "open trip", "sharing", "midnight",
+    "penjemputan", "pickup", "hotel", "stasiun", "bandara", "airport", "meeting point",
     "faq", "kontak", "wa", "whatsapp", "admin", "guide", "pemandu", "rekomendasi", "recommend", "banding", "compare",
     "murah", "cheaper", "expensive", "mahal", "pemula", "beginner", "bawa", "bring", "packing", "pembatalan", "cancel",
-    "hrg", "brp", "brpa", "pket", "pkt", "ijn", "rekom",
-    // Geographical & General Ijen knowledge terms
-    "located", "location", "lokasi", "where is", "what is", "about ijen", "geography", "elevation", "height",
-    "second package", "2nd package", "paket kedua", "book this tour", "can i book",
+    "hrg", "brp", "brpa", "pket", "pkt", "brm", "rekom",
+    // Geographical & General Bromo knowledge terms
+    "located", "location", "lokasi", "where is", "what is", "about bromo", "geography", "elevation", "height",
+    "second package", "2nd package", "paket kedua", "plan this trip", "inquire",
   ];
 
   const matchesDomain = allowedKeywords.some((kw) => lower.includes(kw));
 
   if (matchesDomain) {
-    return { isRelevant: true, category: "ijen_tour" };
+    return { isRelevant: true, category: "bromo_tour" };
   }
 
   // General travel words
   const generalTravelWords = ["travel", "tour", "book", "cost", "jalan", "perjalanan", "tiket", "ticket", "guide", "sopir", "driver"];
   if (generalTravelWords.some((w) => lower.includes(w))) {
-    return { isRelevant: true, category: "ijen_tour" };
+    return { isRelevant: true, category: "bromo_tour" };
   }
 
   return { isRelevant: false, category: "off_topic" };
 }
 
 /**
- * Polite standardized fallback messages when customer asks outside the scope of Ijen Tour.
+ * Polite standardized fallback messages when customer asks outside the scope of Mount Bromo Trip.
  * English-only requirement: All customer-facing messages must be in English.
  */
 export function getOffTopicResponse(_language?: "en" | "id"): string {
-  return "I'm here to help with Mount Ijen tours, destinations, travel information, and Ijen Tour services. Could you ask me something related to your trip?";
+  return "I'm here to help with Mount Bromo tours, destinations, travel information, and Mount Bromo Trip services. Could you ask me something related to your trip?";
 }
 
 /**
@@ -172,7 +171,7 @@ export function groundPackageRecommendations(
  * Standard natural language fallback responses.
  */
 export const GREETING_RESPONSE_EN =
-  "Hello! How can I help you with your Mount Ijen trip today?";
+  "Hello! How can I help you with your Mount Bromo trip today?";
 
 export const CLARIFICATION_FALLBACK_EN =
   "Sorry, I couldn't quite understand that. Could you tell me a little more about what you'd like to know?";
@@ -181,19 +180,19 @@ export const SINGLE_CHAR_FALLBACK_EN =
   "Could you please provide a little more detail so I can help you?";
 
 export const OUT_OF_TOPIC_RESPONSE_EN =
-  "I'm here to help with Mount Ijen tours, destinations, travel information, and Ijen Tour services. Could you ask me something related to your trip?";
+  "I'm here to help with Mount Bromo tours, destinations, travel information, and Mount Bromo Trip services. Could you ask me something related to your trip?";
 
 export const UNAVAILABLE_INFO_RESPONSE_EN =
   "Sorry, I couldn't find that information in our current website data. Would you like to contact our team through WhatsApp for further assistance?";
 
 export const BOOKING_ASSISTANCE_RESPONSE_EN =
-  "Would you like to proceed with a booking? Our team can assist you through WhatsApp.";
+  "Would you like to submit a trip inquiry? Our coordinator can assist you with availability and scheduling directly through WhatsApp.";
 
 export const ACKNOWLEDGEMENT_RESPONSE_EN =
-  "Great! Is there anything else you would like to know about Mount Ijen or our tour packages? I'm here to help.";
+  "Great! Is there anything else you would like to know about Mount Bromo or our tour packages? I'm here to help.";
 
 export const WHY_ISOLATED_RESPONSE_EN =
-  "Could you specify what you'd like to know more about? For instance, are you asking about hiking guidelines, safety equipment, or our tour packages?";
+  "Could you specify what you'd like to know more about? For instance, are you asking about Mount Bromo packing tips, 4WD jeep routes, or our tour packages?";
 
 // Backwards compatibility alias
 export const CLARIFICATION_FALLBACK_ID = CLARIFICATION_FALLBACK_EN;
@@ -255,7 +254,7 @@ export function validateAndClassifyInput(params: {
   }
 
   // Common English suggested prompts
-  const defaultPrompts = ["View tour packages", "How much is Blue Fire tour?", "Can you recommend a tour?"];
+  const defaultPrompts = ["View tour packages", "How much is a Bromo sunrise tour?", "Can you recommend a tour?"];
 
   // 1. Empty message
   if (trimmed.length === 0) {
@@ -378,17 +377,17 @@ export function validateAndClassifyInput(params: {
 
     let correctiveResponse = "Sorry about that. I'll provide all responses in English. ";
 
-    if (lastSubstantiveQuery.includes("what is ijen") || lastSubstantiveQuery.includes("apa itu ijen")) {
+    if (lastSubstantiveQuery.includes("what is bromo") || lastSubstantiveQuery.includes("apa itu bromo")) {
       correctiveResponse +=
-        "Mount Ijen is a volcanic complex in East Java, Indonesia, known for its acidic crater lake and blue fire phenomenon.";
-    } else if (lastSubstantiveQuery.includes("blue fire")) {
+        "Mount Bromo is an active volcano in East Java's Tengger Caldera, famed for golden sunrises, the vast Sea of Sand, and scenic crater viewpoints.";
+    } else if (lastSubstantiveQuery.includes("sunrise")) {
       correctiveResponse +=
-        "Blue Fire is a natural volcanic phenomenon where ignited sulfuric gases create electric blue flames inside Mount Ijen crater.";
+        "Mount Bromo sunrise views are typically best between 05:15 AM and 05:45 AM from ridges like Penanjakan or King Kong Hill.";
     } else if (lastSubstantiveQuery.includes("where is") || lastSubstantiveQuery.includes("dimana")) {
       correctiveResponse +=
-        "Mount Ijen is located in East Java, Indonesia, bordering Banyuwangi and Bondowoso regencies.";
+        "Mount Bromo is located in Bromo Tengger Semeru National Park, East Java, Indonesia, easily accessible from Malang, Surabaya, and Probolinggo.";
     } else {
-      correctiveResponse += "How can I help you with your Mount Ijen trip today?";
+      correctiveResponse += "How can I help you with your Mount Bromo trip today?";
     }
 
     return {
@@ -396,7 +395,7 @@ export function validateAndClassifyInput(params: {
       intent: "CORRECTION_LANGUAGE",
       language: "en",
       responseMessage: correctiveResponse,
-      suggestedPrompts: ["View tour packages", "How much is Blue Fire tour?", "Can you recommend a tour?"],
+      suggestedPrompts: ["View tour packages", "How much is a Bromo sunrise tour?", "Can you recommend a tour?"],
     };
   }
 
@@ -413,64 +412,64 @@ export function validateAndClassifyInput(params: {
       intent: "WEATHER_INQUIRY",
       language: detectedInputLang,
       responseMessage:
-        "As an AI travel assistant, I do not have integration with real-time live weather station sensors today. However, typical weather at Mount Ijen features cool night temperatures between 8°C and 12°C, often dropping lower with summit winds. The dry season (April to October) generally offers clear skies, while the rainy season (November to March) can cause slippery trails and heavier fog. For live summit conditions and daily hiking advisories today, we recommend checking local forecasts or reaching out to our Ijen Tour coordinators on WhatsApp.",
+        "As an AI travel assistant, I do not have integration with real-time live weather station sensors today. However, typical pre-dawn weather at Mount Bromo viewpoints drops to chilly temperatures between 4°C and 10°C. The dry season (April to October) generally offers clearer sunrise skies, while the rainy season (November to March) brings mist and occasional rain. For live morning conditions today, we recommend checking local forecasts or reaching out to our Mount Bromo Trip team on WhatsApp.",
       suggestedPrompts: ["What should I bring?", "View tour packages", "Contact WhatsApp support"],
     };
   }
 
-  // 10. General Knowledge: "What is Ijen?" (Section 3 & 4)
-  const isWhatIsIjen =
-    /^(what is|tell me about|explain|apa itu|apakah itu) (mount ijen|kawah ijen|ijen|gunung ijen)[\s?!.]*$/i.test(lower) ||
-    /^(what is ijen|apa itu ijen|what is mount ijen)[\s?!.]*$/i.test(lower);
+  // 10. General Knowledge: "What is Bromo?"
+  const isWhatIsBromo =
+    /^(what is|tell me about|explain|apa itu|apakah itu) (mount bromo|bromo|gunung bromo|tengger caldera)[\s?!.]*$/i.test(lower) ||
+    /^(what is bromo|apa itu bromo|what is mount bromo)[\s?!.]*$/i.test(lower);
 
-  if (isWhatIsIjen) {
+  if (isWhatIsBromo) {
     return {
       isValid: true,
       intent: "GENERAL_KNOWLEDGE",
       language: detectedInputLang,
       responseMessage:
-        "Mount Ijen (Kawah Ijen) is an active stratovolcano complex located in East Java, Indonesia, rising to an elevation of 2,769 meters above sea level. It is world-renowned for its striking turquoise acidic crater lake—the largest highly acidic lake in the world—and the rare, mesmerizing electric Blue Fire phenomenon visible inside the crater at night. Mount Ijen is also famous for its traditional sulfur miners who hand-carry heavy sulfur blocks up the steep crater rim daily.",
-      suggestedPrompts: ["Where is Mount Ijen located?", "What is Blue Fire?", "View tour packages"],
+        "Mount Bromo is an iconic active stratovolcano standing at 2,329 meters above sea level inside the dramatic Tengger Caldera of Bromo Tengger Semeru National Park, East Java. Famous for its golden sunrise panoramas above a sea of clouds, classic 4WD Land Cruiser jeep tracks across the Sea of Sand, emerald Savanna hills, and accessible crater rim staircase, it is one of Indonesia's most unforgettable volcanic landscapes.",
+      suggestedPrompts: ["Where is Mount Bromo located?", "How is the sunrise schedule?", "View tour packages"],
     };
   }
 
-  // 11. General Knowledge: "What is Blue Fire?"
-  const isWhatIsBlueFire =
-    /^(what is|tell me about|explain|apa itu) (the blue fire|blue fire|api biru)[\s?!.]*$/i.test(lower) ||
-    /^(what is blue fire|apa itu blue fire)[\s?!.]*$/i.test(lower);
+  // 11. General Knowledge: "When is Bromo sunrise?" / Sea of Sand info
+  const isBromoHighlights =
+    /^(what is|tell me about|explain|apa itu) (the sea of sand|sea of sand|lautan pasir|penanjakan|bromo sunrise)[\s?!.]*$/i.test(lower) ||
+    /^(what time is bromo sunrise|jam berapa sunrise bromo)[\s?!.]*$/i.test(lower);
 
-  if (isWhatIsBlueFire) {
+  if (isBromoHighlights) {
     return {
       isValid: true,
       intent: "GENERAL_KNOWLEDGE",
       language: detectedInputLang,
       responseMessage:
-        "The electric Blue Fire of Mount Ijen is an extraordinary natural wonder caused by high-pressure sulfuric gases emerging from deep volcanic vents at temperatures up to 600°C. When these concentrated gases come into contact with oxygen in the atmosphere at night, they ignite and burn with an intense, electric-blue flame reaching up to 5 meters high. Visible only in total darkness between 02:00 AM and 04:30 AM, Kawah Ijen is one of only two places on Earth where this phenomenon can be consistently observed.",
-      suggestedPrompts: ["How much is the Blue Fire tour?", "Is it safe to hike Ijen?", "View tour packages"],
+        "Mount Bromo sunrise typically reaches peak golden light between 05:15 AM and 05:45 AM from elevated viewpoints like Mount Penanjakan and King Kong Hill. After sunrise, 4WD jeeps descend into the vast Sea of Sand surrounding the smoking crater rim before continuing toward Whispering Sands and the emerald Savanna hills.",
+      suggestedPrompts: ["How much is a Bromo sunrise tour?", "Is Bromo safe for families?", "View tour packages"],
     };
   }
 
-  // 12. General Knowledge: "Where is Mount Ijen located?"
-  const isWhereIsIjen =
-    /^(where is|where is located|dimana|lokasi|dimanakah) (mount ijen|kawah ijen|ijen|gunung ijen)[\s\w]*$/i.test(lower) ||
-    lower.includes("where is mount ijen") ||
-    lower.includes("where is ijen located");
+  // 12. General Knowledge: "Where is Mount Bromo located?"
+  const isWhereIsBromo =
+    /^(where is|where is located|dimana|lokasi|dimanakah) (mount bromo|bromo|gunung bromo)[\s\w]*$/i.test(lower) ||
+    lower.includes("where is mount bromo") ||
+    lower.includes("where is bromo located");
 
-  if (isWhereIsIjen) {
+  if (isWhereIsBromo) {
     return {
       isValid: true,
       intent: "GENERAL_KNOWLEDGE",
       language: detectedInputLang,
       responseMessage:
-        "Mount Ijen is located in East Java, Indonesia, situated along the geographical border between Banyuwangi Regency and Bondowoso Regency. The standard trekking basecamp and park entrance is Paltuding, situated approximately 1.5 to 2 hours' drive from Banyuwangi city center and the Ketapang Ferry Port (the main crossing point from Bali).",
-      suggestedPrompts: ["What packages do you offer?", "How much is the Blue Fire tour?", "What is Ijen?"],
+        "Mount Bromo is located in Bromo Tengger Semeru National Park, East Java, Indonesia, spanning Probolinggo, Pasuruan, Malang, and Lumajang regencies. Visitors commonly depart from Surabaya (~3-3.5 hours), Malang (~2.5-3 hours), or nearby Cemoro Lawang village at the caldera rim.",
+      suggestedPrompts: ["What packages do you offer?", "How much is a Bromo sunrise tour?", "What is Mount Bromo?"],
     };
   }
 
-  // 13. Verified Safety Inquiry: "Is it safe to hike Ijen?" (Section 3 & 4)
+  // 13. Verified Safety Inquiry: "Is it safe to visit Bromo?"
   const isGeneralSafety =
-    /^(is it safe to hike|is ijen safe|is it safe|safety of hiking|apakah aman mendaki ijen)/i.test(lower) &&
-    !/(anak|child|children|kids|lansia|elderly|tua|troli|trolley)/i.test(lower);
+    /^(is it safe to hike|is bromo safe|is it safe|safety of hiking|safety of visiting|apakah aman ke bromo)/i.test(lower) &&
+    !/(anak|child|children|kids|lansia|elderly|tua)/i.test(lower);
 
   if (isGeneralSafety) {
     return {
@@ -478,14 +477,14 @@ export function validateAndClassifyInput(params: {
       intent: "SAFETY_INFO",
       language: detectedInputLang,
       responseMessage:
-        "Hiking Mount Ijen is a moderate to challenging 3.0 to 3.5 km trek taking approximately 1.5 to 2.5 hours at a steady pace, featuring steep dirt inclines of up to 35 degrees. While safe for individuals with normal physical fitness, it requires essential precautions due to cold night temperatures (8-12°C) and toxic sulfur dioxide (SO2) volcanic gases near the crater rim. Certified respirator gas masks are mandatory. Hikers are officially required to obtain a medical health certificate before climbing, and the trek is not recommended for individuals with severe asthma, heart conditions, respiratory ailments, or pregnant women. For children or elderly travelers, local licensed 'Trolley Taxis' (troli tambang) are available at Paltuding Basecamp.",
+        "Visiting Mount Bromo is generally safe and accessible for most travelers because 4WD jeeps handle the steep mountain roads and volcanic Sea of Sand. The main walk involves roughly 1.5 km on flat sand (with optional local horses) plus ~250 concrete stairs with railings to the crater rim. Because pre-dawn temperatures dip to 4-10°C and volcanic dust can blow across the sand, bring a warm jacket, closed shoes, and a dust mask/scarf, and always follow TNBTS park safety barriers.",
       suggestedPrompts: ["What should I bring?", "What packages do you offer?", "Contact WhatsApp support"],
     };
   }
 
-  // 14. Booking Assistance: "Can I book this tour?" / "How can I book?"
+  // 14. Booking / Inquiry Assistance
   const isDirectBooking =
-    /^(can i book|how can i book|can we book|i want to book|mau booking|bisa booking|cara pesan|booking this tour)/i.test(lower) ||
+    /^(can i book|how can i book|can we book|i want to book|mau booking|bisa booking|cara pesan|plan this trip|booking this tour)/i.test(lower) ||
     lower === "can i book this tour?" ||
     lower === "can i book this tour";
 
@@ -495,7 +494,7 @@ export function validateAndClassifyInput(params: {
       intent: "BOOKING_INQUIRY",
       language: detectedInputLang,
       responseMessage:
-        "Would you like to proceed with a booking? Our team can assist you through WhatsApp. You can also click 'Book This Tour' on any package card to select your departure date and reserve your slots.",
+        "Would you like to submit a trip inquiry? Our coordinator can check dates, share pricing, and confirm your arrangement manually via WhatsApp. You can also click 'Plan Trip' or open any tour package to fill out your trip details.",
       suggestedPrompts: ["View tour packages", "Contact WhatsApp support", "Tour prices"],
     };
   }
@@ -515,12 +514,12 @@ export function validateAndClassifyInput(params: {
         intent: "FOLLOW_UP_ISOLATED",
         language: detectedInputLang,
         responseMessage: WHY_ISOLATED_RESPONSE_EN,
-        suggestedPrompts: ["Ijen hiking preparation", "Why is a gas mask required?", "Can you recommend a tour?"],
+        suggestedPrompts: ["Bromo packing preparation", "Why is a warm jacket needed?", "Can you recommend a tour?"],
       };
     }
   }
 
-  // 16. Topic Boundary Check (Section 9 Out of Topic)
+  // 16. Topic Boundary Check (Out of Topic)
   const topicCheck = checkTopicRelevance(normalizedQuery);
   if (!topicCheck.isRelevant) {
     return {
@@ -528,7 +527,7 @@ export function validateAndClassifyInput(params: {
       intent: "OUT_OF_TOPIC",
       language: detectedInputLang,
       responseMessage: OUT_OF_TOPIC_RESPONSE_EN,
-      suggestedPrompts: ["Show tour packages", "How much is Blue Fire tour?", "How to book a trip"],
+      suggestedPrompts: ["Show tour packages", "How much is a Bromo sunrise tour?", "How to submit a trip inquiry"],
     };
   }
 

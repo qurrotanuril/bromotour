@@ -424,7 +424,7 @@ export default function GeminiBlogModal({
                   disabled={isGenerating}
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
-                  placeholder="e.g. Best Time to Visit Mount Ijen for Blue Fire"
+                  placeholder="e.g. Best Time to Visit Mount Bromo for Sunrise"
                   className="w-full px-4 py-2.5 bg-white border border-secondary-200 rounded-xl text-xs sm:text-sm font-medium text-secondary-950 focus:outline-none focus:ring-2 focus:ring-primary-500 transition"
                 />
 
@@ -695,7 +695,7 @@ export default function GeminiBlogModal({
                       </div>
                     ) : (
                       <div className="p-3 bg-white rounded-xl border border-dashed border-secondary-200 text-center text-xs text-secondary-500">
-                        Press <strong>✨ Get AI Suggestions</strong> to receive unique Mount Ijen angles.
+                        Press <strong>✨ Get AI Suggestions</strong> to receive unique Mount Bromo angles.
                       </div>
                     )}
 
@@ -1139,7 +1139,7 @@ export default function GeminiBlogModal({
                   type="text"
                   value={primaryKeyword}
                   onChange={(e) => setPrimaryKeyword(e.target.value)}
-                  placeholder="e.g. Mount Ijen blue fire safety (can be edited manually)"
+                  placeholder="e.g. Mount Bromo sunrise viewpoints (can be edited manually)"
                   className="w-full px-4 py-2.5 bg-white border border-secondary-200 rounded-xl text-xs font-medium text-secondary-950 focus:outline-none focus:ring-2 focus:ring-primary-500"
                 />
               </div>
@@ -1352,7 +1352,7 @@ export default function GeminiBlogModal({
                       onChange={(e) => setIncludeCta(e.target.checked)}
                       className="w-4 h-4 rounded text-amber-600 focus:ring-amber-500 accent-amber-500 cursor-pointer"
                     />
-                    <span className="text-amber-900 font-bold">Booking CTA (Ijen Tour)</span>
+                    <span className="text-amber-900 font-bold">Inquiry CTA (Mount Bromo Trip)</span>
                   </label>
                 </div>
               </div>
@@ -1381,7 +1381,7 @@ export default function GeminiBlogModal({
                       Gemini AI is Writing the Article Based on Your Preferences...
                     </h4>
                     <p className="text-xs text-secondary-400 mt-1 max-w-md">
-                      Applying perspective "{focus || topic}", optimizing keyword #{primaryKeyword || "Mount Ijen"}, composing structured Markdown and FAQ.
+                      Applying perspective "{focus || topic}", optimizing keyword #{primaryKeyword || "Mount Bromo"}, composing structured Markdown and FAQ.
                     </p>
                   </div>
                 </div>

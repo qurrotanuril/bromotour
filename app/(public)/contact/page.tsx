@@ -159,17 +159,25 @@ export default function ContactPage() {
                 <span>Chat on WhatsApp</span>
               </a>
 
-              <div className="pt-4 border-t border-secondary-100 dark:border-[#32363E] flex items-center gap-3">
-                <a href={OFFICIAL_SOCIAL_LINKS.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="w-9 h-9 rounded-full bg-secondary-100 dark:bg-[#17191C] flex items-center justify-center text-secondary-700 dark:text-secondary-300 hover:text-primary-500 transition">
-                  <FaInstagram className="w-4 h-4" />
-                </a>
-                <a href={OFFICIAL_SOCIAL_LINKS.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="w-9 h-9 rounded-full bg-secondary-100 dark:bg-[#17191C] flex items-center justify-center text-secondary-700 dark:text-secondary-300 hover:text-primary-500 transition">
-                  <FaFacebook className="w-4 h-4" />
-                </a>
-                <a href={OFFICIAL_SOCIAL_LINKS.youtube} target="_blank" rel="noopener noreferrer" aria-label="YouTube" className="w-9 h-9 rounded-full bg-secondary-100 dark:bg-[#17191C] flex items-center justify-center text-secondary-700 dark:text-secondary-300 hover:text-primary-500 transition">
-                  <FaYoutube className="w-4 h-4" />
-                </a>
-              </div>
+              {(OFFICIAL_SOCIAL_LINKS.instagram || OFFICIAL_SOCIAL_LINKS.facebook || OFFICIAL_SOCIAL_LINKS.youtube) && (
+                <div className="pt-4 border-t border-secondary-100 dark:border-[#32363E] flex items-center gap-3">
+                  {OFFICIAL_SOCIAL_LINKS.instagram && (
+                    <a href={OFFICIAL_SOCIAL_LINKS.instagram} target="_blank" rel="noopener noreferrer" aria-label="Instagram" className="w-9 h-9 rounded-full bg-secondary-100 dark:bg-[#17191C] flex items-center justify-center text-secondary-700 dark:text-secondary-300 hover:text-primary-500 transition">
+                      <FaInstagram className="w-4 h-4" />
+                    </a>
+                  )}
+                  {OFFICIAL_SOCIAL_LINKS.facebook && (
+                    <a href={OFFICIAL_SOCIAL_LINKS.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook" className="w-9 h-9 rounded-full bg-secondary-100 dark:bg-[#17191C] flex items-center justify-center text-secondary-700 dark:text-secondary-300 hover:text-primary-500 transition">
+                      <FaFacebook className="w-4 h-4" />
+                    </a>
+                  )}
+                  {OFFICIAL_SOCIAL_LINKS.youtube && (
+                    <a href={OFFICIAL_SOCIAL_LINKS.youtube} target="_blank" rel="noopener noreferrer" aria-label="YouTube" className="w-9 h-9 rounded-full bg-secondary-100 dark:bg-[#17191C] flex items-center justify-center text-secondary-700 dark:text-secondary-300 hover:text-primary-500 transition">
+                      <FaYoutube className="w-4 h-4" />
+                    </a>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 

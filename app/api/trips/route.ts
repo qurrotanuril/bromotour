@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma, safeJsonParse } from "@/lib/prisma";
 import { createSlug } from "@/lib/utils";
-import { defaultPackages } from "@/app/lib/packagesStorage";
 import { requireAdmin, getAdminSession } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 
@@ -49,43 +48,41 @@ export async function GET(request: Request) {
     });
 
     if (dbPackages.length === 0) {
-      // If admin requested inactive or specific filter and nothing found, return empty list
-      if (includeInactive || category || featured) {
-        return NextResponse.json({
-          success: true,
-          source: "database",
-          packages: [],
-        });
-      }
-
-      // For public listing, only fallback if DB is truly empty
       return NextResponse.json({
         success: true,
-        source: "fallback",
-        packages: defaultPackages,
+        source: "database",
+        packages: [],
       });
     }
 
-    // Format & parse all JSON strings into typed objects
+    // Format & parse all JSON strings into typed objects without inventing missing fields
     const formatted = dbPackages.map((pkg) => {
-      const rawGallery = safeJsonParse<any[]>(pkg.galleryImages, [pkg.coverImage]);
-      // Standardize gallery to string array or object array with url
+      const rawGallery = safeJsonParse<any[]>(pkg.galleryImages, []);
       const gallery = Array.isArray(rawGallery)
-        ? rawGallery.map((g) => (typeof g === "string" ? g : g?.url || ""))
-        : [pkg.coverImage];
+        ? rawGallery
+            .map((g) => (typeof g === "string" ? g.trim() : (g?.url || "").trim()))
+            .filter(Boolean)
+        : [];
+      if (pkg.coverImage && pkg.coverImage.trim() && !gallery.includes(pkg.coverImage.trim())) {
+        gallery.unshift(pkg.coverImage.trim());
+      }
 
       return {
         ...pkg,
-        image: pkg.coverImage,
+        image: pkg.coverImage?.trim() || gallery[0] || "",
         gallery,
         galleryImages: rawGallery,
-        highlights: safeJsonParse<string[]>(pkg.highlights, []),
-        included: safeJsonParse<any[]>(pkg.includedItems, []),
-        excluded: safeJsonParse<any[]>(pkg.excludedItems, []),
-        packingList: safeJsonParse<any[]>(pkg.packingList, []),
-        faqs: safeJsonParse<any[]>(pkg.faqs, []),
-        itinerary: safeJsonParse<any[]>(pkg.itineraries, []),
-        addons: safeJsonParse<any[]>(pkg.addons, []),
+        highlights: safeJsonParse<string[]>(pkg.highlights, []).filter((h) => typeof h === "string" && h.trim() !== ""),
+        included: safeJsonParse<any[]>(pkg.includedItems, []).filter((item) =>
+          typeof item === "string" ? item.trim() !== "" : Boolean(item?.item?.trim())
+        ),
+        excluded: safeJsonParse<any[]>(pkg.excludedItems, []).filter((item) =>
+          typeof item === "string" ? item.trim() !== "" : Boolean(item?.item?.trim())
+        ),
+        packingList: safeJsonParse<any[]>(pkg.packingList, []).filter((p) => Boolean(p?.item?.trim())),
+        faqs: safeJsonParse<any[]>(pkg.faqs, []).filter((f) => Boolean(f?.q?.trim() && f?.a?.trim())),
+        itinerary: safeJsonParse<any[]>(pkg.itineraries, []).filter((step) => Boolean(step?.title?.trim())),
+        addons: safeJsonParse<any[]>(pkg.addons, []).filter((a) => Boolean(a?.name?.trim())),
       };
     });
 
@@ -96,11 +93,10 @@ export async function GET(request: Request) {
     });
   } catch (error: any) {
     console.error("GET /api/trips error:", error);
-    return NextResponse.json({
-      success: true,
-      source: "fallback-error",
-      packages: defaultPackages,
-    });
+    return NextResponse.json(
+      { success: false, source: "error", packages: [], error: "Failed to load tour packages." },
+      { status: 500 }
+    );
   }
 }
 
@@ -119,30 +115,31 @@ export async function POST(request: Request) {
       title,
       slug: customSlug,
       category = "regular",
-      packageType = "Open Trip",
-      duration = "1 Day",
+      packageType = "",
+      duration = "",
       durationDays = 1,
       durationNights = 0,
-      price = "IDR 850,000",
-      basePrice = 850000,
+      price = "",
+      basePrice = 0,
       currency = "IDR",
-      pricingUnit = "per person",
+      pricingUnit = "",
       discountPrice,
-      groupDiscountPercent = 10,
-      minParticipants = 1,
-      maxParticipants = 15,
-      difficulty = "Easy – Moderate (250 Crater Stairs)",
-      altitude = "2,770m ASL",
-      meetingPoint = "Malang / Surabaya / Probolinggo",
-      pickupArea = "Surabaya & Malang City Area",
-      departureTime = "00:30 AM",
-      recommendedAge = "7 - 65 Years",
-      badge = "Best Seller",
-      rating = 5.0,
-      savedCount = "1.5K+",
-      image = "/images/bromo/bromo-hero-sunrise.jpg",
+      groupDiscountPercent = 0,
+      minParticipants = 0,
+      maxParticipants = 0,
+      difficulty = "",
+      altitude = "",
+      meetingPoint = "",
+      pickupArea = "",
+      departureTime = "",
+      recommendedAge = "",
+      badge = "",
+      rating = 0,
+      savedCount = "",
+      image = "",
       coverImage,
-      gallery = [],
+      gallery,
+      galleryImages,
       description = "",
       shortDescription = "",
       safetyInfo = "",
@@ -153,14 +150,16 @@ export async function POST(request: Request) {
       ogImage = "",
       highlights = [],
       itinerary = [],
-      included = [],
-      excluded = [],
+      included,
+      inclusions,
+      excluded,
+      exclusions,
       packingList = [],
       faqs = [],
       addons = [],
       isFeatured = true,
-      isTrending = true,
-      isRecent = true,
+      isTrending = false,
+      isRecent = false,
       isActive = true,
       sortOrder = 0,
     } = body;
@@ -186,54 +185,94 @@ export async function POST(request: Request) {
       finalSlug = `${finalSlug}-${Date.now().toString(36)}`;
     }
 
-    const effectiveCover = coverImage || image || "/images/bromo/bromo-hero-sunrise.jpg";
-    const galleryPayload = Array.isArray(gallery) && gallery.length > 0
+    const effectiveCover = (coverImage ?? image ?? "").trim();
+    const rawGalleryInput = Array.isArray(galleryImages)
+      ? galleryImages
+      : Array.isArray(gallery)
       ? gallery
-      : [effectiveCover];
+      : [];
+    const galleryPayload = rawGalleryInput.filter((g: any) =>
+      typeof g === "string" ? g.trim() !== "" : Boolean(g?.url?.trim())
+    );
+
+    const includedInput = Array.isArray(inclusions)
+      ? inclusions
+      : Array.isArray(included)
+      ? included
+      : [];
+    const excludedInput = Array.isArray(exclusions)
+      ? exclusions
+      : Array.isArray(excluded)
+      ? excluded
+      : [];
+
+    const cleanHighlights = Array.isArray(highlights)
+      ? highlights.map((h: any) => String(h).trim()).filter(Boolean)
+      : [];
+    const cleanIncluded = includedInput
+      .map((i: any) => (typeof i === "string" ? i.trim() : String(i?.item || "").trim()))
+      .filter(Boolean);
+    const cleanExcluded = excludedInput
+      .map((e: any) => (typeof e === "string" ? e.trim() : String(e?.item || "").trim()))
+      .filter(Boolean);
+    const cleanPacking = Array.isArray(packingList)
+      ? packingList.filter((p: any) => Boolean(p?.item?.trim()))
+      : [];
+    const cleanFaqs = Array.isArray(faqs)
+      ? faqs.filter((f: any) => Boolean(f?.q?.trim() && f?.a?.trim()))
+      : [];
+    const cleanItinerary = Array.isArray(itinerary)
+      ? itinerary.filter((it: any) => Boolean(it?.title?.trim()))
+      : [];
+    const cleanAddons = Array.isArray(addons)
+      ? addons.filter((ad: any) => Boolean(ad?.name?.trim()))
+      : [];
+
+    const parsedBasePrice = Number(basePrice) || 0;
 
     const newPackage = await prisma.tripPackage.create({
       data: {
         title: title.trim(),
         slug: finalSlug,
         category,
-        packageType,
-        duration,
+        packageType: packageType ? String(packageType).trim() : null,
+        duration: duration ? String(duration).trim() : "",
         durationDays: Number(durationDays) || 1,
         durationNights: Number(durationNights) || 0,
-        price,
-        basePrice: Number(basePrice) || 850000,
-        currency,
-        pricingUnit,
+        price: price ? String(price).trim() : "",
+        basePrice: parsedBasePrice,
+        currency: currency ? String(currency).trim() : "IDR",
+        pricingUnit: pricingUnit ? String(pricingUnit).trim() : "",
         discountPrice: discountPrice ? Number(discountPrice) : null,
         groupDiscountPercent: Number(groupDiscountPercent) || 0,
-        minParticipants: Number(minParticipants) || 1,
-        maxParticipants: Number(maxParticipants) || 15,
-        difficulty,
-        altitude,
-        meetingPoint,
-        pickupArea,
-        departureTime,
-        recommendedAge,
-        badge,
-        rating: Number(rating) || 5.0,
-        savedCount: savedCount || "1.5K+",
+        minParticipants: Number(minParticipants) || 0,
+        maxParticipants: Number(maxParticipants) || 0,
+        difficulty: difficulty ? String(difficulty).trim() : "",
+        altitude: altitude ? String(altitude).trim() : null,
+        meetingPoint: meetingPoint ? String(meetingPoint).trim() : null,
+        pickupArea: pickupArea ? String(pickupArea).trim() : null,
+        departureTime: departureTime ? String(departureTime).trim() : null,
+        recommendedAge: recommendedAge ? String(recommendedAge).trim() : null,
+        badge: badge ? String(badge).trim() : null,
+        rating: Number(rating) || 0,
+        savedCount: savedCount ? String(savedCount).trim() : null,
         coverImage: effectiveCover,
         galleryImages: JSON.stringify(galleryPayload),
-        description,
-        shortDescription: shortDescription || description.slice(0, 150),
-        safetyInfo,
-        importantNotes,
-        priceNotes,
-        metaTitle: metaTitle || `${title} | Mount Bromo Trip`,
-        metaDescription: metaDescription || shortDescription || description.slice(0, 160),
-        ogImage: ogImage || effectiveCover,
-        highlights: JSON.stringify(highlights),
-        includedItems: JSON.stringify(included),
-        excludedItems: JSON.stringify(excluded),
-        packingList: JSON.stringify(packingList),
-        faqs: JSON.stringify(faqs),
-        itineraries: JSON.stringify(itinerary),
-        addons: JSON.stringify(addons),
+        description: description.trim(),
+        shortDescription: shortDescription ? String(shortDescription).trim() : null,
+        safetyInfo: safetyInfo ? String(safetyInfo).trim() : null,
+        importantNotes: importantNotes ? String(importantNotes).trim() : null,
+        priceNotes: priceNotes ? String(priceNotes).trim() : null,
+        metaTitle: metaTitle ? String(metaTitle).trim() : null,
+        metaDescription: metaDescription ? String(metaDescription).trim() : null,
+        ogImage: ogImage ? String(ogImage).trim() : null,
+        highlights: JSON.stringify(cleanHighlights),
+        includedItems: JSON.stringify(cleanIncluded),
+        excludedItems: JSON.stringify(cleanExcluded),
+        packingList: JSON.stringify(cleanPacking),
+        faqs: JSON.stringify(cleanFaqs),
+        itineraries: JSON.stringify(cleanItinerary),
+        addons: JSON.stringify(cleanAddons),
         isFeatured: Boolean(isFeatured),
         isTrending: Boolean(isTrending),
         isRecent: Boolean(isRecent),

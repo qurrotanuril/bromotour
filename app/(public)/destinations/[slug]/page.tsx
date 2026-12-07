@@ -4,12 +4,8 @@ import { use, useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ArrowLeft, MapPin, ArrowUpRight, Clock, Star } from 'lucide-react';
-import {
-  defaultDestinations,
-  Destination,
-  getDestinationBySlugFromList,
-} from '@/app/lib/destinationsStorage';
-import { defaultPackages, TourPackage } from '@/app/lib/packagesStorage';
+import { defaultDestinations, Destination, getDestinationBySlugFromList } from '@/app/lib/destinationsStorage';
+import { TourPackage } from '@/app/lib/packagesStorage';
 import { useBookingModal } from '@/lib/bookingModalStore';
 
 export default function DestinationDetailPage({
@@ -23,7 +19,7 @@ export default function DestinationDetailPage({
   const [destination, setDestination] = useState<Destination | undefined>(() =>
     getDestinationBySlugFromList(defaultDestinations, slug)
   );
-  const [packages, setPackages] = useState<TourPackage[]>(defaultPackages);
+  const [packages, setPackages] = useState<TourPackage[]>([]);
 
   useEffect(() => {
     fetch('/api/destinations')
@@ -40,7 +36,7 @@ export default function DestinationDetailPage({
       .then((res) => res.json())
       .then((data) => {
         const list = data.packages || data.trips;
-        if (data.success && Array.isArray(list) && list.length > 0) {
+        if (data.success && Array.isArray(list)) {
           setPackages(list);
         }
       })
@@ -158,68 +154,84 @@ export default function DestinationDetailPage({
           </div>
         </div>
 
-        {/* Related Tour Packages */}
-        <div>
-          <div className="flex items-end justify-between mb-8">
-            <div>
-              <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary-600 dark:text-primary-400">
-                Expeditions
-              </span>
-              <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-secondary-950 dark:text-white mt-1">
-                Related Tour Packages
-              </h2>
+        {/* Related Tour Packages (only shown when active packages exist in DB) */}
+        {packages.length > 0 && (
+          <div>
+            <div className="flex items-end justify-between mb-8">
+              <div>
+                <span className="text-xs font-bold uppercase tracking-[0.2em] text-primary-600 dark:text-primary-400">
+                  Expeditions
+                </span>
+                <h2 className="font-heading text-2xl sm:text-3xl font-extrabold text-secondary-950 dark:text-white mt-1">
+                  Related Tour Packages
+                </h2>
+              </div>
+              <Link href="/packages" className="text-sm font-bold text-primary-600 dark:text-primary-400 hover:underline">
+                View All →
+              </Link>
             </div>
-            <Link href="/packages" className="text-sm font-bold text-primary-600 dark:text-primary-400 hover:underline">
-              View All →
-            </Link>
-          </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {packages.slice(0, 3).map((pkg) => (
-              <article
-                key={pkg.id}
-                className="rounded-3xl overflow-hidden bg-white dark:bg-[#22252A] border border-secondary-200 dark:border-[#32363E] flex flex-col justify-between"
-              >
-                <div>
-                  <Link href={`/packages/${pkg.id}`} className="block relative aspect-[16/10] overflow-hidden">
-                    <Image
-                      src={pkg.image || '/images/bromo/bromo-hero-sunrise.jpg'}
-                      alt={pkg.title}
-                      fill
-                      className="object-cover"
-                    />
-                  </Link>
-                  <div className="p-5">
-                    <div className="flex items-center justify-between text-xs text-secondary-500 mb-2">
-                      <span className="inline-flex items-center gap-1 text-primary-600 dark:text-primary-400 font-semibold">
-                        <Clock className="w-3.5 h-3.5" />
-                        {pkg.duration}
-                      </span>
-                      <span className="inline-flex items-center gap-1 font-bold text-secondary-950 dark:text-white">
-                        <Star className="w-3.5 h-3.5 text-primary-500 fill-primary-500" />
-                        {pkg.rating?.toFixed(1) || '5.0'}
-                      </span>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              {packages.slice(0, 3).map((pkg) => (
+                <article
+                  key={pkg.id}
+                  className="rounded-3xl overflow-hidden bg-white dark:bg-[#22252A] border border-secondary-200 dark:border-[#32363E] flex flex-col justify-between"
+                >
+                  <div>
+                    <Link href={`/packages/${pkg.slug || pkg.id}`} className="block relative aspect-[16/10] overflow-hidden bg-secondary-100 dark:bg-[#17191C]">
+                      {pkg.image && (
+                        <Image
+                          src={pkg.image}
+                          alt={pkg.title}
+                          fill
+                          className="object-cover"
+                        />
+                      )}
+                    </Link>
+                    <div className="p-5">
+                      {(pkg.duration?.trim() || (pkg.rating && pkg.rating > 0)) && (
+                        <div className="flex items-center justify-between text-xs text-secondary-500 mb-2">
+                          {pkg.duration?.trim() ? (
+                            <span className="inline-flex items-center gap-1 text-primary-600 dark:text-primary-400 font-semibold">
+                              <Clock className="w-3.5 h-3.5" />
+                              {pkg.duration}
+                            </span>
+                          ) : <span />}
+                          {pkg.rating && pkg.rating > 0 ? (
+                            <span className="inline-flex items-center gap-1 font-bold text-secondary-950 dark:text-white">
+                              <Star className="w-3.5 h-3.5 text-primary-500 fill-primary-500" />
+                              {pkg.rating.toFixed(1)}
+                            </span>
+                          ) : null}
+                        </div>
+                      )}
+                      <h3 className="font-heading text-base font-extrabold text-secondary-950 dark:text-white mb-2">
+                        <Link href={`/packages/${pkg.slug || pkg.id}`}>{pkg.title}</Link>
+                      </h3>
                     </div>
-                    <h3 className="font-heading text-base font-extrabold text-secondary-950 dark:text-white mb-2">
-                      <Link href={`/packages/${pkg.id}`}>{pkg.title}</Link>
-                    </h3>
                   </div>
-                </div>
-                <div className="px-5 pb-5 flex items-center justify-between">
-                  <span className="font-heading text-sm font-extrabold text-secondary-950 dark:text-white">
-                    {pkg.price}
-                  </span>
-                  <Link
-                    href={`/packages/${pkg.id}`}
-                    className="px-4 py-2 rounded-full bg-primary-500 hover:bg-primary-600 text-white text-xs font-bold transition"
-                  >
-                    View Details
-                  </Link>
-                </div>
-              </article>
-            ))}
+                  <div className="px-5 pb-5 flex items-center justify-between">
+                    {pkg.price?.trim() ? (
+                      <span className="font-heading text-sm font-extrabold text-secondary-950 dark:text-white">
+                        {pkg.price}
+                      </span>
+                    ) : (
+                      <span className="text-xs font-semibold text-secondary-500 dark:text-secondary-400">
+                        Quote via WhatsApp
+                      </span>
+                    )}
+                    <Link
+                      href={`/packages/${pkg.slug || pkg.id}`}
+                      className="px-4 py-2 rounded-full bg-primary-500 hover:bg-primary-600 text-white text-xs font-bold transition"
+                    >
+                      View Details
+                    </Link>
+                  </div>
+                </article>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
       </section>
     </div>
   );

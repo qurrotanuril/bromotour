@@ -104,11 +104,11 @@ export function determineSmartHandoff(params: DetermineHandoffParams): HandoffDe
 
   let whatsAppMessage = "";
   if (referencedPackage) {
-    whatsAppMessage = `Hello Ijen Tour Admin, I would like to inquire about the "${referencedPackage.title}" package (${referencedPackage.price}). Could you please share the schedule availability and reservation details? Thank you!`;
+    whatsAppMessage = `Hello Mount Bromo Trip Admin, I would like to inquire about the "${referencedPackage.title}" package (${referencedPackage.price}). Could you please share the schedule availability and inquiry details? Thank you!`;
   } else if (wantsCustom) {
-    whatsAppMessage = `Hello Ijen Tour Team, I would like to inquire about a custom private tour package for our group. Could you please assist us? Thank you!`;
+    whatsAppMessage = `Hello Mount Bromo Trip Team, I would like to inquire about a custom private tour package for our group. Could you please assist us? Thank you!`;
   } else {
-    whatsAppMessage = `Hello Ijen Tour Team, I would like to inquire about Mount Ijen tour packages and travel arrangements. Thank you!`;
+    whatsAppMessage = `Hello Mount Bromo Trip Team, I would like to inquire about Mount Bromo tour packages and travel arrangements. Thank you!`;
   }
 
   const whatsAppLink = getWhatsAppLink(whatsAppMessage);

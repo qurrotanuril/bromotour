@@ -147,11 +147,11 @@ export default function AdminDestinationsPage() {
                       <td className="py-4 px-6 align-middle">
                         <div className="flex items-center gap-3">
                           <img
-                            src={dest.image || "/images/pkg-bluefire.png"}
+                            src={dest.image || "/images/bromo/bromo-hero-sunrise.jpg"}
                             alt={dest.name}
                             className="w-14 h-10 rounded-xl object-cover border border-secondary-200 shrink-0"
                             onError={(e) => {
-                              (e.target as HTMLImageElement).src = "/images/pkg-bluefire.png";
+                              (e.target as HTMLImageElement).src = "/images/bromo/bromo-hero-sunrise.jpg";
                             }}
                           />
                           <div>

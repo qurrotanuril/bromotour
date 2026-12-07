@@ -21,13 +21,15 @@ export default function HeroSection() {
   const [pickup, setPickup] = useState('Malang');
   const [date, setDate] = useState('');
   const [guests, setGuests] = useState(2);
+  const [tripInterest, setTripInterest] = useState('Custom / Flexible Mount Bromo Inquiry');
   const [videoOpen, setVideoOpen] = useState(false);
 
   const todayStr = new Date().toISOString().split('T')[0];
 
-  const handleQuickBook = (e: React.FormEvent) => {
+  const handleQuickInquiry = (e: React.FormEvent) => {
     e.preventDefault();
     openBookingModal({
+      packageName: tripInterest,
       pickupLocation: `${pickup} City / Hotel`,
       tourDate: date || todayStr,
       participants: guests,
@@ -99,7 +101,7 @@ export default function HeroSection() {
             </div>
           </motion.div>
 
-          {/* Floating Trip Search / Quick Reservation Panel */}
+          {/* Floating Trip Inquiry / Plan Your Trip Panel */}
           <motion.div
             initial={{ opacity: 0, y: 28 }}
             animate={{ opacity: 1, y: 0 }}
@@ -107,16 +109,16 @@ export default function HeroSection() {
             className="lg:col-span-5 xl:col-span-4"
           >
             <form
-              onSubmit={handleQuickBook}
+              onSubmit={handleQuickInquiry}
               className="rounded-3xl bg-[#22252A]/90 backdrop-blur-xl border border-white/15 p-6 shadow-2xl"
             >
               <div className="flex items-center justify-between mb-5">
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-primary-400">
-                    Quick Expedition Planner
+                    Trip Inquiry
                   </p>
                   <h2 className="font-heading text-lg font-bold text-white mt-0.5">
-                    Reserve Your 4WD Jeep
+                    Plan Your Bromo Trip
                   </h2>
                 </div>
                 <div className="w-10 h-10 rounded-xl bg-primary-500/15 border border-primary-500/30 flex items-center justify-center text-primary-400">
@@ -125,6 +127,22 @@ export default function HeroSection() {
               </div>
 
               <div className="space-y-3.5">
+                <div>
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/70 mb-1.5">
+                    Trip Style
+                  </label>
+                  <select
+                    value={tripInterest}
+                    onChange={(e) => setTripInterest(e.target.value)}
+                    aria-label="Trip Style"
+                    className="w-full h-11 px-3.5 rounded-xl bg-[#17191C] border border-white/15 text-sm text-white focus:outline-none focus:border-primary-500"
+                  >
+                    <option value="Custom / Flexible Mount Bromo Inquiry">Custom / Flexible Mount Bromo Trip</option>
+                    <option value="Mount Bromo Sunrise 4WD Jeep Inquiry">Mount Bromo Sunrise 4WD Jeep</option>
+                    <option value="Multi-Day Bromo & East Java Inquiry">Multi-Day Bromo &amp; East Java</option>
+                  </select>
+                </div>
+
                 <div>
                   <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/70 mb-1.5">
                     Pickup City
@@ -147,7 +165,7 @@ export default function HeroSection() {
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="block text-[11px] font-semibold uppercase tracking-wider text-white/70 mb-1.5">
-                      Departure Date
+                      Preferred Date
                     </label>
                     <div className="relative">
                       <Calendar className="w-4 h-4 text-primary-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
@@ -186,13 +204,13 @@ export default function HeroSection() {
                   type="submit"
                   className="w-full h-12 mt-1 rounded-xl bg-primary-500 hover:bg-primary-600 text-white font-bold text-sm transition flex items-center justify-center gap-2 cursor-pointer"
                 >
-                  <span>Check Availability</span>
+                  <span>Continue Trip Inquiry</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
 
-              <p className="text-[11px] text-white/60 text-center mt-3.5">
-                Instant confirmation • Free reschedule up to 48h prior
+              <p className="text-[11px] text-white/65 text-center mt-3.5">
+                Saves your inquiry reference &bull; Pricing &amp; schedule confirmed via WhatsApp
               </p>
             </form>
           </motion.div>

@@ -1,11 +1,11 @@
 /**
- * Official Ijen Tour Knowledge Base
- * Authoritative facts, safety protocols, hiking requirements, and policies.
+ * Official Mount Bromo Trip Knowledge Base
+ * Authoritative facts, safety protocols, jeep circuit requirements, and inquiry policies.
  */
 
 export interface KnowledgeItem {
   id: string;
-  category: "safety" | "preparation" | "bluefire" | "transport" | "booking" | "geology";
+  category: "safety" | "preparation" | "sunrise" | "transport" | "booking" | "geology";
   title: string;
   summary: string;
   details: string[];
@@ -14,89 +14,88 @@ export interface KnowledgeItem {
 
 export const OFFICIAL_KNOWLEDGE_BASE: KnowledgeItem[] = [
   {
-    id: "blue-fire-phenomenon",
-    category: "bluefire",
-    title: "Electric Blue Fire Phenomenon (Kawah Ijen)",
+    id: "bromo-sunrise-viewpoints",
+    category: "sunrise",
+    title: "Mount Bromo Sunrise & Tengger Caldera Viewpoints",
     summary:
-      "A rare natural wonder where high-pressure sulfuric gas ignites upon contact with air at ~600°C, producing electric blue flames visible only in pitch darkness.",
+      "Iconic golden sunrise overlooking the volcanic trio of Mount Bromo (2,329m), Mount Batok, and Mount Semeru across the vast Sea of Sand.",
     details: [
-      "Optimal viewing time is strictly between 02:00 AM and 04:30 AM before sunrise.",
-      "Requires descending the steep rocky path into the crater basin (approx. 700-800m descent from rim).",
-      "Visibility depends on natural volcanic activity, wind direction, and sulfur smoke density.",
-      "Professional certified gas respirators (masks with SO2 cartridges) are MANDATORY for anyone near the crater.",
+      "Optimal sunrise viewing starts around 05:15 AM - 05:45 AM from classic ridges such as Mount Penanjakan, King Kong Hill, Love Hill, or Seruni Point.",
+      "4WD Land Cruiser / Hardtop jeeps navigate sandy terrain and steep caldera rim roads prior to dawn.",
+      "Visibility depends on seasonal weather, mist, and morning cloud cover (dry season April-October typically offers clearer vistas).",
+      "After sunrise, tours usually cross the Sea of Sand to the Bromo crater base, Savanna (Teletubbies Hill), and Whispering Sands.",
     ],
-    keywords: ["blue fire", "api biru", "fenomena", "jam berapa", "waktu", "crater", "kawah"],
+    keywords: ["sunrise", "penanjakan", "king kong hill", "sunset", "jam berapa", "waktu", "crater", "kawah", "bromo", "lautan pasir"],
   },
   {
-    id: "hiking-trail-difficulty",
+    id: "jeep-route-and-crater-access",
     category: "preparation",
-    title: "Hiking Trail, Elevation & Difficulty",
+    title: "4WD Jeep Circuit, Crater Walk & Difficulty",
     summary:
-      "Trek from Paltuding Base Camp (1,850m) to Crater Summit Rim (2,799m asl) with a total distance of 3 to 3.5 km.",
+      "Classic caldera exploration combining 4WD jeep transport with a gentle walk across the Sea of Sand and ~250 concrete steps to Bromo Crater rim.",
     details: [
-      "Total distance: 3.0 to 3.5 km one way; takes approximately 1.5 to 2.5 hours at a moderate pace.",
-      "First 2 km has a steep incline (20-35 degrees gradient); the final 1 km is relatively flatter towards the rim.",
-      "Difficulty: Moderate to challenging for complete beginners, but well-paved dirt road accessible for general fitness.",
-      "Local miner trolley service ('troli tambang / taxi ijen') is available at Paltuding for children or elderly unable to walk uphill.",
+      "Standard 4WD jeep capacity fits up to 5-6 guests comfortably depending on seating configuration.",
+      "Crossing from the jeep parking area to the crater stairway covers roughly 1.5 km flat volcanic sand; optional local horse rides are available on site.",
+      "Climbing the Bromo Crater rim involves around 250 concrete steps with handrails; suitable for most fitness levels at a steady pace.",
+      "Difficulty: Easy to moderate, making Mount Bromo accessible for couples, families, and small groups.",
     ],
-    keywords: ["jarak", "trekking", "mendaki", "hiking", "troli", "trolley", "anak", "lansia", "elevation", "ketinggian", "paltuding"],
+    keywords: ["jarak", "jeep", "hardtop", "4wd", "tangga", "stairs", "kuda", "horse", "anak", "lansia", "elevation", "ketinggian", "cemoro lawang"],
   },
   {
     id: "required-equipment-packing",
     category: "preparation",
     title: "Required Gear and Packing List",
     summary:
-      "Essential clothing and safety gear for cold mountain temperatures and volcanic gases.",
+      "Essential layered clothing and comfort items for pre-dawn highland cold and volcanic dust.",
     details: [
-      "Safety gear: Certified respirator gas mask with activated sulfur dioxide (SO2) filters and eye goggles (included in Ijen Tour packages).",
-      "Lighting: Headlamp or high-power flashlight (essential for night hiking).",
-      "Clothing: Warm layered jacket, fleece/windbreaker, long trekking pants, beanie/warm hat, and gloves (night temperatures drop to 8-12°C).",
-      "Footwear: Sturdy trekking boots or sport shoes with deep grip (gravel/dust trail).",
-      "Personal items: 1-1.5L drinking water, high-energy snacks, personal medication, and wet wipes.",
+      "Warm clothing: Insulated winter or windproof jacket, fleece mid-layer, long pants, beanie/warm hat, and gloves (pre-dawn temperatures can drop to 4-10°C).",
+      "Dust protection: Scarf, buff, or disposable dust mask plus sunglasses to protect against fine volcanic sand across the Sea of Sand.",
+      "Footwear: Closed sneakers or trekking shoes with good grip (avoid open sandals).",
+      "Personal items: Drinking water, personal medication, wet wipes, and spare camera/phone power bank.",
     ],
-    keywords: ["perlengkapan", "bawa", "pakaian", "sepatu", "masker", "gas mask", "suhu", "dingin", "packing list", "baju", "jaket"],
+    keywords: ["perlengkapan", "bawa", "pakaian", "sepatu", "masker", "suhu", "dingin", "packing list", "baju", "jaket", "debu"],
   },
   {
-    id: "health-safety-restrictions",
+    id: "health-safety-guidelines",
     category: "safety",
     title: "Health & Safety Guidelines",
     summary:
-      "Health screening and restrictions for climbing Mount Ijen.",
+      "Practical health & volcanic safety precautions across the Tengger Caldera and crater rim.",
     details: [
-      "Official health certificate ('Surat Keterangan Sehat') is mandated by BKSDA park regulations and can be obtained at local clinics in Banyuwangi or at Paltuding.",
-      "Not recommended for pregnant women or individuals with severe asthma, heart disease, high blood pressure, or respiratory disorders.",
-      "Always follow your certified local guide's instructions; never hike alone into restricted sulfuric vent zones.",
-      "Give way to traditional sulfur miners carrying 70-90 kg loads up and down the steep trails.",
+      "Maintain warm layers before dawn to prevent cold exposure while waiting at highland viewpoints.",
+      "Individuals sensitive to volcanic sulfur odors or fine dust should carry a protective mask and stay mindful of wind direction near the crater rim.",
+      "Follow official Bromo Tengger Semeru National Park (TNBTS) access boundaries and your driver/guide's safety instructions at all times.",
+      "Stay behind safety railings along the active crater rim.",
     ],
-    keywords: ["surat sehat", "kesehatan", "asma", "jantung", "hamil", "bahaya", "keamanan", "safety", "penambang", "bksda"],
+    keywords: ["kesehatan", "asma", "jantung", "hamil", "bahaya", "keamanan", "safety", "tnbts", "sulfur", "angin"],
   },
   {
     id: "transport-meeting-point",
     category: "transport",
     title: "Pickup Areas & Transportation",
     summary:
-      "Roundtrip transportation provided across Banyuwangi and Ketapang ferry port.",
+      "Flexible private pickup from Malang, Surabaya, Probolinggo, or Cemoro Lawang basecamp.",
     details: [
-      "Standard midnight pickup time is 00:00 - 00:30 WIB from Banyuwangi city hotels, train stations (Karangasem / Banyuwangi Kota), or homestays.",
-      "Ketapang Ferry Port pickup available for travelers crossing from Bali (Gilimanuk).",
-      "Bali overland packages include roundtrip hotel transfers from Bali (Kuta, Seminyak, Ubud, Canggu, Sanur) with ferry tickets included.",
-      "Transport uses private air-conditioned vehicles (Avanza, Innova, HiAce, or 4WD Trooper for rugged routes).",
+      "Standard midnight sunrise pickup runs between 23:30 - 00:30 WIB from Malang or Surabaya hotels, train stations, and Juanda Airport.",
+      "Shorter early-morning departures (~02:00 - 03:00 WIB) are available when staying in Probolinggo or Cemoro Lawang.",
+      "Long-distance shuttles connect seamlessly with private 4WD Land Cruiser jeeps inside the Tengger Caldera.",
+      "Transport uses air-conditioned vehicles (Avanza, Innova, HiAce, etc.) for highway transfers plus dedicated 4WD jeep inside Bromo.",
     ],
-    keywords: ["penjemputan", "pickup", "transportasi", "stasiun", "bandara", "bali", "ferry", "ketapang", "meeting point", "lokasi penjemputan"],
+    keywords: ["penjemputan", "pickup", "transportasi", "stasiun", "bandara", "malang", "surabaya", "probolinggo", "meeting point", "lokasi penjemputan"],
   },
   {
     id: "booking-and-cancellation-policy",
     category: "booking",
-    title: "Reservation & Cancellation Policy",
+    title: "Trip Inquiry & Manual Coordination Policy",
     summary:
-      "Flexible booking through website or WhatsApp with transparent policies.",
+      "Transparent trip inquiry flow via website and WhatsApp with manual availability & schedule confirmation.",
     details: [
-      "Reservations can be placed online through the website booking form or direct WhatsApp consultation.",
-      "Custom itineraries (multi-day combinations with Bromo, Baluran, Tumpak Sewu, or Sukamade) can be tailored via WhatsApp.",
-      "If Mount Ijen is officially closed due to high volcanic activity (status Level 3/4) or severe weather by BKSDA, rescheduling or refund according to policy is guaranteed.",
-      "Contact WhatsApp customer service (+62 822-6817-7188) for immediate assistance, date changes, or group discounts.",
+      "Trip inquiries can be submitted through the website inquiry form or direct WhatsApp consultation to check dates and availability.",
+      "Custom itineraries (multi-day combinations with Tumpak Sewu, Malang city, Surabaya, or East Java overland routes) can be arranged via WhatsApp.",
+      "All pricing, schedule details, and final availability are confirmed manually by our team via WhatsApp before finalizing your trip.",
+      "If TNBTS temporarily restricts park zones due to volcanic activity or weather advisories, our coordinator will help reschedule or adjust routes accordingly.",
     ],
-    keywords: ["booking", "pesan", "pembatalan", "cancel", "refund", "reschedule", "kebijakan", "custom trip", "wa", "whatsapp"],
+    keywords: ["booking", "inquiry", "pesan", "pembatalan", "cancel", "reschedule", "kebijakan", "custom trip", "wa", "whatsapp"],
   },
 ];
 

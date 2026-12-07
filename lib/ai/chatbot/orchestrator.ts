@@ -86,7 +86,7 @@ export async function processHybridChatMessage(
   const injectionCheck = detectPromptInjection(rawQuery);
   if (injectionCheck.isInjection) {
     const politeRejection =
-      "Sorry, this request cannot be processed. I am exclusively designed to assist with Ijen Tour services, travel itineraries, and packages.";
+      "Sorry, this request cannot be processed. I am exclusively designed to assist with Mount Bromo Trip services, travel itineraries, and packages.";
 
     logChatbotEvent({
       timestamp: new Date().toISOString(),
@@ -150,7 +150,7 @@ export async function processHybridChatMessage(
       message: validationResult.responseMessage || CLARIFICATION_FALLBACK_EN,
       suggestedPrompts: validationResult.suggestedPrompts || [
         "View tour packages",
-        "How much is Blue Fire tour?",
+        "How much is a Bromo sunrise tour?",
         "Can you recommend a tour?",
       ],
       handoff,

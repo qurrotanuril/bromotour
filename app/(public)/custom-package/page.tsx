@@ -521,10 +521,10 @@ function CustomPackageBuilderContent() {
                       <div>
                         <div className="relative aspect-16/10 rounded-xl overflow-hidden mb-3 bg-secondary-100">
                           <img
-                            src={dest.image || "/images/pkg-bluefire.png"}
+                            src={dest.image || "/images/bromo/bromo-hero-sunrise.jpg"}
                             alt={dest.name}
                             onError={(e) => {
-                              (e.target as HTMLImageElement).src = "/images/pkg-bluefire.png";
+                              (e.target as HTMLImageElement).src = "/images/bromo/bromo-hero-sunrise.jpg";
                             }}
                             className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
                           />
@@ -1022,8 +1022,8 @@ function CustomPackageBuilderContent() {
                 <p className="text-amber-900">
                   The amount displayed above is a <strong>transparent operational estimate</strong>.
                   Before payment, our tour coordinator will examine road conditions, permit
-                  availability, and seasonal crater policies, then contact you via WhatsApp with the
-                  guaranteed final price. No advance payment is charged until you agree to the final
+                  availability, and seasonal park policies, then contact you via WhatsApp with the
+                  final quoted price. No advance payment is charged until you agree to the final
                   quote!
                 </p>
               </div>

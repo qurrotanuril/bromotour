@@ -40,11 +40,9 @@ interface TourPackageOption {
 }
 
 const DEFAULT_PACKAGE_OPTIONS: TourPackageOption[] = [
-  { id: 'bromo-sunrise-jeep', title: 'Mount Bromo Midnight Sunrise & 4WD Jeep Expedition', duration: '1 Day' },
-  { id: 'bromo-madakaripura-2d1n', title: '2D1N Mount Bromo Sunrise & Madakaripura Waterfall', duration: '2D1N' },
-  { id: 'bromo-open-trip-jeep', title: 'Mount Bromo Sunrise Shared 4WD Jeep Experience', duration: '1 Day' },
-  { id: 'bromo-savanna-photography', title: '3D2N Mount Bromo, Savanna & Tumpak Sewu Overland', duration: '3D2N' },
-  { id: 'custom-private', title: 'Custom Private Bromo Tour / Group Trip', duration: 'Flexible' },
+  { id: 'custom-inquiry', title: 'Custom / Flexible Mount Bromo Inquiry', duration: 'Flexible' },
+  { id: 'sunrise-jeep-inquiry', title: 'Mount Bromo Sunrise 4WD Jeep Inquiry', duration: 'Sunrise' },
+  { id: 'multi-day-inquiry', title: 'Multi-Day Bromo & East Java Inquiry', duration: 'Multi-Day' },
 ];
 
 const POPULAR_NATIONALITIES = [
@@ -111,10 +109,10 @@ export default function BookingModal() {
             price: pkg.price,
             duration: pkg.duration,
           }));
-          // Combine and preserve custom tour option
+          // Combine DB packages with flexible custom inquiry option
           const combined = [
             ...mapped,
-            { id: 'custom-private', title: 'Custom Private Tour / Group Trip', duration: 'Flexible' },
+            { id: 'custom-inquiry', title: 'Custom / Flexible Mount Bromo Inquiry', duration: 'Flexible' },
           ];
           setPackageOptions(combined);
         }
@@ -200,15 +198,15 @@ export default function BookingModal() {
     }
   };
 
-  // Preview message generator
+  // Preview message generator (kept identical to saved DB inquiry values)
   const currentWhatsAppMessage = createTourBookingWhatsAppMessage({
     bookingCode: confirmedCode || undefined,
     fullName: fullName || '(Your full name)',
     nationality: nationality || '(Nationality)',
     email: email || '(Email address)',
     whatsapp: whatsapp || '(WhatsApp number)',
-    packageName: selectedPackage || '(Tour Package)',
-    tourDate: getFormattedDateDisplay(tourDate) || '(dd/mm/yyyy)',
+    packageName: selectedPackage || '(Tour Package / Trip Plan)',
+    tourDate: tourDate || '(Preferred date)',
     participants: participants || 1,
     pickupLocation: pickupLocation || '(Pickup location)',
     addonsSummary: initialData.addonsSummary,
@@ -274,11 +272,17 @@ export default function BookingModal() {
 
     try {
       const matchedPkg = packageOptions.find((p) => p.title === selectedPackage);
+      const isInquiryOnlyOption =
+        !matchedPkg ||
+        matchedPkg.id === 'custom-inquiry' ||
+        matchedPkg.id === 'sunrise-jeep-inquiry' ||
+        matchedPkg.id === 'multi-day-inquiry';
+
       const res = await fetch('/api/bookings', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          tripPackageId: initialData.tripPackageId || (matchedPkg?.id !== 'custom-private' ? matchedPkg?.id : undefined),
+          tripPackageId: initialData.tripPackageId || (!isInquiryOnlyOption ? matchedPkg?.id : undefined),
           packageName: selectedPackage,
           customerName: fullName.trim(),
           customerEmail: email.trim(),
@@ -286,7 +290,7 @@ export default function BookingModal() {
           customerPhone: whatsapp.trim(),
           departureDate: tourDate,
           numParticipants: Number(participants) || 1,
-          basePrice: initialData.basePrice,
+          basePrice: initialData.basePrice ?? 0,
           addons: initialData.addons || [],
           pickupLocation: pickupLocation.trim(),
           specialRequests: `Nationality: ${nationality.trim()}${specialRequests.trim() ? `\n${specialRequests.trim()}` : ''}`,
@@ -295,7 +299,7 @@ export default function BookingModal() {
 
       const data = await res.json();
       if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Failed to save your booking. Please try again.');
+        throw new Error(data.error || 'Failed to save your trip inquiry. Please try again.');
       }
 
       const generatedCode = data.bookingCode || data.booking?.bookingCode || '';
@@ -308,8 +312,8 @@ export default function BookingModal() {
         email: email.trim(),
         whatsapp: whatsapp.trim(),
         packageName: selectedPackage,
-        tourDate: getFormattedDateDisplay(tourDate),
-        participants,
+        tourDate,
+        participants: Number(participants) || 1,
         pickupLocation: pickupLocation.trim(),
         addonsSummary: initialData.addonsSummary,
         estimatedTotal: initialData.estimatedTotal,
@@ -374,16 +378,16 @@ export default function BookingModal() {
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#25D366]/10 text-[#128C7E] dark:text-[#25D366] text-[11px] font-extrabold tracking-wide uppercase">
                   <span className="w-2 h-2 rounded-full bg-[#25D366] animate-pulse" />
                   <FaWhatsapp className="w-3.5 h-3.5" />
-                  <span>Instant WhatsApp Confirmation</span>
+                  <span>WhatsApp Trip Inquiry</span>
                 </div>
                 <h2
                   id={`${formId}-title`}
                   className="text-2xl sm:text-3xl font-black tracking-tight text-secondary-950 dark:text-white"
                 >
-                  Book Your Tour
+                  Plan Your Mount Bromo Trip
                 </h2>
                 <p className="text-xs sm:text-sm text-secondary-600 dark:text-secondary-300">
-                  Fill in the details below to reserve directly with the Mount Bromo Trip guide and coordinator team.
+                  Share your trip preferences below. Submitting records your inquiry reference and connects you to our coordinator on WhatsApp to confirm pricing and schedule.
                 </p>
               </div>
 
@@ -411,16 +415,16 @@ export default function BookingModal() {
                   </div>
 
                   <div className="space-y-2 max-w-md mx-auto">
-                    <span className="inline-block text-[11px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/60 px-3 py-1 rounded-full">
-                      Reservation Saved
+                    <span className="inline-block text-[11px] font-black uppercase tracking-wider text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/60 px-3 py-1 rounded-full">
+                      Inquiry Recorded &bull; Awaiting Confirmation
                     </span>
                     <h3 className="text-2xl font-black text-secondary-950 dark:text-white">
                       Continue on WhatsApp
                     </h3>
                     <p className="text-xs sm:text-sm text-secondary-600 dark:text-secondary-300">
-                      Your reservation for{' '}
-                      <strong className="text-secondary-950 dark:text-white">{fullName}</strong> is recorded.
-                      Please send the pre-filled message in WhatsApp to confirm 4WD jeep availability.
+                      Your trip inquiry for{' '}
+                      <strong className="text-secondary-950 dark:text-white">{fullName}</strong> has been saved as <strong className="text-amber-700 dark:text-amber-400">PENDING</strong>.
+                      Please send the pre-filled message in WhatsApp so our coordinator can confirm availability and final pricing manually.
                     </p>
                   </div>
 
@@ -428,7 +432,7 @@ export default function BookingModal() {
                     <div className="max-w-md mx-auto p-3.5 bg-primary-500/10 border border-primary-500/30 rounded-2xl flex items-center justify-between gap-3">
                       <div className="text-left">
                         <span className="text-[10px] font-bold uppercase tracking-wider text-secondary-500 dark:text-secondary-400 block">
-                          Booking Reference Code
+                          Inquiry / Booking Reference
                         </span>
                         <span className="font-mono text-base font-black text-primary-600 dark:text-primary-400">
                           {confirmedCode}
@@ -478,7 +482,7 @@ export default function BookingModal() {
                       onClick={closeBookingModal}
                       className="inline-flex items-center justify-center px-5 py-3.5 rounded-2xl border border-secondary-300 dark:border-secondary-700 hover:bg-secondary-100 dark:hover:bg-secondary-800 text-secondary-700 dark:text-secondary-200 font-bold text-sm transition"
                     >
-                      Track Booking
+                      Track Inquiry Status
                     </Link>
                   </div>
                 </motion.div>
@@ -934,7 +938,7 @@ export default function BookingModal() {
                   <div className="flex items-center gap-2.5 px-3 py-2 rounded-xl bg-secondary-100/70 dark:bg-secondary-800/50 text-[11px] text-secondary-600 dark:text-secondary-400">
                     <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
                     <span>
-                      Your information is safe. Submitting saves your booking reference and connects you directly with Mount Bromo Trip WhatsApp support.
+                      Submitting saves a trackable inquiry reference (PENDING) and opens WhatsApp so you and our coordinator can finalize arrangements together.
                     </span>
                   </div>
 

@@ -61,7 +61,7 @@ export function normalizeText(text: string): string {
     [/\bbrp\b|\bbrpa\b/g, "berapa"],
     [/\bhrg\b/g, "harga"],
     [/\bpkt\b|\bpket\b/g, "paket"],
-    [/\bijn\b/g, "ijen"],
+    [/\bbrm\b/g, "bromo"],
     [/\brekom\b/g, "rekomendasi"],
     [/\brecom\b/g, "recommend"],
     [/\brecommendation\b/g, "recommend"],
@@ -96,7 +96,7 @@ export function detectLanguage(text: string, previousLang?: SupportedLanguage): 
     "berapa", "harga", "biaya", "paket", "wisata", "kapan", "bagaimana", "apakah",
     "apa", "bisa", "jadwal", "fasilitas", "termasuk", "tidak", "murah", "rekomendasi",
     "destinasi", "anak", "orang", "pesan", "booking", "hubungi", "kontak", "admin",
-    "bawa", "perlengkapan", "aman", "gunung", "kawah", "api", "biru", "durasi", "hari",
+    "bawa", "perlengkapan", "aman", "gunung", "kawah", "sunrise", "jeep", "durasi", "hari",
     "malam", "pembayaran", "batal", "refund", "keberangkatan", "tanya", "halo", "selamat",
   ];
 
@@ -106,7 +106,7 @@ export function detectLanguage(text: string, previousLang?: SupportedLanguage): 
     "exclude", "excluded", "cheap", "budget", "recommend", "recommendation",
     "destination", "child", "children", "kid", "kids", "person", "people", "book",
     "booking", "contact", "admin", "bring", "gear", "safe", "safety", "mountain",
-    "crater", "blue", "fire", "duration", "day", "night", "payment", "cancel",
+    "crater", "sunrise", "jeep", "duration", "day", "night", "payment", "cancel",
     "cancellation", "refund", "departure", "hello", "hi", "good",
   ];
 

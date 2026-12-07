@@ -100,227 +100,117 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
   // Active navigation tab
   const [activeTab, setActiveTab] = useState<TabKey>("general");
 
-  // Form states - General
+  // Form states - General (no hardcoded fake defaults; strictly reflect Admin input)
   const [title, setTitle] = useState(initialData?.title || "");
   const [slug, setSlug] = useState(initialData?.slug || "");
   const [autoSlug, setAutoSlug] = useState(mode === "create");
   const [category, setCategory] = useState(initialData?.category || "midnight");
-  const [packageType, setPackageType] = useState(initialData?.packageType || "Open Trip");
-  const [duration, setDuration] = useState(initialData?.duration || "1 Day (Midnight Sunrise)");
+  const [packageType, setPackageType] = useState(initialData?.packageType || "");
+  const [duration, setDuration] = useState(initialData?.duration || "");
   const [durationDays, setDurationDays] = useState<number>(initialData?.durationDays ?? 1);
   const [durationNights, setDurationNights] = useState<number>(initialData?.durationNights ?? 0);
-  const [minParticipants, setMinParticipants] = useState<number>(initialData?.minParticipants ?? 1);
-  const [maxParticipants, setMaxParticipants] = useState<number>(initialData?.maxParticipants ?? 12);
-  const [difficulty, setDifficulty] = useState(initialData?.difficulty || "Easy – Moderate (250 Crater Stairs)");
-  const [altitude, setAltitude] = useState(initialData?.altitude || "2,770m ASL");
-  const [meetingPoint, setMeetingPoint] = useState(initialData?.meetingPoint || "Malang / Surabaya / Probolinggo");
-  const [pickupArea, setPickupArea] = useState(initialData?.pickupArea || "Surabaya & Malang City Area");
-  const [departureTime, setDepartureTime] = useState(initialData?.departureTime || "00:00 – 00:30 AM");
-  const [recommendedAge, setRecommendedAge] = useState(initialData?.recommendedAge || "7 - 65 Years");
+  const [minParticipants, setMinParticipants] = useState<number>(initialData?.minParticipants ?? 0);
+  const [maxParticipants, setMaxParticipants] = useState<number>(initialData?.maxParticipants ?? 0);
+  const [difficulty, setDifficulty] = useState(initialData?.difficulty || "");
+  const [altitude, setAltitude] = useState(initialData?.altitude || "");
+  const [meetingPoint, setMeetingPoint] = useState(initialData?.meetingPoint || "");
+  const [pickupArea, setPickupArea] = useState(initialData?.pickupArea || "");
+  const [departureTime, setDepartureTime] = useState(initialData?.departureTime || "");
+  const [recommendedAge, setRecommendedAge] = useState(initialData?.recommendedAge || "");
   const [shortDescription, setShortDescription] = useState(initialData?.shortDescription || "");
   const [description, setDescription] = useState(initialData?.description || "");
   const [safetyInfo, setSafetyInfo] = useState(initialData?.safetyInfo || "");
   const [importantNotes, setImportantNotes] = useState(initialData?.importantNotes || "");
 
   // Pricing
-  const [basePrice, setBasePrice] = useState<number>(initialData?.basePrice ?? 850000);
-  const [price, setPrice] = useState(initialData?.price || "IDR 850,000");
+  const [basePrice, setBasePrice] = useState<number>(initialData?.basePrice ?? 0);
+  const [price, setPrice] = useState(initialData?.price || "");
   const [currency, setCurrency] = useState(initialData?.currency || "IDR");
-  const [pricingUnit, setPricingUnit] = useState(initialData?.pricingUnit || "per person");
+  const [pricingUnit, setPricingUnit] = useState(initialData?.pricingUnit || "");
   const [discountPrice, setDiscountPrice] = useState<string>(
     initialData?.discountPrice !== null && initialData?.discountPrice !== undefined
       ? String(initialData.discountPrice)
       : ""
   );
   const [groupDiscountPercent, setGroupDiscountPercent] = useState<number>(
-    initialData?.groupDiscountPercent ?? 10
+    initialData?.groupDiscountPercent ?? 0
   );
   const [priceNotes, setPriceNotes] = useState(initialData?.priceNotes || "");
 
   // Media
-  const [coverImage, setCoverImage] = useState(initialData?.coverImage || initialData?.image || "/images/bromo/bromo-hero-sunrise.jpg");
+  const [coverImage, setCoverImage] = useState(initialData?.coverImage || initialData?.image || "");
   const [galleryImages, setGalleryImages] = useState<string[]>(() => {
-    if (Array.isArray(initialData?.gallery)) return initialData.gallery;
+    if (Array.isArray(initialData?.gallery)) return initialData.gallery.filter(Boolean);
     if (Array.isArray(initialData?.galleryImages)) {
-      return initialData.galleryImages.map((g: any) => (typeof g === "string" ? g : g?.url || ""));
+      return initialData.galleryImages.map((g: any) => (typeof g === "string" ? g : g?.url || "")).filter(Boolean);
     }
-    return ["/images/bromo/bromo-hero-sunrise.jpg", "/images/bromo/bromo-jeep-adventure.jpg", "/images/bromo/bromo-sea-of-sand.jpg"];
+    return [];
   });
 
   // Itinerary
   const [itinerary, setItinerary] = useState<ItineraryItem[]>(() => {
     const raw = initialData?.itinerary || initialData?.itineraries;
-    if (Array.isArray(raw) && raw.length > 0) {
+    if (Array.isArray(raw)) {
       return raw;
     }
-    return [
-      {
-        day: "00:30 AM",
-        startTime: "00:30",
-        endTime: "02:30",
-        title: "Hotel / Station Pickup",
-        desc: "Private AC transfer from your hotel, airport, or train station in Surabaya or Malang toward Cemoro Lawang.",
-        location: "Surabaya / Malang Area",
-        note: "Please be ready 15 minutes prior to pickup.",
-      },
-      {
-        day: "03:00 AM",
-        startTime: "03:00",
-        endTime: "04:00",
-        title: "4WD Land Cruiser Ascent to Penanjakan",
-        desc: "Board your classic 4WD Land Cruiser jeep and ascend to Mount Penanjakan sunrise viewpoint.",
-        location: "Mount Penanjakan (2,770m)",
-        note: "Wear warm windbreaker layers and gloves.",
-      },
-      {
-        day: "05:15 AM",
-        startTime: "05:15",
-        endTime: "06:15",
-        title: "Golden Sunrise Over Tengger Caldera",
-        desc: "Watch first light illuminate Mount Bromo, Mount Batok, and distant Mount Semeru above the morning mist.",
-        location: "Penanjakan / King Kong Hill",
-      },
-      {
-        day: "06:30 AM",
-        startTime: "06:30",
-        endTime: "08:00",
-        title: "Sea of Sand & Crater Rim Ascent",
-        desc: "Cross the volcanic ash plain to Luhur Poten Temple and climb the 250 steps up to Bromo crater rim.",
-        location: "Mount Bromo Crater",
-        note: "Optional local horse rides available across the sand basin.",
-      },
-      {
-        day: "08:30 AM",
-        startTime: "08:30",
-        endTime: "09:30",
-        title: "Savanna Teletubbies & Whispering Sands",
-        desc: "Explore the lush emerald highland meadows and dramatic volcanic dunes before returning.",
-        location: "Savanna & Whispering Sands",
-      },
-      {
-        day: "10:00 AM",
-        startTime: "10:00",
-        endTime: "12:30",
-        title: "Return Transfer to Hotel / Drop-off",
-        desc: "Relax on the return drive to your hotel, airport, or station in Malang or Surabaya.",
-        location: "Malang / Surabaya",
-      },
-    ];
+    return [];
   });
 
   // Facilities (Inclusions & Exclusions)
   const [inclusions, setInclusions] = useState<FacilityItem[]>(() => {
     const raw = initialData?.included || initialData?.includedItems || initialData?.inclusions;
-    if (Array.isArray(raw) && raw.length > 0) {
-      return raw.map((item: any) =>
-        typeof item === "string" ? { item } : { item: item.item || "", desc: item.desc || "" }
-      );
+    if (Array.isArray(raw)) {
+      return raw
+        .map((item: any) =>
+          typeof item === "string" ? { item } : { item: item.item || "", desc: item.desc || "" }
+        )
+        .filter((i: FacilityItem) => Boolean(i.item));
     }
-    return [
-      { item: "Private AC Car Transfer (Surabaya / Malang)" },
-      { item: "4WD Toyota Land Cruiser Jeep & Experienced Driver" },
-      { item: "Bromo Tengger Semeru National Park Entry Ticket" },
-      { item: "Licensed English-Speaking Local Guide" },
-      { item: "Mineral Water & Dust Mask" },
-    ];
+    return [];
   });
 
   const [exclusions, setExclusions] = useState<FacilityItem[]>(() => {
     const raw = initialData?.excluded || initialData?.excludedItems || initialData?.exclusions;
-    if (Array.isArray(raw) && raw.length > 0) {
-      return raw.map((item: any) =>
-        typeof item === "string" ? { item } : { item: item.item || "", desc: item.desc || "" }
-      );
+    if (Array.isArray(raw)) {
+      return raw
+        .map((item: any) =>
+          typeof item === "string" ? { item } : { item: item.item || "", desc: item.desc || "" }
+        )
+        .filter((i: FacilityItem) => Boolean(i.item));
     }
-    return [
-      { item: "Optional Horse Rental Across the Sea of Sand" },
-      { item: "Personal Meals & Travel Insurance" },
-      { item: "Voluntary Tips for Guide & Driver" },
-    ];
+    return [];
   });
 
   // Highlights
   const [highlights, setHighlights] = useState<string[]>(() => {
-    if (Array.isArray(initialData?.highlights) && initialData.highlights.length > 0) {
-      return initialData.highlights;
+    if (Array.isArray(initialData?.highlights)) {
+      return initialData.highlights.filter(Boolean);
     }
-    return [
-      "Golden Sunrise at Mount Penanjakan / King Kong Hill",
-      "Classic 4WD Land Cruiser Across the Sea of Sand",
-      "Mount Bromo Crater Rim Walk & Luhur Poten Temple",
-      "Savanna Teletubbies & Whispering Sands Photo Stops",
-      "Private Pickup & Drop-off in Malang or Surabaya",
-    ];
+    return [];
   });
 
   // Packing List
   const [packingList, setPackingList] = useState<PackingItem[]>(() => {
-    if (Array.isArray(initialData?.packingList) && initialData.packingList.length > 0) {
+    if (Array.isArray(initialData?.packingList)) {
       return initialData.packingList;
     }
-    return [
-      { item: "Warm Windproof Jacket", note: "Pre-dawn ridge temperatures range from 4°C to 10°C", category: "Clothing" },
-      { item: "Grip Walking Shoes", note: "For dusty sand paths and 250 concrete crater stairs", category: "Footwear" },
-      { item: "Dust Mask / Buff & Sunglasses", note: "Protects against fine volcanic ash", category: "Accessories" },
-      { item: "Camera & Powerbank", note: "Cold air drains batteries faster before sunrise", category: "Electronics" },
-    ];
+    return [];
   });
 
   // FAQs
   const [faqs, setFaqs] = useState<FaqItem[]>(() => {
-    if (Array.isArray(initialData?.faqs) && initialData.faqs.length > 0) {
+    if (Array.isArray(initialData?.faqs)) {
       return initialData.faqs;
     }
-    return [
-      {
-        q: "Is this tour suitable for beginners and families?",
-        a: "Yes! Most of the sunrise circuit is covered by 4WD Land Cruiser jeep, followed by a moderate walk across the Sea of Sand and 250 steps up to the crater rim.",
-      },
-      {
-        q: "How cold does it get before sunrise?",
-        a: "Temperatures at Penanjakan viewpoint (2,770m) range between 4°C and 10°C. We recommend layered warm clothing, gloves, and a beanie.",
-      },
-      {
-        q: "Are National Park entry tickets and 4WD jeep included?",
-        a: "Yes, all standard packages include Bromo Tengger Semeru National Park admission and the 4WD Toyota Land Cruiser jeep.",
-      },
-    ];
+    return [];
   });
 
   // Addons
   const [addons, setAddons] = useState<AddonItem[]>(() => {
-    if (Array.isArray(initialData?.addons) && initialData.addons.length > 0) {
+    if (Array.isArray(initialData?.addons)) {
       return initialData.addons;
     }
-    return [
-      {
-        id: "horse",
-        name: "Sea of Sand Horse Ride (Roundtrip)",
-        description: "Traditional local horse ride from jeep parking to the crater staircase",
-        price: 250000,
-        currency: "IDR",
-        pricingUnit: "per person",
-        isActive: true,
-      },
-      {
-        id: "drone",
-        name: "4K Drone & Sunrise Photography",
-        description: "Edited aerial highlights and high-resolution sunrise portraits",
-        price: 650000,
-        currency: "IDR",
-        pricingUnit: "per group",
-        isActive: true,
-      },
-      {
-        id: "pickup",
-        name: "Surabaya Airport (SUB) Private Transfer",
-        description: "Direct AC toll transfer from Juanda Airport to Mount Bromo",
-        price: 550000,
-        currency: "IDR",
-        pricingUnit: "per car",
-        isActive: true,
-      },
-    ];
+    return [];
   });
 
   // SEO & Status
@@ -329,10 +219,10 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
   const [ogImage, setOgImage] = useState(initialData?.ogImage || "");
   const [isActive, setIsActive] = useState<boolean>(initialData?.isActive ?? true);
   const [isFeatured, setIsFeatured] = useState<boolean>(initialData?.isFeatured ?? true);
-  const [isTrending, setIsTrending] = useState<boolean>(initialData?.isTrending ?? true);
-  const [isRecent, setIsRecent] = useState<boolean>(initialData?.isRecent ?? true);
+  const [isTrending, setIsTrending] = useState<boolean>(initialData?.isTrending ?? false);
+  const [isRecent, setIsRecent] = useState<boolean>(initialData?.isRecent ?? false);
   const [sortOrder, setSortOrder] = useState<number>(initialData?.sortOrder ?? 0);
-  const [badge, setBadge] = useState(initialData?.badge || "Best Seller");
+  const [badge, setBadge] = useState(initialData?.badge || "");
 
   // Feedback states
   const [submitting, setSubmitting] = useState(false);
@@ -348,7 +238,7 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
 
   const handleBasePriceChange = (val: number) => {
     setBasePrice(val);
-    setPrice(formatCurrency(val));
+    setPrice(val > 0 ? formatCurrency(val) : "");
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -389,7 +279,7 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
         safetyInfo: safetyInfo.trim(),
         importantNotes: importantNotes.trim(),
         basePrice: Number(basePrice) || 0,
-        price: price.trim() || formatCurrency(basePrice),
+        price: price.trim() || (Number(basePrice) > 0 ? formatCurrency(basePrice) : ""),
         currency,
         pricingUnit,
         discountPrice: discountPrice ? Number(discountPrice) : null,
@@ -397,13 +287,13 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
         priceNotes: priceNotes.trim(),
         coverImage,
         galleryImages,
-        itinerary,
-        inclusions: inclusions.map((i) => i.item).filter(Boolean),
-        exclusions: exclusions.map((e) => e.item).filter(Boolean),
-        highlights: highlights.filter((h) => h.trim() !== ""),
-        packingList,
-        faqs,
-        addons,
+        itinerary: itinerary.filter((item) => item.title.trim() !== ""),
+        inclusions: inclusions.map((i) => i.item.trim()).filter(Boolean),
+        exclusions: exclusions.map((e) => e.item.trim()).filter(Boolean),
+        highlights: highlights.map((h) => h.trim()).filter(Boolean),
+        packingList: packingList.filter((p) => p.item.trim() !== ""),
+        faqs: faqs.filter((f) => f.q.trim() !== "" && f.a.trim() !== ""),
+        addons: addons.filter((a) => a.name.trim() !== ""),
         metaTitle: metaTitle.trim(),
         metaDescription: metaDescription.trim(),
         ogImage: ogImage.trim() || coverImage,
@@ -453,7 +343,7 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
         endTime: "10:00",
         title: "Aktivitas Perjalanan Baru",
         desc: "Deskripsi kegiatan perjalanan dan hal menarik yang akan disaksikan wisatawan.",
-        location: "Kawah Ijen / Banyuwangi",
+        location: "Mount Bromo / Tengger Caldera",
       },
     ]);
   };
@@ -697,7 +587,7 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
                 required
                 value={title}
                 onChange={(e) => handleTitleChange(e.target.value)}
-                placeholder="Contoh: Midnight Expedition Blue Fire Ijen"
+                placeholder="Contoh: Mount Bromo Sunrise & 4WD Jeep Expedition"
                 className="w-full px-4 py-2.5 bg-secondary-50 border border-secondary-200 rounded-xl text-xs sm:text-sm font-bold text-secondary-950 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white transition"
               />
             </div>
@@ -724,7 +614,7 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
                   value={slug}
                   disabled={autoSlug}
                   onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-_]/g, ""))}
-                  placeholder="midnight-expedition-blue-fire"
+                  placeholder="mount-bromo-sunrise-4wd-jeep"
                   className="w-full bg-transparent font-mono text-secondary-950 focus:outline-none px-1"
                 />
               </div>
@@ -752,6 +642,7 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
                 onChange={(e) => setPackageType(e.target.value)}
                 className="w-full px-4 py-2.5 bg-secondary-50 border border-secondary-200 rounded-xl text-xs text-secondary-950 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white transition"
               >
+                <option value="">-- Opsional (Tidak Ditampilkan Jika Kosong) --</option>
                 <option value="Open Trip">Open Trip (Gabungan)</option>
                 <option value="Private Tour">Private Tour (Eksklusif)</option>
                 <option value="Midnight Expedition">Midnight Expedition</option>
@@ -761,13 +652,12 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
 
             {/* Duration Display String */}
             <div>
-              <label className="block text-xs font-bold text-secondary-800 uppercase tracking-wider mb-1.5">Durasi Tampilan *</label>
+              <label className="block text-xs font-bold text-secondary-800 uppercase tracking-wider mb-1.5">Durasi Tampilan</label>
               <input
                 type="text"
-                required
                 value={duration}
                 onChange={(e) => setDuration(e.target.value)}
-                placeholder="1 Hari (Midnight) atau 2H1M"
+                placeholder="Contoh: 1 Day (Sunrise) atau 2D1N"
                 className="w-full px-4 py-2.5 bg-secondary-50 border border-secondary-200 rounded-xl text-xs text-secondary-950 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white transition"
               />
             </div>
@@ -837,7 +727,7 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
                 type="text"
                 value={altitude}
                 onChange={(e) => setAltitude(e.target.value)}
-                placeholder="2.769 mdpl"
+                placeholder="Contoh: 2,770m ASL (Penanjakan)"
                 className="w-full px-4 py-2.5 bg-secondary-50 border border-secondary-200 rounded-xl text-xs text-secondary-950 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white transition"
               />
             </div>
@@ -849,7 +739,7 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
                 type="text"
                 value={meetingPoint}
                 onChange={(e) => setMeetingPoint(e.target.value)}
-                placeholder="Banyuwangi (Hotel / Stasiun / Bandara)"
+                placeholder="Contoh: Surabaya / Malang / Probolinggo"
                 className="w-full px-4 py-2.5 bg-secondary-50 border border-secondary-200 rounded-xl text-xs text-secondary-950 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white transition"
               />
             </div>
@@ -860,7 +750,7 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
                 type="text"
                 value={pickupArea}
                 onChange={(e) => setPickupArea(e.target.value)}
-                placeholder="Banyuwangi City Area & Surrounds"
+                placeholder="Contoh: Malang City / Surabaya Airport / Cemoro Lawang"
                 className="w-full px-4 py-2.5 bg-secondary-50 border border-secondary-200 rounded-xl text-xs text-secondary-950 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white transition"
               />
             </div>
@@ -919,26 +809,26 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
             {/* Safety & Important Notes */}
             <div>
               <label className="block text-xs font-bold text-secondary-800 uppercase tracking-wider mb-1.5">
-                Informasi Keselamatan (Safety Info)
+                Informasi Keselamatan / Kesehatan (Safety Info)
               </label>
               <textarea
                 rows={3}
                 value={safetyInfo}
                 onChange={(e) => setSafetyInfo(e.target.value)}
-                placeholder="Peringatan gas belerang, batasan peserta dengan riwayat asma/jantung..."
+                placeholder="Contoh: Info suhu dingin subuh (4-10°C), debu vulkanik Lautan Pasir, atau 250 anak tangga kawah Bromo..."
                 className="w-full px-4 py-2 bg-secondary-50 border border-secondary-200 rounded-xl text-xs text-secondary-950 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white transition"
               />
             </div>
 
             <div>
               <label className="block text-xs font-bold text-secondary-800 uppercase tracking-wider mb-1.5">
-                Catatan Penting (Important Notes)
+                Persyaratan &amp; Catatan Penting (Travel Requirements / Notes)
               </label>
               <textarea
                 rows={3}
                 value={importantNotes}
                 onChange={(e) => setImportantNotes(e.target.value)}
-                placeholder="Syarat surat keterangan sehat, jam buka loket BKSDA..."
+                placeholder="Contoh: Persyaratan peserta, info akomodasi/hotel, fasilitas Jeep 4WD, atau aturan Taman Nasional..."
                 className="w-full px-4 py-2 bg-secondary-50 border border-secondary-200 rounded-xl text-xs text-secondary-950 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white transition"
               />
             </div>
@@ -960,37 +850,35 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
             {/* Base Price Numeric */}
             <div>
               <label className="block text-xs font-bold text-secondary-800 uppercase tracking-wider mb-1.5">
-                Harga Dasar Numerik (Base Price) *
+                Harga Dasar Numerik (Base Price)
               </label>
               <div className="relative">
                 <span className="absolute left-3.5 top-2.5 text-xs font-bold text-secondary-400">Rp</span>
                 <input
                   type="number"
-                  required
                   min={0}
                   step={5000}
                   value={basePrice}
                   onChange={(e) => handleBasePriceChange(Number(e.target.value))}
-                  placeholder="750000"
+                  placeholder="Kosongkan / 0 jika harga via WhatsApp"
                   className="w-full pl-10 pr-4 py-2.5 bg-secondary-50 border border-secondary-200 rounded-xl text-xs font-bold text-secondary-950 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white transition"
                 />
               </div>
               <span className="text-[10px] text-secondary-500 mt-1 block">
-                Digunakan untuk kalkulator booking otomatis di halaman publik.
+                Biarkan 0 jika tarif dikonfirmasi manual oleh Admin lewat WhatsApp.
               </span>
             </div>
 
             {/* Price Display String */}
             <div>
               <label className="block text-xs font-bold text-secondary-800 uppercase tracking-wider mb-1.5">
-                Teks Display Harga (Label Publik) *
+                Teks Display Harga (Label Publik)
               </label>
               <input
                 type="text"
-                required
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
-                placeholder="Rp 750.000"
+                placeholder="Contoh: IDR 850,000 (kosongkan jika tidak ditampilkan)"
                 className="w-full px-4 py-2.5 bg-secondary-50 border border-secondary-200 rounded-xl text-xs font-bold text-secondary-950 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white transition"
               />
             </div>
@@ -1014,10 +902,11 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
                 onChange={(e) => setPricingUnit(e.target.value)}
                 className="w-full px-4 py-2.5 bg-secondary-50 border border-secondary-200 rounded-xl text-xs text-secondary-950 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white transition"
               >
-                <option value="per orang">per orang (Per Person)</option>
-                <option value="per grup">per grup (Per Group)</option>
-                <option value="per booking">per reservasi (Per Booking)</option>
-                <option value="per mobil">per mobil (Private Vehicle)</option>
+                <option value="">-- Opsional / Tidak Ditampilkan --</option>
+                <option value="per person">per person</option>
+                <option value="per group">per group</option>
+                <option value="per booking">per booking</option>
+                <option value="per jeep">per 4WD Jeep</option>
               </select>
             </div>
 
@@ -1061,7 +950,7 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
                 rows={3}
                 value={priceNotes}
                 onChange={(e) => setPriceNotes(e.target.value)}
-                placeholder="Contoh: Harga sudah termasuk tiket masuk wisatawan domestik. Tambahan biaya tiket WNA berlaku sesuai regulasi BKSDA..."
+                placeholder="Contoh: Harga menyesuaikan jumlah peserta, hari libur Nasional, dan titik penjemputan."
                 className="w-full px-4 py-2.5 bg-secondary-50 border border-secondary-200 rounded-xl text-xs text-secondary-950 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white transition"
               />
             </div>
@@ -1088,9 +977,8 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
                 value={coverImage}
                 onChange={(url) => setCoverImage(url)}
                 folder="trips"
-                label="Unggah Cover Utama"
+                label="Unggah Cover Utama (Opsional)"
                 aspectRatio="video"
-                required
                 helperText="Format JPG, PNG, atau WebP resolusi tinggi (Maks. 5 MB)."
               />
             </div>
@@ -1211,7 +1099,7 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
                         required
                         value={item.title}
                         onChange={(e) => updateItineraryItem(idx, "title", e.target.value)}
-                        placeholder="Contoh: Fenomena Blue Fire Elektrik"
+                        placeholder="Contoh: Sunrise at Mount Penanjakan & Sea of Sand Jeep"
                         className="w-full px-3 py-2 bg-white border border-secondary-200 rounded-xl text-xs text-secondary-950 font-bold focus:outline-none focus:ring-2 focus:ring-primary-500"
                       />
                     </div>
@@ -1235,7 +1123,7 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
                         type="text"
                         value={item.location || ""}
                         onChange={(e) => updateItineraryItem(idx, "location", e.target.value)}
-                        placeholder="Dasar Kawah Ijen / Basecamp Paltuding"
+                        placeholder="Penanjakan / Lautan Pasir Bromo"
                         className="w-full px-3 py-2 bg-white border border-secondary-200 rounded-xl text-xs text-secondary-950 focus:outline-none focus:ring-2 focus:ring-primary-500"
                       />
                     </div>
@@ -1246,7 +1134,7 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
                         type="text"
                         value={item.note || ""}
                         onChange={(e) => updateItineraryItem(idx, "note", e.target.value)}
-                        placeholder="Gunakan masker gas & senter kepala"
+                        placeholder="Gunakan jaket tebal & masker debu"
                         className="w-full px-3 py-2 bg-white border border-secondary-200 rounded-xl text-xs text-secondary-950 focus:outline-none focus:ring-2 focus:ring-primary-500"
                       />
                     </div>
@@ -1291,7 +1179,7 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
                     type="text"
                     value={inc.item}
                     onChange={(e) => updateInclusion(i, e.target.value)}
-                    placeholder="Contoh: Masker Gas Respirator Medis"
+                    placeholder="Contoh: 4WD Toyota Land Cruiser Jeep / Penginapan 1 Malam"
                     className="w-full px-3.5 py-2 bg-emerald-50/40 border border-emerald-200 rounded-xl text-xs font-semibold text-secondary-950 focus:outline-none focus:ring-2 focus:ring-emerald-500"
                   />
                   <button
@@ -1337,7 +1225,7 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
                     type="text"
                     value={exc.item}
                     onChange={(e) => updateExclusion(i, e.target.value)}
-                    placeholder="Contoh: Taksi Troli Dorong Kawah"
+                    placeholder="Contoh: Sewa Kuda Lautan Pasir Bromo / Pengeluaran Pribadi"
                     className="w-full px-3.5 py-2 bg-rose-50/40 border border-rose-200 rounded-xl text-xs font-semibold text-secondary-950 focus:outline-none focus:ring-2 focus:ring-rose-500"
                   />
                   <button
@@ -1385,7 +1273,7 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
                     type="text"
                     value={h}
                     onChange={(e) => updateHighlight(idx, e.target.value)}
-                    placeholder="Contoh: Spot Foto Sunrise & Danau Asam Terbesar"
+                    placeholder="Contoh: Golden Sunrise Penanjakan & Jeep Lautan Pasir"
                     className="w-full bg-transparent text-xs font-bold text-secondary-950 focus:outline-none"
                   />
                   <button
@@ -1570,7 +1458,7 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
               <div>
                 <h4 className="text-base font-black text-secondary-950">Pertanyaan Umum Khusus Paket (FAQ)</h4>
                 <p className="text-xs text-secondary-500">
-                  Pertanyaan yang sering ditanyakan tamu seputar medan, masker gas, atau durasi tur ini
+                  Pertanyaan yang sering ditanyakan tamu seputar rute jeep, suhu subuh, atau jadwal perjalanan
                 </p>
               </div>
               <button
@@ -1640,7 +1528,7 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
                 type="text"
                 value={metaTitle}
                 onChange={(e) => setMetaTitle(e.target.value)}
-                placeholder="Midnight Expedition Blue Fire Ijen - Tour Resmi Banyuwangi"
+                placeholder="Mount Bromo Sunrise 4WD Jeep Expedition | Mount Bromo Trip"
                 className="w-full px-4 py-2.5 bg-secondary-50 border border-secondary-200 rounded-xl text-xs text-secondary-950 focus:outline-none focus:ring-2 focus:ring-primary-500"
               />
               <span className="text-[10px] text-secondary-500 mt-1 block">

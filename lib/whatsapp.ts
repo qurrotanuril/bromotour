@@ -35,16 +35,16 @@ export const WhatsAppTemplates = {
     `Hello Mount Bromo Trip team, I would like to inquire about ${topic}. Could you please share availability and itinerary details?`,
 
   bookTrip: (tripTitle: string, price?: string, date?: string, pax?: number) => {
-    let msg = `Hello Mount Bromo Trip team, I would like to book the "${tripTitle}" package`;
-    if (price) msg += ` (${price})`;
-    if (date) msg += ` for departure date ${date}`;
+    let msg = `Hello Mount Bromo Trip team, I would like to inquire about the "${tripTitle}" package`;
+    if (price) msg += ` (est. ${price})`;
+    if (date) msg += ` for preferred departure date ${date}`;
     if (pax) msg += ` for ${pax} guest(s)`;
-    msg += `. Please confirm 4WD jeep availability and pickup details.`;
+    msg += `. Could you please confirm 4WD jeep availability, final pricing, and pickup details?`;
     return msg;
   },
 
   checkBookingStatus: (bookingCode: string) =>
-    `Hello Mount Bromo Trip team, I would like to check my reservation with Booking Code: ${bookingCode}.`,
+    `Hello Mount Bromo Trip team, I would like to check the status of my trip inquiry / booking reference: ${bookingCode}.`,
 
   customTourRequest: () =>
     `Hello Mount Bromo Trip team, I would like to plan a custom private Mount Bromo expedition.`,
@@ -67,13 +67,13 @@ export interface TourBookingInquiryData {
 
 export function createTourBookingWhatsAppMessage(data: TourBookingInquiryData): string {
   const parts = [
-    `*MOUNT BROMO TRIP — RESERVATION INQUIRY*`,
-    `Hello Mount Bromo Trip team, I would like to confirm my tour reservation with the following details:`,
+    `*MOUNT BROMO TRIP — TRIP INQUIRY*`,
+    `Hello Mount Bromo Trip team, I would like to inquire about planning a tour with the following details:`,
     ``,
   ];
 
   if (data.bookingCode) {
-    parts.push(`• *Booking Code*: ${data.bookingCode}`);
+    parts.push(`• *Inquiry Reference*: ${data.bookingCode}`);
   }
 
   parts.push(
@@ -100,6 +100,6 @@ export function createTourBookingWhatsAppMessage(data: TourBookingInquiryData): 
     parts.push(``, `• *Special Requests*:`, `${data.specialRequests.trim()}`);
   }
 
-  parts.push(``, `Please confirm 4WD jeep availability and share the next booking steps. Thank you!`);
+  parts.push(``, `Could you please check 4WD jeep availability, share the final quote, and guide us through the next steps? Thank you!`);
   return parts.join("\n");
 }

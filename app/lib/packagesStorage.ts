@@ -170,7 +170,7 @@ export const defaultPackages: TourPackage[] = [
       '/images/bromo/bromo-savanna.jpg',
     ],
     highlights: [
-      'Guaranteed Daily Departure from Malang',
+      'Daily Departure Subject to Availability from Malang',
       '4 Iconic Spots: Penanjakan, Crater, Savanna, Whispering Sands',
       'Friendly Local Jeep Crew & Photographer Assistance',
     ],

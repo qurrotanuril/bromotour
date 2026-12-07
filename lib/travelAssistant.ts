@@ -310,7 +310,7 @@ export function buildCustomTripUrl(prefill: CustomTripPrefill): string {
  */
 export function formatCustomTripSummary(prefill: CustomTripPrefill): string {
   const lines: string[] = [
-    "📋 *CUSTOM TRIP PREFERENCES - IJEN TOUR*",
+    "📋 *CUSTOM TRIP PREFERENCES - MOUNT BROMO TRIP*",
     "----------------------------------------",
   ];
 

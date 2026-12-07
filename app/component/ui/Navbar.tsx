@@ -28,7 +28,9 @@ export default function Navbar() {
     pathname === '/contact' ||
     pathname === '/custom-package' ||
     pathname === '/faq' ||
-    pathname === '/booking';
+    pathname === '/booking' ||
+    pathname === '/terms' ||
+    pathname === '/privacy';
 
   useEffect(() => {
     const onScroll = () => {
@@ -231,7 +233,7 @@ export default function Navbar() {
             onClick={() => openBookingModal()}
             className="hidden sm:inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full bg-primary-500 hover:bg-primary-600 text-white text-xs sm:text-sm font-bold transition-all shadow-sm hover:shadow-md cursor-pointer"
           >
-            <span>Book Now</span>
+            <span>Plan Trip</span>
             <ArrowUpRight className="w-4 h-4" />
           </button>
 
@@ -342,7 +344,7 @@ export default function Navbar() {
                   }}
                   className="w-full flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-primary-500 hover:bg-primary-600 text-white text-sm font-bold cursor-pointer shadow-sm"
                 >
-                  <span>Book Now</span>
+                  <span>Plan Your Trip</span>
                   <ArrowUpRight className="w-4 h-4" />
                 </button>
               </div>

@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { prisma, safeJsonParse } from "@/lib/prisma";
-import { defaultPackages, getPackageByIdFromList } from "@/app/lib/packagesStorage";
 import { requireAdmin, getAdminSession } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { createSlug } from "@/lib/utils";
@@ -28,11 +27,6 @@ export async function GET(
     });
 
     if (!pkg) {
-      // Fallback check from memory
-      const fallback = getPackageByIdFromList(defaultPackages, id);
-      if (fallback) {
-        return NextResponse.json({ success: true, package: fallback });
-      }
       return NextResponse.json({ error: "Package not found." }, { status: 404 });
     }
 
@@ -47,23 +41,32 @@ export async function GET(
       }
     }
 
-    const rawGallery = safeJsonParse<any[]>(pkg.galleryImages, [pkg.coverImage]);
+    const rawGallery = safeJsonParse<any[]>(pkg.galleryImages, []);
     const gallery = Array.isArray(rawGallery)
-      ? rawGallery.map((g) => (typeof g === "string" ? g : g?.url || ""))
-      : [pkg.coverImage];
+      ? rawGallery
+          .map((g) => (typeof g === "string" ? g.trim() : (g?.url || "").trim()))
+          .filter(Boolean)
+      : [];
+    if (pkg.coverImage && pkg.coverImage.trim() && !gallery.includes(pkg.coverImage.trim())) {
+      gallery.unshift(pkg.coverImage.trim());
+    }
 
     const formatted = {
       ...pkg,
-      image: pkg.coverImage,
+      image: pkg.coverImage?.trim() || gallery[0] || "",
       gallery,
       galleryImages: rawGallery,
-      highlights: safeJsonParse<string[]>(pkg.highlights, []),
-      included: safeJsonParse<any[]>(pkg.includedItems, []),
-      excluded: safeJsonParse<any[]>(pkg.excludedItems, []),
-      packingList: safeJsonParse<any[]>(pkg.packingList, []),
-      faqs: safeJsonParse<any[]>(pkg.faqs, []),
-      itinerary: safeJsonParse<any[]>(pkg.itineraries, []),
-      addons: safeJsonParse<any[]>(pkg.addons, []),
+      highlights: safeJsonParse<string[]>(pkg.highlights, []).filter((h) => typeof h === "string" && h.trim() !== ""),
+      included: safeJsonParse<any[]>(pkg.includedItems, []).filter((item) =>
+        typeof item === "string" ? item.trim() !== "" : Boolean(item?.item?.trim())
+      ),
+      excluded: safeJsonParse<any[]>(pkg.excludedItems, []).filter((item) =>
+        typeof item === "string" ? item.trim() !== "" : Boolean(item?.item?.trim())
+      ),
+      packingList: safeJsonParse<any[]>(pkg.packingList, []).filter((p) => Boolean(p?.item?.trim())),
+      faqs: safeJsonParse<any[]>(pkg.faqs, []).filter((f) => Boolean(f?.q?.trim() && f?.a?.trim())),
+      itinerary: safeJsonParse<any[]>(pkg.itineraries, []).filter((step) => Boolean(step?.title?.trim())),
+      addons: safeJsonParse<any[]>(pkg.addons, []).filter((a) => Boolean(a?.name?.trim())),
     };
 
     return NextResponse.json({ success: true, package: formatted });
@@ -101,35 +104,35 @@ export async function PUT(
     // General Information
     if (body.title !== undefined) dataToUpdate.title = body.title.trim();
     if (body.category !== undefined) dataToUpdate.category = body.category;
-    if (body.packageType !== undefined) dataToUpdate.packageType = body.packageType;
-    if (body.duration !== undefined) dataToUpdate.duration = body.duration;
+    if (body.packageType !== undefined) dataToUpdate.packageType = body.packageType ? String(body.packageType).trim() : null;
+    if (body.duration !== undefined) dataToUpdate.duration = String(body.duration).trim();
     if (body.durationDays !== undefined) dataToUpdate.durationDays = Number(body.durationDays) || 1;
     if (body.durationNights !== undefined) dataToUpdate.durationNights = Number(body.durationNights) || 0;
     if (body.description !== undefined) dataToUpdate.description = body.description;
-    if (body.shortDescription !== undefined) dataToUpdate.shortDescription = body.shortDescription;
-    if (body.safetyInfo !== undefined) dataToUpdate.safetyInfo = body.safetyInfo;
-    if (body.importantNotes !== undefined) dataToUpdate.importantNotes = body.importantNotes;
-    if (body.recommendedAge !== undefined) dataToUpdate.recommendedAge = body.recommendedAge;
-    if (body.meetingPoint !== undefined) dataToUpdate.meetingPoint = body.meetingPoint;
-    if (body.pickupArea !== undefined) dataToUpdate.pickupArea = body.pickupArea;
-    if (body.departureTime !== undefined) dataToUpdate.departureTime = body.departureTime;
-    if (body.difficulty !== undefined) dataToUpdate.difficulty = body.difficulty;
-    if (body.altitude !== undefined) dataToUpdate.altitude = body.altitude;
-    if (body.minParticipants !== undefined) dataToUpdate.minParticipants = Number(body.minParticipants) || 1;
-    if (body.maxParticipants !== undefined) dataToUpdate.maxParticipants = Number(body.maxParticipants) || 15;
+    if (body.shortDescription !== undefined) dataToUpdate.shortDescription = body.shortDescription ? String(body.shortDescription).trim() : null;
+    if (body.safetyInfo !== undefined) dataToUpdate.safetyInfo = body.safetyInfo ? String(body.safetyInfo).trim() : null;
+    if (body.importantNotes !== undefined) dataToUpdate.importantNotes = body.importantNotes ? String(body.importantNotes).trim() : null;
+    if (body.recommendedAge !== undefined) dataToUpdate.recommendedAge = body.recommendedAge ? String(body.recommendedAge).trim() : null;
+    if (body.meetingPoint !== undefined) dataToUpdate.meetingPoint = body.meetingPoint ? String(body.meetingPoint).trim() : null;
+    if (body.pickupArea !== undefined) dataToUpdate.pickupArea = body.pickupArea ? String(body.pickupArea).trim() : null;
+    if (body.departureTime !== undefined) dataToUpdate.departureTime = body.departureTime ? String(body.departureTime).trim() : null;
+    if (body.difficulty !== undefined) dataToUpdate.difficulty = String(body.difficulty).trim();
+    if (body.altitude !== undefined) dataToUpdate.altitude = body.altitude ? String(body.altitude).trim() : null;
+    if (body.minParticipants !== undefined) dataToUpdate.minParticipants = Number(body.minParticipants) || 0;
+    if (body.maxParticipants !== undefined) dataToUpdate.maxParticipants = Number(body.maxParticipants) || 0;
 
     // Pricing & Availability
-    if (body.price !== undefined) dataToUpdate.price = body.price;
+    if (body.price !== undefined) dataToUpdate.price = String(body.price).trim();
     if (body.basePrice !== undefined) dataToUpdate.basePrice = Number(body.basePrice) || 0;
     if (body.currency !== undefined) dataToUpdate.currency = body.currency;
-    if (body.pricingUnit !== undefined) dataToUpdate.pricingUnit = body.pricingUnit;
+    if (body.pricingUnit !== undefined) dataToUpdate.pricingUnit = String(body.pricingUnit).trim();
     if (body.discountPrice !== undefined) {
       dataToUpdate.discountPrice = body.discountPrice ? Number(body.discountPrice) : null;
     }
     if (body.groupDiscountPercent !== undefined) {
       dataToUpdate.groupDiscountPercent = Number(body.groupDiscountPercent) || 0;
     }
-    if (body.priceNotes !== undefined) dataToUpdate.priceNotes = body.priceNotes;
+    if (body.priceNotes !== undefined) dataToUpdate.priceNotes = body.priceNotes ? String(body.priceNotes).trim() : null;
 
     // Slug management with uniqueness validation
     if (body.slug !== undefined && body.slug.trim()) {
@@ -155,28 +158,62 @@ export async function PUT(
     if (body.galleryImages !== undefined) dataToUpdate.galleryImages = JSON.stringify(body.galleryImages);
 
     // Badges, Status & Metrics
-    if (body.badge !== undefined) dataToUpdate.badge = body.badge;
-    if (body.rating !== undefined) dataToUpdate.rating = Number(body.rating) || 5.0;
-    if (body.savedCount !== undefined) dataToUpdate.savedCount = body.savedCount;
+    if (body.badge !== undefined) dataToUpdate.badge = body.badge ? String(body.badge).trim() : null;
+    if (body.rating !== undefined) dataToUpdate.rating = Number(body.rating) || 0;
+    if (body.savedCount !== undefined) dataToUpdate.savedCount = body.savedCount ? String(body.savedCount).trim() : null;
     if (body.isFeatured !== undefined) dataToUpdate.isFeatured = Boolean(body.isFeatured);
     if (body.isTrending !== undefined) dataToUpdate.isTrending = Boolean(body.isTrending);
     if (body.isRecent !== undefined) dataToUpdate.isRecent = Boolean(body.isRecent);
     if (body.isActive !== undefined) dataToUpdate.isActive = Boolean(body.isActive);
     if (body.sortOrder !== undefined) dataToUpdate.sortOrder = Number(body.sortOrder) || 0;
 
-    // Structured lists
-    if (body.highlights !== undefined) dataToUpdate.highlights = JSON.stringify(body.highlights);
-    if (body.itinerary !== undefined) dataToUpdate.itineraries = JSON.stringify(body.itinerary);
-    if (body.included !== undefined) dataToUpdate.includedItems = JSON.stringify(body.included);
-    if (body.excluded !== undefined) dataToUpdate.excludedItems = JSON.stringify(body.excluded);
-    if (body.packingList !== undefined) dataToUpdate.packingList = JSON.stringify(body.packingList);
-    if (body.faqs !== undefined) dataToUpdate.faqs = JSON.stringify(body.faqs);
-    if (body.addons !== undefined) dataToUpdate.addons = JSON.stringify(body.addons);
+    // Structured lists (accept both inclusions/included and exclusions/excluded)
+    if (body.highlights !== undefined) {
+      dataToUpdate.highlights = JSON.stringify(
+        Array.isArray(body.highlights) ? body.highlights.map((h: any) => String(h).trim()).filter(Boolean) : []
+      );
+    }
+    if (body.itinerary !== undefined) {
+      dataToUpdate.itineraries = JSON.stringify(
+        Array.isArray(body.itinerary) ? body.itinerary.filter((it: any) => Boolean(it?.title?.trim())) : []
+      );
+    }
+    if (body.inclusions !== undefined || body.included !== undefined) {
+      const incRaw = body.inclusions ?? body.included;
+      dataToUpdate.includedItems = JSON.stringify(
+        Array.isArray(incRaw)
+          ? incRaw.map((i: any) => (typeof i === "string" ? i.trim() : String(i?.item || "").trim())).filter(Boolean)
+          : []
+      );
+    }
+    if (body.exclusions !== undefined || body.excluded !== undefined) {
+      const excRaw = body.exclusions ?? body.excluded;
+      dataToUpdate.excludedItems = JSON.stringify(
+        Array.isArray(excRaw)
+          ? excRaw.map((e: any) => (typeof e === "string" ? e.trim() : String(e?.item || "").trim())).filter(Boolean)
+          : []
+      );
+    }
+    if (body.packingList !== undefined) {
+      dataToUpdate.packingList = JSON.stringify(
+        Array.isArray(body.packingList) ? body.packingList.filter((p: any) => Boolean(p?.item?.trim())) : []
+      );
+    }
+    if (body.faqs !== undefined) {
+      dataToUpdate.faqs = JSON.stringify(
+        Array.isArray(body.faqs) ? body.faqs.filter((f: any) => Boolean(f?.q?.trim() && f?.a?.trim())) : []
+      );
+    }
+    if (body.addons !== undefined) {
+      dataToUpdate.addons = JSON.stringify(
+        Array.isArray(body.addons) ? body.addons.filter((a: any) => Boolean(a?.name?.trim())) : []
+      );
+    }
 
     // SEO
-    if (body.metaTitle !== undefined) dataToUpdate.metaTitle = body.metaTitle;
-    if (body.metaDescription !== undefined) dataToUpdate.metaDescription = body.metaDescription;
-    if (body.ogImage !== undefined) dataToUpdate.ogImage = body.ogImage;
+    if (body.metaTitle !== undefined) dataToUpdate.metaTitle = body.metaTitle ? String(body.metaTitle).trim() : null;
+    if (body.metaDescription !== undefined) dataToUpdate.metaDescription = body.metaDescription ? String(body.metaDescription).trim() : null;
+    if (body.ogImage !== undefined) dataToUpdate.ogImage = body.ogImage ? String(body.ogImage).trim() : null;
 
     const updated = await prisma.tripPackage.update({
       where: { id: existing.id },

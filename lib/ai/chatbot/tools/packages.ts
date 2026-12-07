@@ -125,7 +125,7 @@ export async function getPackageByIdOrSlug(
 }
 
 /**
- * Search active packages based on keywords (e.g. "blue fire", "midnight", "camping", "baluran").
+ * Search active packages based on keywords (e.g. "sunrise", "midnight", "jeep", "madakaripura").
  */
 export async function searchPackagesByKeywords(
   keywords: string[]

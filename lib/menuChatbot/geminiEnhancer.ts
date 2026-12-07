@@ -14,7 +14,7 @@ const SYSTEM_INSTRUCTION =
  * Returns rawText unchanged if Gemini fails or is not configured.
  *
  * @param rawText   - The original text to enhance
- * @param context   - Brief label for the content (e.g. "Mount Ijen overview")
+ * @param context   - Brief label for the content (e.g. "Mount Bromo overview")
  */
 export async function enhanceDescription(
   rawText: string,

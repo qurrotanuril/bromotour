@@ -88,7 +88,7 @@ export default function AdminBlogPage() {
     setCategory(art.category || "Guide");
     setExcerpt(art.excerpt || "");
     setContent(art.content || "");
-    setImage(art.image || "/images/pkg-bluefire.png");
+    setImage(art.image || "/images/bromo/bromo-hero-sunrise.jpg");
     setError("");
     setSuccessMessage("");
 
@@ -102,7 +102,7 @@ export default function AdminBlogPage() {
     setCategory("Guide");
     setExcerpt("");
     setContent("");
-    setImage("/images/pkg-bluefire.png");
+    setImage("/images/bromo/bromo-hero-sunrise.jpg");
     setError("");
   };
 
@@ -226,7 +226,7 @@ export default function AdminBlogPage() {
             Manage Articles & Travel News
           </h1>
           <p className="text-xs sm:text-sm text-secondary-600 mt-1">
-            Publish trekking guides, safety advice, and Banyuwangi destination highlights.
+            Publish Mount Bromo travel guides, sunrise tips, and East Java destination highlights.
           </p>
         </div>
 
@@ -314,7 +314,7 @@ export default function AdminBlogPage() {
                 required
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                placeholder="e.g. 5 Essential Tips to Safely Witness Ijen Blue Fire"
+                placeholder="e.g. 5 Essential Tips for Watching Mount Bromo Sunrise"
                 className="w-full px-4 py-2.5 bg-secondary-50 border border-secondary-200 rounded-xl text-xs text-secondary-950 focus:outline-none focus:ring-2 focus:ring-primary-500"
               />
             </div>
@@ -327,11 +327,11 @@ export default function AdminBlogPage() {
               >
                 <option value="Guide">Guide</option>
                 <option value="Tips & Tricks">Tips & Tricks</option>
-                <option value="Ijen Geology & Nature">Ijen Geology & Nature</option>
+                <option value="Bromo Geology & Nature">Bromo Geology & Nature</option>
                 <option value="Local Culture">Local Culture</option>
                 <option value="Destinations">Destinations</option>
                 <option value="Culinary">Culinary</option>
-                {category && !["Guide", "Tips & Tricks", "Ijen Geology & Nature", "Local Culture", "Destinations", "Culinary"].includes(category) && (
+                {category && !["Guide", "Tips & Tricks", "Bromo Geology & Nature", "Local Culture", "Destinations", "Culinary"].includes(category) && (
                   <option value={category}>{category}</option>
                 )}
               </select>
@@ -515,7 +515,7 @@ export default function AdminBlogPage() {
                     rows={14}
                     value={content}
                     onChange={(e) => setContent(e.target.value)}
-                    placeholder="Write the full article content here in Markdown format...&#10;&#10;Example:&#10;Mount Ijen is world-renowned for its surreal volcanic beauty and mesmerizing Blue Fire phenomenon.&#10;&#10;## The Allure of Ijen Crater&#10;The turquoise acidic crater lake presents a dramatic vista...&#10;&#10;### Essential Gear Checklist&#10;- Gas respirator mask&#10;- Warm jacket&#10;- Sturdy trekking boots"
+                    placeholder="Write the full article content here in Markdown format...&#10;&#10;Example:&#10;Mount Bromo is world-renowned for its dramatic Tengger Caldera, golden sunrise views, and vast Sea of Sand.&#10;&#10;## The Allure of Mount Bromo&#10;Standing above the Sea of Sand offers an unforgettable panoramic vista across East Java...&#10;&#10;### Essential Gear Checklist&#10;- Warm windproof jacket&#10;- Dust mask or scarf&#10;- Sturdy walking shoes"
                     className="w-full flex-1 min-h-[360px] px-4 py-3 bg-secondary-50 border border-secondary-200 rounded-2xl text-xs text-secondary-950 focus:outline-none focus:ring-2 focus:ring-primary-500 font-mono leading-relaxed"
                   ></textarea>
                 </div>
@@ -626,7 +626,8 @@ export default function AdminBlogPage() {
                         {art.category}
                       </span>
                     </td>
-                    <td className="py-3.5 text-secondary-600">{art.author || "Ijen Tour Team"}</td>
+                    <td className="py-3.5 text-secondary-600">{art.author || "Mount Bromo Trip Team"}</td>
+                    <td className="py-3.5 text-secondary-500">{art.date}</td>
                     <td className="py-3.5 text-right whitespace-nowrap align-middle">
                       <div className="inline-flex items-center justify-end gap-1.5">
                         {/* View on Blog */}

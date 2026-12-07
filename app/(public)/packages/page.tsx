@@ -14,8 +14,10 @@ import {
   Sparkles,
   Mountain,
 } from 'lucide-react';
-import { TourPackage, defaultPackages } from '../../lib/packagesStorage';
+import { TourPackage } from '../../lib/packagesStorage';
 import { useBookingModal } from '@/lib/bookingModalStore';
+import { getWhatsAppLink, WhatsAppTemplates } from '@/lib/whatsapp';
+import { FaWhatsapp } from 'react-icons/fa';
 
 function parseNumericPrice(priceStr?: string): number {
   if (!priceStr) return 0;
@@ -28,7 +30,7 @@ function PackagesMarketplaceContent() {
   const categoryFromUrl = searchParams.get('category');
   const { openBookingModal } = useBookingModal();
 
-  const [packagesData, setPackagesData] = useState<TourPackage[]>(defaultPackages);
+  const [packagesData, setPackagesData] = useState<TourPackage[]>([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>(categoryFromUrl || 'all');
@@ -47,11 +49,13 @@ function PackagesMarketplaceContent() {
       .then((res) => res.json())
       .then((data) => {
         const list = data.packages || data.trips;
-        if (data.success && Array.isArray(list) && list.length > 0) {
+        if (data.success && Array.isArray(list)) {
           setPackagesData(list);
+        } else {
+          setPackagesData([]);
         }
       })
-      .catch(() => {})
+      .catch(() => setPackagesData([]))
       .finally(() => setLoading(false));
   }, []);
 
@@ -116,7 +120,7 @@ function PackagesMarketplaceContent() {
             </span>
           </h1>
           <p className="text-base sm:text-lg text-white/80 max-w-2xl mt-4 leading-relaxed">
-            Compare sunrise 4WD jeep tours, private family expeditions, and multi-day East Java overland adventures with transparent pricing and instant booking.
+            Compare sunrise 4WD jeep tours, private family expeditions, and multi-day East Java overland adventures with direct WhatsApp inquiry and personalized coordination.
           </p>
         </div>
       </section>
@@ -205,13 +209,46 @@ function PackagesMarketplaceContent() {
               <div key={n} className="h-[460px] rounded-3xl skeleton-shimmer" />
             ))}
           </div>
+        ) : packagesData.length === 0 ? (
+          <div className="rounded-3xl bg-white dark:bg-[#22252A] border border-secondary-200 dark:border-[#32363E] p-10 sm:p-14 text-center max-w-3xl mx-auto space-y-5">
+            <div className="w-14 h-14 rounded-2xl bg-primary-500/15 text-primary-600 dark:text-primary-400 flex items-center justify-center mx-auto">
+              <Mountain className="w-7 h-7" />
+            </div>
+            <div className="space-y-2">
+              <h3 className="font-heading text-2xl font-extrabold text-secondary-950 dark:text-white">
+                No Tour Packages Published Yet
+              </h3>
+              <p className="text-sm text-secondary-600 dark:text-secondary-400 max-w-xl mx-auto leading-relaxed">
+                Our curated Mount Bromo tour packages are currently being prepared by the administrator. In the meantime, feel free to send a Trip Inquiry or reach out via WhatsApp to plan your dates and pickup route.
+              </p>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+              <button
+                type="button"
+                onClick={() => openBookingModal({ packageName: 'Custom / Flexible Mount Bromo Inquiry' })}
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary-500 hover:bg-primary-600 text-white text-sm font-bold transition cursor-pointer"
+              >
+                <span>Plan Trip Inquiry</span>
+                <ArrowUpRight className="w-4 h-4" />
+              </button>
+              <a
+                href={getWhatsAppLink(WhatsAppTemplates.generalInquiry())}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#25D366]/10 hover:bg-[#25D366]/20 border border-[#25D366]/40 text-emerald-700 dark:text-emerald-400 text-sm font-bold transition"
+              >
+                <FaWhatsapp className="w-4 h-4" />
+                <span>Chat on WhatsApp</span>
+              </a>
+            </div>
+          </div>
         ) : filteredPackages.length === 0 ? (
           <div className="rounded-3xl bg-white dark:bg-[#22252A] border border-secondary-200 dark:border-[#32363E] p-12 text-center">
             <h3 className="font-heading text-xl font-bold text-secondary-950 dark:text-white mb-2">
               No matching packages found
             </h3>
             <p className="text-sm text-secondary-500 dark:text-secondary-400 mb-6">
-              Try clearing your filters or request a custom private expedition tailored to your schedule.
+              Try clearing your filters or submit a Trip Inquiry tailored to your schedule.
             </p>
             <button
               type="button"
@@ -228,89 +265,117 @@ function PackagesMarketplaceContent() {
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredPackages.map((pkg) => (
-              <article
-                key={pkg.id}
-                className="group rounded-3xl overflow-hidden bg-white dark:bg-[#22252A] border border-secondary-200 dark:border-[#32363E] flex flex-col justify-between hover:border-primary-500/50 transition-all shadow-sm"
-              >
-                <div>
-                  <Link href={`/packages/${pkg.id}`} className="block relative aspect-[16/11] overflow-hidden">
-                    <Image
-                      src={pkg.image || '/images/bromo/bromo-hero-sunrise.jpg'}
-                      alt={pkg.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, 33vw"
-                      className="object-cover transition-transform duration-700 group-hover:scale-105"
-                    />
-                    {pkg.badge && (
-                      <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-primary-500 text-white text-[11px] font-bold uppercase tracking-wider">
-                        {pkg.badge}
-                      </span>
-                    )}
-                  </Link>
+            {filteredPackages.map((pkg) => {
+              const detailHref = `/packages/${pkg.slug || pkg.id}`;
+              const displayPrice = pkg.price?.trim();
+              const hasImage = Boolean(pkg.image?.trim());
 
-                  <div className="p-6">
-                    <div className="flex items-center justify-between text-xs text-secondary-500 dark:text-secondary-400 mb-2.5">
-                      <span className="inline-flex items-center gap-1.5 font-semibold text-primary-600 dark:text-primary-400">
-                        <Clock className="w-3.5 h-3.5" />
-                        {pkg.duration}
-                      </span>
-                      <span className="inline-flex items-center gap-1 font-bold text-secondary-950 dark:text-white">
-                        <Star className="w-3.5 h-3.5 text-primary-500 fill-primary-500" />
-                        {pkg.rating?.toFixed(1) || '5.0'}
-                      </span>
+              return (
+                <article
+                  key={pkg.id}
+                  className="group rounded-3xl overflow-hidden bg-white dark:bg-[#22252A] border border-secondary-200 dark:border-[#32363E] flex flex-col justify-between hover:border-primary-500/50 transition-all shadow-sm"
+                >
+                  <div>
+                    <Link href={detailHref} className="block relative aspect-[16/11] overflow-hidden bg-secondary-100 dark:bg-[#17191C]">
+                      {hasImage ? (
+                        <Image
+                          src={pkg.image}
+                          alt={pkg.title}
+                          fill
+                          sizes="(max-width: 768px) 100vw, 33vw"
+                          className="object-cover transition-transform duration-700 group-hover:scale-105"
+                        />
+                      ) : (
+                        <div className="w-full h-full flex items-center justify-center text-secondary-400">
+                          <Mountain className="w-10 h-10" />
+                        </div>
+                      )}
+                      {pkg.badge?.trim() && (
+                        <span className="absolute top-4 left-4 px-3 py-1 rounded-full bg-primary-500 text-white text-[11px] font-bold uppercase tracking-wider">
+                          {pkg.badge}
+                        </span>
+                      )}
+                    </Link>
+
+                    <div className="p-6">
+                      {(pkg.duration?.trim() || (pkg.rating && pkg.rating > 0)) && (
+                        <div className="flex items-center justify-between text-xs text-secondary-500 dark:text-secondary-400 mb-2.5">
+                          {pkg.duration?.trim() ? (
+                            <span className="inline-flex items-center gap-1.5 font-semibold text-primary-600 dark:text-primary-400">
+                              <Clock className="w-3.5 h-3.5" />
+                              {pkg.duration}
+                            </span>
+                          ) : <span />}
+                          {pkg.rating && pkg.rating > 0 ? (
+                            <span className="inline-flex items-center gap-1 font-bold text-secondary-950 dark:text-white">
+                              <Star className="w-3.5 h-3.5 text-primary-500 fill-primary-500" />
+                              {pkg.rating.toFixed(1)}
+                            </span>
+                          ) : null}
+                        </div>
+                      )}
+
+                      <h2 className="font-heading text-lg font-extrabold text-secondary-950 dark:text-white leading-snug mb-2 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
+                        <Link href={detailHref}>{pkg.title}</Link>
+                      </h2>
+
+                      {pkg.description && (
+                        <p className="text-xs sm:text-sm text-secondary-500 dark:text-secondary-400 line-clamp-2 mb-4 leading-relaxed">
+                          {pkg.description}
+                        </p>
+                      )}
+
+                      {Array.isArray(pkg.highlights) && pkg.highlights.length > 0 && (
+                        <ul className="space-y-1.5 mb-2">
+                          {pkg.highlights.slice(0, 3).map((hl, i) => (
+                            <li key={i} className="flex items-start gap-2 text-xs text-secondary-700 dark:text-secondary-300">
+                              <Check className="w-3.5 h-3.5 text-primary-500 shrink-0 mt-0.5" />
+                              <span className="line-clamp-1">{hl}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="px-6 py-5 border-t border-secondary-100 dark:border-[#32363E] flex items-end justify-between gap-3">
+                    <div>
+                      {displayPrice ? (
+                        <>
+                          <span className="block text-[10px] uppercase tracking-wider text-secondary-500 dark:text-secondary-400">
+                            Rate
+                          </span>
+                          <span className="font-heading text-lg font-extrabold text-secondary-950 dark:text-white">
+                            {displayPrice}
+                          </span>
+                        </>
+                      ) : (
+                        <span className="text-xs font-semibold text-secondary-500 dark:text-secondary-400">
+                          Quote via WhatsApp
+                        </span>
+                      )}
                     </div>
 
-                    <h2 className="font-heading text-lg font-extrabold text-secondary-950 dark:text-white leading-snug mb-2 group-hover:text-primary-600 dark:group-hover:text-primary-400 transition-colors">
-                      <Link href={`/packages/${pkg.id}`}>{pkg.title}</Link>
-                    </h2>
-
-                    <p className="text-xs sm:text-sm text-secondary-500 dark:text-secondary-400 line-clamp-2 mb-4 leading-relaxed">
-                      {pkg.description}
-                    </p>
-
-                    {Array.isArray(pkg.highlights) && pkg.highlights.length > 0 && (
-                      <ul className="space-y-1.5 mb-2">
-                        {pkg.highlights.slice(0, 3).map((hl, i) => (
-                          <li key={i} className="flex items-start gap-2 text-xs text-secondary-700 dark:text-secondary-300">
-                            <Check className="w-3.5 h-3.5 text-primary-500 shrink-0 mt-0.5" />
-                            <span className="line-clamp-1">{hl}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
+                    <div className="flex items-center gap-2">
+                      <Link
+                        href={detailHref}
+                        className="px-3.5 py-2 rounded-full border border-secondary-200 dark:border-[#32363E] text-xs font-semibold text-secondary-900 dark:text-white hover:border-primary-500 transition"
+                      >
+                        Details
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => openBookingModal({ tripPackageId: pkg.id, packageName: pkg.title })}
+                        className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-primary-500 hover:bg-primary-600 text-white text-xs font-bold transition cursor-pointer"
+                      >
+                        <span>Inquire</span>
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
                   </div>
-                </div>
-
-                <div className="px-6 py-5 border-t border-secondary-100 dark:border-[#32363E] flex items-end justify-between gap-3">
-                  <div>
-                    <span className="block text-[10px] uppercase tracking-wider text-secondary-500 dark:text-secondary-400">
-                      Starting from
-                    </span>
-                    <span className="font-heading text-lg font-extrabold text-secondary-950 dark:text-white">
-                      {pkg.price}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center gap-2">
-                    <Link
-                      href={`/packages/${pkg.id}`}
-                      className="px-3.5 py-2 rounded-full border border-secondary-200 dark:border-[#32363E] text-xs font-semibold text-secondary-900 dark:text-white hover:border-primary-500 transition"
-                    >
-                      Details
-                    </Link>
-                    <button
-                      type="button"
-                      onClick={() => openBookingModal({ packageName: pkg.title })}
-                      className="inline-flex items-center gap-1 px-4 py-2 rounded-full bg-primary-500 hover:bg-primary-600 text-white text-xs font-bold transition cursor-pointer"
-                    >
-                      <span>Book</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
         )}
       </section>

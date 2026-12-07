@@ -96,7 +96,7 @@ export function classifyIntent(
       confidence: 0.9,
       language: "en",
       entities,
-      clarificationPrompt: "Great! Is there anything else you would like to know about Mount Ijen or our tour packages? I'm here to help.",
+      clarificationPrompt: "Great! Is there anything else you would like to know about Mount Bromo or our tour packages? I'm here to help.",
     };
   }
 
@@ -108,7 +108,7 @@ export function classifyIntent(
         confidence: 0.9,
         language: "en",
         entities,
-        clarificationPrompt: "Could you specify what you'd like to know more about? For instance, are you asking about hiking guidelines, safety equipment, or our tour packages?",
+        clarificationPrompt: "Could you specify what you'd like to know more about? For instance, are you asking about Mount Bromo packing tips, 4WD jeep routes, or our tour packages?",
       };
     }
   }
@@ -156,28 +156,28 @@ export function classifyIntent(
     };
   }
 
-  // 2d. General Knowledge: What is Ijen (Section 3 & 4)
-  const isWhatIsIjen =
-    /^(what is|tell me about|explain|apa itu|apakah itu) (mount ijen|kawah ijen|ijen|gunung ijen)[\s?!.]*$/i.test(text) ||
-    /^(what is ijen|apa itu ijen|what is mount ijen)[\s?!.]*$/i.test(text);
+  // 2d. General Knowledge: What is Mount Bromo
+  const isWhatIsBromo =
+    /^(what is|tell me about|explain|apa itu|apakah itu) (mount bromo|bromo|gunung bromo|tengger caldera)[\s?!.]*$/i.test(text) ||
+    /^(what is bromo|apa itu bromo|what is mount bromo)[\s?!.]*$/i.test(text);
 
-  if (isWhatIsIjen) {
+  if (isWhatIsBromo) {
     return {
-      intent: "GENERAL_KNOWLEDGE_IJEN",
+      intent: "GENERAL_KNOWLEDGE_BROMO",
       confidence: 0.95,
       language: "en",
       entities,
     };
   }
 
-  // 2e. General Knowledge: What is Blue Fire
-  const isWhatIsBlueFire =
-    /^(what is|tell me about|explain|apa itu) (the blue fire|blue fire|api biru)[\s?!.]*$/i.test(text) ||
-    /^(what is blue fire|apa itu blue fire)[\s?!.]*$/i.test(text);
+  // 2e. General Knowledge: Sunrise & Sea of Sand
+  const isBromoSunrise =
+    /^(what is|tell me about|explain|apa itu) (the sea of sand|sea of sand|lautan pasir|penanjakan|bromo sunrise)[\s?!.]*$/i.test(text) ||
+    /^(what time is bromo sunrise|jam berapa sunrise bromo)[\s?!.]*$/i.test(text);
 
-  if (isWhatIsBlueFire) {
+  if (isBromoSunrise) {
     return {
-      intent: "GENERAL_KNOWLEDGE_BLUE_FIRE",
+      intent: "GENERAL_KNOWLEDGE_SUNRISE",
       confidence: 0.95,
       language: "en",
       entities,
@@ -185,12 +185,12 @@ export function classifyIntent(
   }
 
   // 2f. General Knowledge: Location
-  const isWhereIsIjen =
-    /^(where is|where is located|dimana|lokasi|dimanakah) (mount ijen|kawah ijen|ijen|gunung ijen)[\s\w]*$/i.test(text) ||
-    text.includes("where is mount ijen") ||
-    text.includes("where is ijen located");
+  const isWhereIsBromo =
+    /^(where is|where is located|dimana|lokasi|dimanakah) (mount bromo|bromo|gunung bromo)[\s\w]*$/i.test(text) ||
+    text.includes("where is mount bromo") ||
+    text.includes("where is bromo located");
 
-  if (isWhereIsIjen) {
+  if (isWhereIsBromo) {
     return {
       intent: "GENERAL_KNOWLEDGE_LOCATION",
       confidence: 0.95,
@@ -199,10 +199,10 @@ export function classifyIntent(
     };
   }
 
-  // 2g. Safety Info (Section 3 & 4)
+  // 2g. Safety Info
   const isGeneralSafety =
-    /^(is it safe to hike|is ijen safe|is it safe|safety of hiking|apakah aman mendaki ijen)/i.test(text) &&
-    !/(anak|child|children|kids|lansia|elderly|tua|troli|trolley)/i.test(text);
+    /^(is it safe to hike|is bromo safe|is it safe|safety of hiking|safety of visiting|apakah aman ke bromo)/i.test(text) &&
+    !/(anak|child|children|kids|lansia|elderly|tua)/i.test(text);
 
   if (isGeneralSafety) {
     return {
@@ -520,7 +520,7 @@ export function classifyIntent(
     };
   }
 
-  // 17. Single Package mention without explicit intent (e.g., "Midnight Expedition Blue Fire")
+  // 17. Single Package mention without explicit intent (e.g., "Midnight Bromo Sunrise")
   if (entities.packageIds.length === 1) {
     return {
       intent: "PACKAGE_PRICE",
@@ -530,9 +530,9 @@ export function classifyIntent(
     };
   }
 
-  // 18. General fallback: if contains tour-related words (ijen, bromo, banyuwangi, trip, tour, gunung, kawah), ask clarification
+  // 18. General fallback: if contains tour-related words, ask clarification
   const generalTravelKeywords = [
-    "ijen", "kawah", "gunung", "banyuwangi", "bromo", "trip", "tour", "travel", "jalan", "liburan", "vacation"
+    "bromo", "kawah", "gunung", "malang", "surabaya", "probolinggo", "trip", "tour", "travel", "jalan", "liburan", "vacation"
   ];
   if (generalTravelKeywords.some((kw) => text.includes(kw))) {
     return {
@@ -541,7 +541,7 @@ export function classifyIntent(
       language: "en",
       entities,
       clarificationPrompt:
-        "Your question related to Ijen Tour services is a bit broad. You can ask about our tour package catalog, prices, duration, facilities, destinations, or get recommendations based on your budget.",
+        "Your question related to Mount Bromo Trip services is a bit broad. You can ask about our tour package catalog, prices, duration, facilities, destinations, or get recommendations based on your budget.",
     };
   }
 

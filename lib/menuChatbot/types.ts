@@ -1,6 +1,6 @@
 /**
  * TypeScript types for the Interactive Menu Chatbot
- * Ijen Tour – Menu-driven chatbot service layer
+ * Mount Bromo Trip – Menu-driven chatbot service layer
  */
 
 // Menu action types

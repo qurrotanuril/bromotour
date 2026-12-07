@@ -44,7 +44,7 @@ export default function FinalCta() {
             onClick={() => openBookingModal()}
             className="inline-flex items-center gap-2.5 px-8 py-4 rounded-full bg-primary-500 hover:bg-primary-600 text-white font-bold text-sm sm:text-base transition-all shadow-lg cursor-pointer"
           >
-            <span>Book a Trip</span>
+            <span>Plan Your Trip</span>
             <ArrowRight className="w-4 h-4" />
           </button>
 

@@ -1,3 +1,4 @@
+import { OFFICIAL_EMAIL } from "@/lib/constants";
 import { LivePackage, LiveDestination, LiveFaq } from "@/lib/travelAssistant";
 import { formatCurrency } from "@/lib/utils";
 import { getAdminWhatsAppNumber, getWhatsAppLink, WhatsAppTemplates } from "@/lib/whatsapp";
@@ -38,13 +39,13 @@ export function buildChatbotResponse(
   // 1. OUT OF SCOPE
   if (intent === "OUT_OF_SCOPE") {
     const waLink = getWhatsAppLink(WhatsAppTemplates.generalInquiry("General Tour Assistance"));
-    const message = `I'm here to help with Mount Ijen tours, destinations, travel information, and Ijen Tour services. Could you ask me something related to your trip? You can also [contact our team through WhatsApp](${waLink}) if you need further assistance.`;
+    const message = `I'm here to help with Mount Bromo tours, destinations, travel information, and Mount Bromo Trip services. Could you ask me something related to your trip? You can also [contact our team through WhatsApp](${waLink}) if you need further assistance.`;
 
     return {
       success: true,
       message,
       context: newContext,
-      suggestedPrompts: ["View tour packages", "How much is Blue Fire tour?", "How to book a trip"],
+      suggestedPrompts: ["View tour packages", "How much is a Bromo sunrise tour?", "How to submit a trip inquiry"],
     };
   }
 
@@ -82,33 +83,33 @@ export function buildChatbotResponse(
 
   // 3. GREETING
   if (intent === "GREETING") {
-    const message = `Hello! Welcome to **Ijen Tour**. How can I help you with your Mount Ijen trip today?`;
+    const message = `Hello! Welcome to **Mount Bromo Trip**. How can I help you with your Mount Bromo trip today?`;
 
     return {
       success: true,
       message,
       context: newContext,
-      suggestedPrompts: ["View tour packages", "Blue Fire tour price", "Can you recommend a tour?"],
+      suggestedPrompts: ["View tour packages", "Bromo sunrise tour price", "Can you recommend a tour?"],
     };
   }
 
   // 3b. CORRECTION_LANGUAGE
   if (intent === "CORRECTION_LANGUAGE") {
     const message =
-      "Sorry about that. I'll provide all responses in English. Mount Ijen is a volcanic complex in East Java, Indonesia, known for its acidic crater lake and blue fire phenomenon. How can I help you with your Mount Ijen trip today?";
+      "Sorry about that. I'll provide all responses in English. Mount Bromo is an iconic active volcano in East Java's Tengger Caldera, known for golden sunrises, 4WD Sea of Sand routes, and sweeping viewpoints. How can I help you with your Mount Bromo trip today?";
 
     return {
       success: true,
       message,
       context: newContext,
-      suggestedPrompts: ["View tour packages", "How much is Blue Fire tour?", "Can you recommend a tour?"],
+      suggestedPrompts: ["View tour packages", "How much is a Bromo sunrise tour?", "Can you recommend a tour?"],
     };
   }
 
   // 3c. WEATHER_INFO
   if (intent === "WEATHER_INFO") {
     const message =
-      "As an AI travel assistant, I do not have integration with real-time live weather station sensors today. However, typical weather at Mount Ijen features cool night temperatures between 8°C and 12°C, often dropping lower with summit winds. The dry season (April to October) generally offers clear skies, while the rainy season (November to March) can cause slippery trails and heavier fog. For live summit conditions and daily hiking advisories today, we recommend checking local forecasts or reaching out to our Ijen Tour coordinators on WhatsApp.";
+      "As an AI travel assistant, I do not have integration with real-time live weather station sensors today. However, typical pre-dawn weather at Mount Bromo viewpoints drops to chilly temperatures between 4°C and 10°C. The dry season (April to October) generally offers clearer sunrise skies, while the rainy season (November to March) brings mist and occasional rain. For live morning conditions today, we recommend checking local forecasts or reaching out to our Mount Bromo Trip coordinators on WhatsApp.";
 
     return {
       success: true,
@@ -118,53 +119,53 @@ export function buildChatbotResponse(
     };
   }
 
-  // 3d. GENERAL_KNOWLEDGE_IJEN
-  if (intent === "GENERAL_KNOWLEDGE_IJEN") {
+  // 3d. GENERAL_KNOWLEDGE_BROMO (Mount Bromo overview)
+  if (intent === "GENERAL_KNOWLEDGE_BROMO") {
     const message =
-      "Mount Ijen (Kawah Ijen) is an active stratovolcano complex located in East Java, Indonesia, rising to an elevation of 2,769 meters above sea level. It is world-renowned for its striking turquoise acidic crater lake—the largest highly acidic lake in the world—and the rare, mesmerizing electric Blue Fire phenomenon visible inside the crater at night. Mount Ijen is also famous for its traditional sulfur miners who hand-carry heavy sulfur blocks up the steep crater rim daily.";
+      "Mount Bromo is an iconic active stratovolcano standing at 2,329 meters above sea level inside the dramatic Tengger Caldera of Bromo Tengger Semeru National Park, East Java. Famous for its golden sunrise panoramas above a sea of clouds, classic 4WD Land Cruiser jeep tracks across the Sea of Sand, emerald Savanna hills, and accessible crater rim staircase, it is one of Indonesia's most unforgettable volcanic landscapes.";
 
     return {
       success: true,
       message,
       recommendedPackages: livePackages.slice(0, 2),
       context: newContext,
-      suggestedPrompts: ["Where is Mount Ijen located?", "What is Blue Fire?", "View tour packages"],
+      suggestedPrompts: ["Where is Mount Bromo located?", "How is the sunrise schedule?", "View tour packages"],
     };
   }
 
-  // 3e. GENERAL_KNOWLEDGE_BLUE_FIRE
-  if (intent === "GENERAL_KNOWLEDGE_BLUE_FIRE") {
+  // 3e. GENERAL_KNOWLEDGE_SUNRISE (Sunrise & Sea of Sand highlights)
+  if (intent === "GENERAL_KNOWLEDGE_SUNRISE") {
     const message =
-      "The electric Blue Fire of Mount Ijen is an extraordinary natural wonder caused by high-pressure sulfuric gases emerging from deep volcanic vents at temperatures up to 600°C. When these concentrated gases come into contact with oxygen in the atmosphere at night, they ignite and burn with an intense, electric-blue flame reaching up to 5 meters high. Visible only in total darkness between 02:00 AM and 04:30 AM, Kawah Ijen is one of only two places on Earth where this phenomenon can be consistently observed.";
+      "Mount Bromo sunrise typically reaches peak golden light between 05:15 AM and 05:45 AM from elevated viewpoints like Mount Penanjakan and King Kong Hill. After sunrise, 4WD jeeps descend into the vast Sea of Sand surrounding the smoking crater rim before continuing toward Whispering Sands and the emerald Savanna hills.";
 
-    const blueFirePkg = livePackages.find((p) => p.slug.includes("midnight") || p.slug.includes("blue-fire"));
+    const sunrisePkg = livePackages.find((p) => p.slug.includes("midnight") || p.slug.includes("sunrise"));
 
     return {
       success: true,
       message,
-      recommendedPackages: blueFirePkg ? [blueFirePkg] : livePackages.slice(0, 2),
+      recommendedPackages: sunrisePkg ? [sunrisePkg] : livePackages.slice(0, 2),
       context: newContext,
-      suggestedPrompts: ["How much is the Blue Fire tour?", "Is it safe to hike Ijen?", "View tour packages"],
+      suggestedPrompts: ["How much is a Bromo sunrise tour?", "Is Bromo safe for families?", "View tour packages"],
     };
   }
 
   // 3f. GENERAL_KNOWLEDGE_LOCATION
   if (intent === "GENERAL_KNOWLEDGE_LOCATION") {
     const message =
-      "Mount Ijen is located in East Java, Indonesia, situated along the geographical border between Banyuwangi Regency and Bondowoso Regency. The standard trekking basecamp and park entrance is Paltuding, situated approximately 1.5 to 2 hours' drive from Banyuwangi city center and the Ketapang Ferry Port (the main crossing point from Bali).";
+      "Mount Bromo is located in Bromo Tengger Semeru National Park, East Java, Indonesia, spanning Probolinggo, Pasuruan, Malang, and Lumajang regencies. Visitors commonly depart from Surabaya (~3-3.5 hours), Malang (~2.5-3 hours), or nearby Cemoro Lawang village at the caldera rim.";
 
     return {
       success: true,
       message,
       context: newContext,
-      suggestedPrompts: ["What packages do you offer?", "How much is the Blue Fire tour?", "What is Ijen?"],
+      suggestedPrompts: ["What packages do you offer?", "How much is a Bromo sunrise tour?", "What is Mount Bromo?"],
     };
   }
 
   // 3g. SAFETY_INFO
   if (intent === "SAFETY_INFO") {
     const message =
-      "Hiking Mount Ijen is a moderate to challenging 3.0 to 3.5 km trek taking approximately 1.5 to 2.5 hours at a steady pace, featuring steep dirt inclines of up to 35 degrees. While safe for individuals with normal physical fitness, it requires essential precautions due to cold night temperatures (8-12°C) and toxic sulfur dioxide (SO2) volcanic gases near the crater rim. Certified respirator gas masks are mandatory. Hikers are officially required to obtain a medical health certificate before climbing, and the trek is not recommended for individuals with severe asthma, heart conditions, respiratory ailments, or pregnant women. For children or elderly travelers, local licensed 'Trolley Taxis' (troli tambang) are available at Paltuding Basecamp.";
+      "Visiting Mount Bromo is generally safe and accessible for most travelers because 4WD jeeps handle the steep mountain roads and volcanic Sea of Sand. The main walk involves roughly 1.5 km on flat sand (with optional local horses) plus ~250 concrete stairs with railings to the crater rim. Because pre-dawn temperatures dip to 4-10°C and volcanic dust can blow across the sand, bring a warm jacket, closed shoes, and a dust mask/scarf, and always follow TNBTS park safety barriers.";
 
     return {
       success: true,
@@ -178,34 +179,35 @@ export function buildChatbotResponse(
   if (intent === "CONTACT_SUPPORT") {
     const waLink = getWhatsAppLink(WhatsAppTemplates.generalInquiry("General Tour Assistance"));
     const message =
-      `You can directly reach the official Ijen Tour coordination team through our official channels:\n\n` +
+      `You can directly reach the Mount Bromo Trip coordination team through our available channels:\n\n` +
       `• 📱 **Official WhatsApp**: [Chat on WhatsApp (+${adminPhone})](${waLink})\n` +
-      `• ✉️ **Email Support**: info@ijentour.com\n` +
-      `• 📍 **Basecamp Location**: Banyuwangi, East Java, Indonesia\n\n` +
-      `Our coordinators are ready to help with custom itineraries, hiking permits, and group bookings.`;
+      `• ✉️ **Email Support**: ${OFFICIAL_EMAIL}\n` +
+      `• 📍 **Operating Area**: Malang, Surabaya & Probolinggo, East Java, Indonesia\n\n` +
+      `Our coordinators are ready to help with custom itineraries, 4WD jeep availability, and group inquiries.`;
 
     return {
       success: true,
       message,
       context: newContext,
-      suggestedPrompts: ["View all packages", "How to book", "Recommend a tour"],
+      suggestedPrompts: ["View all packages", "How to inquire", "Recommend a tour"],
     };
   }
 
   // 5. LIST PACKAGES
   if (intent === "LIST_PACKAGES") {
     if (livePackages.length === 0) {
-      const message = `There are currently no active tour packages available in our system. Please contact our team via WhatsApp for upcoming departures.`;
+      const message = `There are currently no active tour packages published on the website. Please contact our team via WhatsApp for custom Mount Bromo trip arrangements.`;
       return { success: true, message, context: newContext };
     }
 
-    let message = `Here are our current **${livePackages.length} official Ijen Tour packages** available in our catalog:\n\n`;
+    let message = `Here are our current **${livePackages.length} active Mount Bromo Trip packages** available in our catalog:\n\n`;
 
     livePackages.forEach((pkg, idx) => {
       message += `${idx + 1}. **[${pkg.title}](/packages/${pkg.id})**\n`;
-      message += `   • **Price**: ${pkg.price} / person\n`;
-      message += `   • **Duration**: ${pkg.duration}\n`;
-      message += `   • **Difficulty**: ${pkg.difficulty}\n\n`;
+      if (pkg.price) message += `   • **Price**: ${pkg.price} / person\n`;
+      if (pkg.duration) message += `   • **Duration**: ${pkg.duration}\n`;
+      if (pkg.difficulty) message += `   • **Difficulty**: ${pkg.difficulty}\n`;
+      message += `\n`;
     });
 
     message += `Feel free to ask for specific pricing, inclusions, or itineraries for any of these tours!`;
@@ -232,18 +234,17 @@ export function buildChatbotResponse(
     newContext.lastPackageId = pkg.id;
     newContext.lastPackageName = pkg.title;
 
-    let message = `The official price for **[${pkg.title}](/packages/${pkg.id})** is **${pkg.price}** (${formatCurrency(
-      pkg.basePrice
-    )}) per person.\n\n`;
+    let message = pkg.price
+      ? `The listed price for **[${pkg.title}](/packages/${pkg.id})** is **${pkg.price}** (${formatCurrency(pkg.basePrice)}) per person.\n\n`
+      : `Pricing for **[${pkg.title}](/packages/${pkg.id})** is provided upon inquiry.\n\n`;
 
     if (pkg.groupDiscountPercent > 0) {
       message += `• 🎁 **Group Discount**: Up to ${pkg.groupDiscountPercent}% off for groups above ${pkg.minParticipants} travelers.\n`;
     }
 
-    message +=
-      `• ⏱ **Duration**: ${pkg.duration}\n` +
-      `• 📍 **Meeting Point**: ${pkg.meetingPoint || "Banyuwangi Area"}\n\n` +
-      `Would you like to proceed with a booking? Our team can assist you through WhatsApp, or you can ask about what's included or view the itinerary.`;
+    if (pkg.duration) message += `• ⏱ **Duration**: ${pkg.duration}\n`;
+    if (pkg.meetingPoint) message += `• 📍 **Meeting Point**: ${pkg.meetingPoint}\n`;
+    message += `\nWould you like to submit a trip inquiry? Our coordinator can confirm availability and final details with you via WhatsApp.`;
 
     return {
       success: true,
@@ -271,12 +272,14 @@ export function buildChatbotResponse(
     newContext.lastPackageId = pkg.id;
     newContext.lastPackageName = pkg.title;
 
-    const message =
-      `The duration for **[${pkg.title}](/packages/${pkg.id})** is **${pkg.duration}** (${pkg.durationDays} Day(s), ${pkg.durationNights} Night(s)).\n\n` +
-      `• ⏰ **Departure Time**: ${pkg.departureTime || "00:00 WIB (Midnight)"}\n` +
-      `• 📍 **Meeting Point**: ${pkg.meetingPoint || "Banyuwangi Area"}\n` +
-      `• 🏔 **Trekking Difficulty**: ${pkg.difficulty}\n` +
-      `• 💰 **Price**: ${pkg.price}`;
+    const messageParts = [
+      `The duration for **[${pkg.title}](/packages/${pkg.id})** is **${pkg.duration || "Customizable"}** (${pkg.durationDays} Day(s), ${pkg.durationNights} Night(s)).`,
+    ];
+    if (pkg.departureTime) messageParts.push(`• ⏰ **Departure Time**: ${pkg.departureTime}`);
+    if (pkg.meetingPoint) messageParts.push(`• 📍 **Meeting Point**: ${pkg.meetingPoint}`);
+    if (pkg.difficulty) messageParts.push(`• 🏔 **Difficulty**: ${pkg.difficulty}`);
+    if (pkg.price) messageParts.push(`• 💰 **Price**: ${pkg.price}`);
+    const message = messageParts.join("\n");
 
     return {
       success: true,
@@ -305,7 +308,7 @@ export function buildChatbotResponse(
     newContext.lastPackageName = pkg.title;
 
     let message =
-      `Here are the official inclusions and exclusions for **[${pkg.title}](/packages/${pkg.id})**:\n\n` +
+      `Here are the listed inclusions and exclusions for **[${pkg.title}](/packages/${pkg.id})**:\n\n` +
       `✅ **Included Facilities**:\n`;
 
     if (pkg.included.length > 0) {
@@ -313,16 +316,14 @@ export function buildChatbotResponse(
         message += `• ${inc}\n`;
       });
     } else {
-      message += `• Transport, entrance tickets, and certified guide.\n`;
+      message += `• Specific inclusions are confirmed per inquiry on WhatsApp.\n`;
     }
 
-    message += `\n❌ **Not Included (Excluded)**:\n`;
     if (pkg.excluded.length > 0) {
+      message += `\n❌ **Not Included (Excluded)**:\n`;
       pkg.excluded.forEach((exc) => {
         message += `• ${exc}\n`;
       });
-    } else {
-      message += `• Personal expenses, meals outside itinerary, and tips.\n`;
     }
 
     return {
@@ -358,12 +359,7 @@ export function buildChatbotResponse(
         message += `📍 **${item.day}: ${item.title}**\n${item.desc}\n\n`;
       });
     } else {
-      message +=
-        `• **00:00 AM**: Midnight pickup from your hotel/station in Banyuwangi to Paltuding Basecamp.\n` +
-        `• **02:00 AM**: Begin the 3 km guided trek to the crater rim with our certified local guide.\n` +
-        `• **03:30 AM**: Witness the rare electric Blue Fire phenomenon and traditional sulfur miners.\n` +
-        `• **05:30 AM**: Enjoy the breathtaking sunrise over the turquoise acid crater lake.\n` +
-        `• **07:30 AM**: Trek back down to Paltuding and return transfer to Banyuwangi.\n\n`;
+      message += `Detailed day-by-day itinerary schedules for this package will be shared by our coordinator upon inquiry.\n\n`;
     }
 
     message += `You can view the full details on the [Package Page](/packages/${pkg.id}).`;
@@ -392,18 +388,20 @@ export function buildChatbotResponse(
     }
 
     if (pkgsToCompare.length < 2) {
-      pkgsToCompare = livePackages.slice(0, 2);
+      const fallbackMsg = `There are currently not enough active packages published to compare side by side. Feel free to browse our [Tour Packages](/packages) or build a [Custom Trip](/custom-package).`;
+      return { success: true, message: fallbackMsg, context: newContext };
     }
 
     let message = `Here is a side-by-side comparison between **${pkgsToCompare[0].title}** and **${pkgsToCompare[1].title}**:\n\n`;
 
     pkgsToCompare.forEach((pkg, idx) => {
       message += `### ${idx + 1}. [${pkg.title}](/packages/${pkg.id})\n`;
-      message += `• **Price**: ${pkg.price} / person\n`;
-      message += `• **Duration**: ${pkg.duration}\n`;
-      message += `• **Difficulty**: ${pkg.difficulty}\n`;
-      message += `• **Category**: ${pkg.category}\n`;
-      message += `• **Meeting Point**: ${pkg.meetingPoint || "Banyuwangi"}\n\n`;
+      if (pkg.price) message += `• **Price**: ${pkg.price} / person\n`;
+      if (pkg.duration) message += `• **Duration**: ${pkg.duration}\n`;
+      if (pkg.difficulty) message += `• **Difficulty**: ${pkg.difficulty}\n`;
+      if (pkg.category) message += `• **Category**: ${pkg.category}\n`;
+      if (pkg.meetingPoint) message += `• **Meeting Point**: ${pkg.meetingPoint}\n`;
+      message += `\n`;
     });
 
     message += `Click the comparison button below to inspect the full side-by-side feature matrix!`;
@@ -451,12 +449,13 @@ export function buildChatbotResponse(
 
     // If budget specified and NO package matches
     if (maxBudget && filtered.length === 0) {
-      const minPricePkg = [...livePackages].sort((a, b) => a.basePrice - b.basePrice)[0];
-      const minPriceStr = minPricePkg ? minPricePkg.price : "IDR 650,000";
+      const minPricePkg = [...livePackages].filter((p) => p.basePrice > 0).sort((a, b) => a.basePrice - b.basePrice)[0];
 
       const message =
         `No standard tour package is currently listed under **IDR ${maxBudget.toLocaleString("en-US")}** per person.\n\n` +
-        `Our most affordable tour package is **[${minPricePkg?.title || "Kawah Wurung & Djawatan"}](${minPricePkg ? `/packages/${minPricePkg.id}` : "/packages"})** starting from **${minPriceStr}**.\n\n` +
+        (minPricePkg
+          ? `Our lowest-priced listed package is **[${minPricePkg.title}](/packages/${minPricePkg.id})** starting from **${minPricePkg.price}**.\n\n`
+          : ``) +
         `You can also tailor your own trip using our interactive [Custom Trip Builder](/custom-package) or [chat with our coordinators on WhatsApp (+${adminPhone})](${getWhatsAppLink(WhatsAppTemplates.generalInquiry("Budget Consultation"))}).`;
 
       return {
@@ -538,13 +537,12 @@ export function buildChatbotResponse(
   // 13. CUSTOM TRIP INFO
   if (intent === "CUSTOM_TRIP_INFO") {
     const message =
-      `### 🧭 **Custom Trip Services — Ijen Tour**\n\n` +
+      `### 🧭 **Custom Trip Services — Mount Bromo Trip**\n\n` +
       `We offer flexible **Custom Private Trips** allowing you to design your own itinerary, destinations, and logistics:\n\n` +
-      `• 📍 **Select Destinations**: Mount Ijen (Blue Fire), Baluran National Park, De Djawatan Forest, Kawah Wurung, and Red Island.\n` +
-      `• 🚗 **Private Transport**: Comfortable MPVs, Toyota HiAce for groups, or 4WD Jeeps.\n` +
-      `• 🧭 **Guides & Porters**: Certified English-speaking guides and licensed porters.\n` +
-      `• 🎒 **Gear & Add-ons**: Respirator gas masks, headlamps, warm jackets, and trolley taxis.\n\n` +
-      `Visit our interactive [Custom Trip Builder](/custom-package) to build your plan, or [consult via WhatsApp](${getWhatsAppLink(WhatsAppTemplates.customTourRequest())})!`;
+      `• 📍 **Select Destinations**: Mount Penanjakan & Sunrise Viewpoints, Sea of Sand, Bromo Crater, Savanna (Teletubbies Hill), Whispering Sands, and nearby waterfalls.\n` +
+      `• 🚙 **Private 4WD & Transfers**: Dedicated 4WD Land Cruiser jeeps inside the caldera plus comfortable private transport from Malang, Surabaya, or Probolinggo.\n` +
+      `• 🧭 **Local Drivers & Guides**: Experienced Bromo drivers and local tour coordinators.\n\n` +
+      `Visit our interactive [Custom Trip Builder](/custom-package) to plan your itinerary, or [inquire via WhatsApp](${getWhatsAppLink(WhatsAppTemplates.customTourRequest())})!`;
 
     return {
       success: true,
@@ -562,37 +560,36 @@ export function buildChatbotResponse(
   // 14. BOOKING PROCEDURE
   if (intent === "BOOKING_PROCEDURE") {
     const message =
-      `### 📋 **How to Book a Tour with Ijen Tour**:\n\n` +
-      `1. **Select a Package**: Browse our verified [Tour Packages](/packages) and select the experience you want.\n` +
-      `2. **Choose Date & Group Size**: Click **'Book This Tour'**, select your departure date, and specify the number of travelers.\n` +
-      `3. **Fill Reservation Details**: Enter your name, WhatsApp number, and hotel pickup location in Banyuwangi.\n` +
-      `4. **Receive Booking Code**: You will receive an official booking code (e.g. *IJN-2026xxxx*).\n` +
-      `5. **WhatsApp Confirmation**: Our coordinator will connect with you on WhatsApp to confirm climbing permits and payment details.\n\n` +
-      `Would you like to proceed with a booking? Our team can assist you through WhatsApp: [Contact Coordinator (+${adminPhone})](${getWhatsAppLink(WhatsAppTemplates.generalInquiry("Booking Assistance"))}).`;
+      `### 📋 **How to Submit a Trip Inquiry with Mount Bromo Trip**:\n\n` +
+      `1. **Select a Package or Plan Custom**: Browse our [Tour Packages](/packages) or use our [Custom Trip Builder](/custom-package).\n` +
+      `2. **Choose Date & Group Size**: Click **'Plan Trip'** or open a package to select your preferred date, pickup city, and traveler count.\n` +
+      `3. **Save Inquiry Reference**: Submit your details to receive an inquiry reference code (e.g. *BRM-2026xxxx*) so you can track status online.\n` +
+      `4. **Manual WhatsApp Confirmation**: Our coordinator will follow up directly on WhatsApp to verify 4WD jeep availability, finalize pricing, and confirm your schedule.\n\n` +
+      `Ready to discuss your trip? [Chat with our Coordinator (+${adminPhone})](${getWhatsAppLink(WhatsAppTemplates.generalInquiry("Trip Inquiry Assistance"))}).`;
 
     return {
       success: true,
       message,
       recommendedPackages: livePackages.slice(0, 3),
       context: newContext,
-      suggestedPrompts: ["View tour packages", "Payment methods", "Contact WhatsApp support"],
+      suggestedPrompts: ["View tour packages", "Inquiry & policies", "Contact WhatsApp support"],
     };
   }
 
-  // 15. POLICIES INFO (Payment, Cancellation, Refund)
+  // 15. POLICIES INFO (Inquiry, Coordination, Cancellation)
   if (intent === "POLICIES_INFO") {
     const message =
-      `### 💳 **Payment & Cancellation Policies — Ijen Tour**:\n\n` +
-      `• 🏦 **Payment Methods**: Bank transfer (BCA, Mandiri, BRI) or verified payment links provided by our coordinator upon confirmation.\n` +
-      `• 🔄 **Reschedule & Cancellation**: Free date rescheduling up to 48 hours before departure, subject to BKSDA climbing permit availability.\n` +
-      `• ⚠️ **Force Majeure / Volcanic Closures**: If Mount Ijen is officially closed by PVMBG/BKSDA authorities due to volcanic alerts or extreme weather, you will be offered a 100% free reschedule or refund per official terms.\n\n` +
-      `For invoice or policy confirmation, please [contact our official coordinator](${getWhatsAppLink(WhatsAppTemplates.generalInquiry("Payment and Policy Questions"))}).`;
+      `### 💳 **Trip Inquiry & Coordination Policies — Mount Bromo Trip**:\n\n` +
+      `• 💬 **Pricing & Payment Coordination**: Final pricing, deposit instructions, and payment details are shared manually by our coordinator via WhatsApp once availability is verified.\n` +
+      `• 🔄 **Schedule Changes**: Need to adjust your preferred departure date or pickup point? Contact us directly on WhatsApp as early as possible.\n` +
+      `• ⚠️ **Weather / TNBTS Park Advisories**: If Bromo Tengger Semeru National Park (TNBTS) restricts access due to weather or volcanic activity, our coordinator will help reschedule or adjust your plan.\n\n` +
+      `For specific questions, please [contact our coordinator on WhatsApp](${getWhatsAppLink(WhatsAppTemplates.generalInquiry("Payment and Policy Questions"))}).`;
 
     return {
       success: true,
       message,
       context: newContext,
-      suggestedPrompts: ["How to book a tour", "View tour packages", "Chat on WhatsApp"],
+      suggestedPrompts: ["How to submit a trip inquiry", "View tour packages", "Chat on WhatsApp"],
     };
   }
 
@@ -602,9 +599,9 @@ export function buildChatbotResponse(
 
     let message = "";
     if (scheduledPkgs.length === 0) {
-      message = `Regular departures run daily throughout the year. To verify available climbing slots for your specific dates, please [contact our coordinator on WhatsApp (+${adminPhone})](${getWhatsAppLink(WhatsAppTemplates.generalInquiry("Schedule Availability"))}).`;
+      message = `Departures are arranged subject to daily 4WD jeep and TNBTS park availability. Please [contact our coordinator on WhatsApp (+${adminPhone})](${getWhatsAppLink(WhatsAppTemplates.generalInquiry("Schedule Availability"))}) to check your preferred date.`;
     } else {
-      message = `Here are the upcoming open departure dates recorded in our database:\n\n`;
+      message = `Here are the upcoming departure schedules currently recorded in our system:\n\n`;
 
       scheduledPkgs.slice(0, 3).forEach((pkg) => {
         message += `• **[${pkg.title}](/packages/${pkg.id})**:\n`;
@@ -614,7 +611,7 @@ export function buildChatbotResponse(
         message += `\n`;
       });
 
-      message += `Private tours can also be scheduled on your custom preferred dates.`;
+      message += `Private tours can also be inquired for your preferred dates via WhatsApp.`;
     }
 
     return {
@@ -622,7 +619,7 @@ export function buildChatbotResponse(
       message,
       recommendedPackages: scheduledPkgs.slice(0, 3),
       context: newContext,
-      suggestedPrompts: ["How to book a tour", "Check tour prices", "Chat on WhatsApp"],
+      suggestedPrompts: ["How to submit a trip inquiry", "Check tour prices", "Chat on WhatsApp"],
     };
   }
 
@@ -630,13 +627,13 @@ export function buildChatbotResponse(
   if (intent === "FAQ_QUESTION" && matchedFaq) {
     const normalizedFaq = normalizeFaqToEnglish(matchedFaq);
     let message = `### ❓ ${normalizedFaq.question}\n\n${normalizedFaq.answer}\n\n`;
-    message += `This information is sourced directly from the official Ijen Tour guide. Would you like to know anything else?`;
+    message += `This information is sourced from our Mount Bromo Trip guide. Would you like to know anything else?`;
 
     return {
       success: true,
       message,
       context: newContext,
-      suggestedPrompts: ["View all tour packages", "How much is Blue Fire tour?", "Contact WhatsApp support"],
+      suggestedPrompts: ["View all tour packages", "How much is a Bromo sunrise tour?", "Contact WhatsApp support"],
     };
   }
 

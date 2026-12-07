@@ -132,10 +132,12 @@ export default function AdminGalleryPage() {
                   onChange={(e) => setCategory(e.target.value)}
                   className="w-full px-4 py-2.5 bg-secondary-50 border border-secondary-200 rounded-xl text-xs text-secondary-800 focus:outline-none focus:ring-2 focus:ring-primary-500"
                 >
-                  <option value="blue-fire">Blue Fire</option>
-                  <option value="crater">Crater Lake</option>
                   <option value="sunrise">Sunrise</option>
-                  <option value="miners">Sulfur Miners</option>
+                  <option value="crater">Bromo Crater</option>
+                  <option value="jeep">4WD Jeep Adventure</option>
+                  <option value="savanna">Savanna &amp; Sea of Sand</option>
+                  <option value="waterfall">Waterfalls</option>
+                  <option value="culture">Tengger Culture</option>
                   <option value="destination">Mount Bromo Destinations</option>
                 </select>
               </div>
@@ -201,7 +203,7 @@ export default function AdminGalleryPage() {
                 src={item.image}
                 alt={item.title}
                 onError={(e) => {
-                  (e.target as HTMLImageElement).src = "/images/pkg-bluefire.png";
+                  (e.target as HTMLImageElement).src = "/images/bromo/bromo-hero-sunrise.jpg";
                 }}
                 className="w-full h-full object-cover"
               />

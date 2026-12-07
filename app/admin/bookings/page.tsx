@@ -150,7 +150,7 @@ export default function AdminBookingsPage() {
             Manage Reservations & Bookings
           </h1>
           <p className="text-xs sm:text-sm text-secondary-600 mt-1">
-            Confirm regular packages, review custom trip itineraries, adjust final quotes, and coordinate with travelers.
+            Review trip inquiries and custom requests, confirm 4WD jeep &amp; pricing via WhatsApp, and update reservation status.
           </p>
         </div>
 
@@ -294,7 +294,7 @@ export default function AdminBookingsPage() {
                             </span>
                             <span className="text-[10px] text-amber-600 font-bold">Estimated</span>
                           </div>
-                        ) : (
+                        ) : (b.finalPrice || b.totalPrice) > 0 ? (
                           <div>
                             <span className="font-black text-primary-600 text-sm block">
                               {formatCurrency(b.finalPrice || b.totalPrice)}
@@ -302,6 +302,13 @@ export default function AdminBookingsPage() {
                             {isCustom && (
                               <span className="text-[10px] text-emerald-600 font-bold">Confirmed</span>
                             )}
+                          </div>
+                        ) : (
+                          <div>
+                            <span className="font-bold text-amber-700 text-xs block">
+                              Quote Pending
+                            </span>
+                            <span className="text-[10px] text-secondary-500">Via WhatsApp</span>
                           </div>
                         )}
                       </td>

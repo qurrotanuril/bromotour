@@ -39,7 +39,7 @@ export default function Footer() {
               onClick={() => openBookingModal()}
               className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-primary-500 hover:bg-primary-600 text-white text-sm font-bold transition cursor-pointer"
             >
-              <span>Book Your Expedition</span>
+              <span>Plan Your Trip</span>
               <ArrowUpRight className="w-4 h-4" />
             </button>
             <a
@@ -106,41 +106,48 @@ export default function Footer() {
             </div>
 
             <div className="flex items-center gap-2.5 mt-6">
-              <a
-                href={OFFICIAL_SOCIAL_LINKS.instagram}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Instagram"
-                className="w-9 h-9 rounded-full bg-[#22252A] border border-[#32363E] flex items-center justify-center text-secondary-300 hover:text-primary-400 hover:border-primary-500/50 transition"
-              >
-                <Instagram className="w-4 h-4" />
-              </a>
-              <a
-                href={OFFICIAL_SOCIAL_LINKS.facebook}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Facebook"
-                className="w-9 h-9 rounded-full bg-[#22252A] border border-[#32363E] flex items-center justify-center text-secondary-300 hover:text-primary-400 hover:border-primary-500/50 transition"
-              >
-                <Facebook className="w-4 h-4" />
-              </a>
-              <a
-                href={OFFICIAL_SOCIAL_LINKS.youtube}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="YouTube"
-                className="w-9 h-9 rounded-full bg-[#22252A] border border-[#32363E] flex items-center justify-center text-secondary-300 hover:text-primary-400 hover:border-primary-500/50 transition"
-              >
-                <Youtube className="w-4 h-4" />
-              </a>
+              {OFFICIAL_SOCIAL_LINKS.instagram && (
+                <a
+                  href={OFFICIAL_SOCIAL_LINKS.instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Instagram"
+                  className="w-9 h-9 rounded-full bg-[#22252A] border border-[#32363E] flex items-center justify-center text-secondary-300 hover:text-primary-400 hover:border-primary-500/50 transition"
+                >
+                  <Instagram className="w-4 h-4" />
+                </a>
+              )}
+              {OFFICIAL_SOCIAL_LINKS.facebook && (
+                <a
+                  href={OFFICIAL_SOCIAL_LINKS.facebook}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Facebook"
+                  className="w-9 h-9 rounded-full bg-[#22252A] border border-[#32363E] flex items-center justify-center text-secondary-300 hover:text-primary-400 hover:border-primary-500/50 transition"
+                >
+                  <Facebook className="w-4 h-4" />
+                </a>
+              )}
+              {OFFICIAL_SOCIAL_LINKS.youtube && (
+                <a
+                  href={OFFICIAL_SOCIAL_LINKS.youtube}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="YouTube"
+                  className="w-9 h-9 rounded-full bg-[#22252A] border border-[#32363E] flex items-center justify-center text-secondary-300 hover:text-primary-400 hover:border-primary-500/50 transition"
+                >
+                  <Youtube className="w-4 h-4" />
+                </a>
+              )}
               <a
                 href={OFFICIAL_SOCIAL_LINKS.whatsapp}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="WhatsApp"
-                className="w-9 h-9 rounded-full bg-[#22252A] border border-[#32363E] flex items-center justify-center text-secondary-300 hover:text-emerald-400 hover:border-emerald-500/50 transition"
+                className="inline-flex items-center gap-2 px-3.5 h-9 rounded-full bg-[#22252A] border border-[#32363E] text-xs font-semibold text-secondary-300 hover:text-emerald-400 hover:border-emerald-500/50 transition"
               >
-                <FaWhatsapp className="w-4 h-4" />
+                <FaWhatsapp className="w-4 h-4 text-emerald-400" />
+                <span>WhatsApp Support</span>
               </a>
             </div>
           </div>
@@ -150,8 +157,8 @@ export default function Footer() {
         <div className="pt-8 border-t border-[#2C2F35] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-secondary-500">
           <p>&copy; {new Date().getFullYear()} Mount Bromo Trip. All rights reserved.</p>
           <div className="flex items-center gap-5">
-            <Link href="/faq" className="hover:text-secondary-300 transition">Travel Terms</Link>
-            <Link href="/contact" className="hover:text-secondary-300 transition">Privacy Policy</Link>
+            <Link href="/terms" className="hover:text-secondary-300 transition">Travel Terms</Link>
+            <Link href="/privacy" className="hover:text-secondary-300 transition">Privacy Policy</Link>
             <Link href="/admin/login" className="hover:text-secondary-300 transition">Staff Portal</Link>
           </div>
         </div>

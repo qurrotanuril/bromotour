@@ -9,7 +9,7 @@ export interface FaqMatchResult {
 const DOMAIN_STOP_WORDS = new Set([
   "what", "is", "are", "the", "a", "an", "do", "does", "can", "could", "how", "to", "in", "on", "at", "about",
   "apa", "apakah", "yang", "dan", "di", "ke", "dari", "ini", "itu", "bisa", "ada", "seperti", "tentang",
-  "ijen", "kawah", "gunung", "mount", "volcano", "tour", "trip", "wisata", "liburan", "service", "layanan"
+  "bromo", "kawah", "gunung", "mount", "volcano", "tour", "trip", "wisata", "liburan", "service", "layanan"
 ]);
 
 /**
@@ -29,12 +29,12 @@ export function matchLiveFaq(normalizedQuery: string, liveFaqs: LiveFaq[]): FaqM
   }
 
   // 2. Reject General Knowledge & Geographical inquiries from matching specific company FAQs
-  // e.g. "What is Ijen?", "Where is Mount Ijen?", "What is Blue Fire?"
+  // e.g. "What is Mount Bromo?", "Where is Mount Bromo?", "How is Bromo sunrise?"
   const isGeneralKnowledgeQuery =
-    /^(what is|what are|explain|tell me about|apa itu|apakah itu|apa yang dimaksud|where is|dimana|lokasi|seperti apa|info) (ijen|kawah ijen|mount ijen|gunung ijen|blue fire)[\s?!.]*$/i.test(
+    /^(what is|what are|explain|tell me about|apa itu|apakah itu|apa yang dimaksud|where is|dimana|lokasi|seperti apa|info) (bromo|mount bromo|gunung bromo|tengger caldera|sea of sand|penanjakan)[\s?!.]*$/i.test(
       queryTrimmed
     ) ||
-    /^(what is ijen|where is ijen|dimana ijen|lokasi ijen|apa itu ijen|what is mount ijen)[\s?!.]*$/i.test(
+    /^(what is bromo|where is bromo|dimana bromo|lokasi bromo|apa itu bromo|what is mount bromo)[\s?!.]*$/i.test(
       queryTrimmed
     );
 
@@ -61,36 +61,36 @@ export function matchLiveFaq(normalizedQuery: string, liveFaqs: LiveFaq[]): FaqM
     contextSynonyms: string[];
   }> = [
     {
-      // Blue Fire visibility / timing: must ask about visibility / every night / guaranteed
-      targetFaqKey: "blue fire",
-      requiredKeywords: ["blue fire", "api biru"],
+      // Sunrise timing & best season FAQ
+      targetFaqKey: "sunrise",
+      requiredKeywords: ["sunrise", "matahari terbit"],
       contextSynonyms: [
-        "selalu ada", "setiap malam", "terlihat", "kapan", "bisa lihat", "visible", "guaranteed",
-        "appear", "jam berapa", "always", "every night", "everyday", "sepanjang tahun"
+        "selalu ada", "setiap hari", "terlihat", "kapan", "bisa lihat", "visible", "best time",
+        "jam berapa", "always", "every morning", "everyday", "musim", "cuaca"
       ],
     },
     {
-      // Safety specifically for children, elderly, or trolley taxi (FAQ 2)
+      // Safety specifically for children, elderly, or families
       targetFaqKey: "anak",
-      requiredKeywords: ["anak", "child", "children", "kids", "lansia", "elderly", "tua", "troli", "trolley"],
+      requiredKeywords: ["anak", "child", "children", "kids", "lansia", "elderly", "tua", "keluarga", "family"],
       contextSynonyms: [
-        "aman", "safe", "safety", "mendaki", "hike", "hiking", "trekking", "jalan kaki", "kuat", "bisa", "jalur"
+        "aman", "safe", "safety", "jeep", "kuda", "horse", "tangga", "stairs", "kuat", "bisa", "jalur"
       ],
     },
     {
-      // Preparation, packing list, what to bring, pickup time (FAQ 3)
+      // Preparation, packing list, what to bring, pickup time
       targetFaqKey: "penjemputan",
       requiredKeywords: ["bawa", "perlengkapan", "bring", "packing", "persiapan", "penjemputan", "pickup time", "pickup"],
       contextSynonyms: [
         "what should", "what to bring", "apa saja", "harus bawa", "apa yang perlu", "waktu penjemputan",
-        "what to wear", "clothes", "gear", "jaket", "sepatu", "masker", "respirator", "senter"
+        "what to wear", "clothes", "gear", "jaket", "sepatu", "masker", "debu"
       ],
     },
     {
-      // Booking & payment procedure (FAQ 4)
+      // Inquiry & confirmation procedure
       targetFaqKey: "pemesanan",
-      requiredKeywords: ["booking", "pesan", "pemesanan", "bayar", "pembayaran", "payment", "cara booking", "how to book"],
-      contextSynonyms: ["bagaimana", "cara", "langkah", "how to", "process", "metode", "transfer", "bank", "dp"],
+      requiredKeywords: ["booking", "inquiry", "pesan", "pemesanan", "bayar", "pembayaran", "payment", "cara booking", "how to book"],
+      contextSynonyms: ["bagaimana", "cara", "langkah", "how to", "process", "whatsapp", "konfirmasi", "dp"],
     },
   ];
 

@@ -61,7 +61,7 @@ export async function POST(request: Request) {
       whatsappNumber,
       departureDate,
       numParticipants = 1,
-      basePrice = 850000,
+      basePrice = 0,
       addons = [],
       specialRequests = "",
       pickupLocation = "Malang / Surabaya",
@@ -265,7 +265,9 @@ export async function POST(request: Request) {
       select: { id: true, title: true, basePrice: true, addons: true },
     });
 
-    const authoritativeBasePrice = dbPackage ? Number(dbPackage.basePrice) : Math.max(0, Number(basePrice) || 850000);
+    const authoritativeBasePrice = dbPackage
+      ? Number(dbPackage.basePrice)
+      : Math.max(0, Number(basePrice) || 0);
     const dbAddons = dbPackage ? safeJsonParse<Array<{ id?: string; name?: string; price?: number }>>(dbPackage.addons, []) : [];
 
     const requestedAddons = Array.isArray(addons) ? addons : [];
@@ -303,7 +305,7 @@ export async function POST(request: Request) {
         discountAmount,
         totalPrice,
         estimatedPrice: totalPrice,
-        finalPrice: totalPrice,
+        finalPrice: totalPrice > 0 ? totalPrice : null,
         specialRequests: specialRequests ? String(specialRequests).trim() : null,
         pickupLocation: pickupLocation ? String(pickupLocation).trim() : "Malang / Surabaya Area",
         status: "PENDING",
@@ -315,8 +317,8 @@ export async function POST(request: Request) {
     await prisma.notification.create({
       data: {
         type: "booking",
-        title: "New Reservation Received",
-        description: `${cleanName} booked '${booking.packageName}' (${pax} pax). Code: ${bookingCode}`,
+        title: "New Trip Inquiry Received",
+        description: `${cleanName} submitted an inquiry for '${booking.packageName}' (${pax} pax). Ref: ${bookingCode}`,
         link: "/admin/bookings",
         unread: true,
       },

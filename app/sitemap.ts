@@ -1,6 +1,5 @@
 import { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
-import { defaultPackages } from "./lib/packagesStorage";
 import { defaultDestinations } from "./lib/destinationsStorage";
 import { defaultArticles } from "./lib/articlesStorage";
 
@@ -19,8 +18,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/gallery",
     "/about",
     "/blog",
+    "/faq",
     "/contact",
     "/booking",
+    "/terms",
+    "/privacy",
   ].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: now,
@@ -28,7 +30,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: route === "" ? 1.0 : 0.8,
   }));
 
-  let packageRoutes: any[] = [];
+  let packageRoutes: MetadataRoute.Sitemap = [];
   try {
     const dbPackages = await prisma.tripPackage.findMany({
       where: { isActive: true },
@@ -36,21 +38,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
     if (dbPackages.length > 0) {
       packageRoutes = dbPackages.map((pkg) => ({
-        url: `${baseUrl}/packages/${pkg.id}`,
+        url: `${baseUrl}/packages/${pkg.slug || pkg.id}`,
         lastModified: pkg.updatedAt || now,
         changeFrequency: "weekly" as const,
         priority: 0.9,
       }));
     }
   } catch {}
-  if (packageRoutes.length === 0) {
-    packageRoutes = defaultPackages.map((pkg) => ({
-      url: `${baseUrl}/packages/${pkg.id}`,
-      lastModified: now,
-      changeFrequency: "weekly" as const,
-      priority: 0.9,
-    }));
-  }
 
   let destinationRoutes: any[] = [];
   try {

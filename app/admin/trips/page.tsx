@@ -208,7 +208,7 @@ export default function AdminTripsPage() {
                       <td className="py-4 px-6">
                         <div className="flex items-center gap-3">
                           <img
-                            src={pkg.coverImage || pkg.image || "/images/pkg-bluefire.png"}
+                            src={pkg.coverImage || pkg.image || "/images/bromo/bromo-hero-sunrise.jpg"}
                             alt={pkg.title}
                             className="w-14 h-11 rounded-xl object-cover border border-secondary-200 shrink-0 bg-secondary-100"
                           />
@@ -217,7 +217,7 @@ export default function AdminTripsPage() {
                               {pkg.title}
                             </p>
                             <span className="text-[10px] text-secondary-500 font-mono block truncate">
-                              /{pkg.slug || pkg.id} • {pkg.badge || "Standard"}
+                              /{pkg.slug || pkg.id}{pkg.badge ? ` • ${pkg.badge}` : ""}
                             </span>
                           </div>
                         </div>
@@ -226,15 +226,17 @@ export default function AdminTripsPage() {
                         <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-secondary-100 text-secondary-800 capitalize">
                           {pkg.category}
                         </span>
-                        <span className="block text-[10px] text-secondary-500 mt-0.5">
-                          {pkg.packageType || "Open Trip"}
-                        </span>
+                        {pkg.packageType && (
+                          <span className="block text-[10px] text-secondary-500 mt-0.5">
+                            {pkg.packageType}
+                          </span>
+                        )}
                       </td>
                       <td className="py-4 px-4 text-secondary-700 font-medium">
-                        {pkg.duration}
+                        {pkg.duration || "—"}
                       </td>
                       <td className="py-4 px-4 font-black text-primary-600 text-sm whitespace-nowrap">
-                        {pkg.price || formatCurrency(pkg.basePrice)}
+                        {pkg.price || (pkg.basePrice > 0 ? formatCurrency(pkg.basePrice) : "Via Inquiry")}
                       </td>
                       <td className="py-4 px-4">
                         <button

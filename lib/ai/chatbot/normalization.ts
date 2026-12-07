@@ -5,29 +5,29 @@ import { CleanPackageData } from "./tools/packages";
 
 /**
  * Verified English translations for official database FAQs.
- * Preserves exact facts, operational hours (00:00 - 00:30 WIB, 02:00 - 04:30 WIB),
- * temperatures (8-12°C), distance (3 km), authorities (BKSDA/PVMBG), and services (Trolley Taxi).
+ * Preserves accurate Mount Bromo facts, pickup areas, highland temperatures (4-10°C),
+ * national park regulations (TNBTS), and WhatsApp inquiry workflow.
  */
 const FAQ_TRANSLATIONS: Record<string, { question: string; answer: string }> = {
-  "apakah fenomena blue fire selalu bisa dilihat setiap malam": {
-    question: "Is the Blue Fire phenomenon visible every night?",
+  "kapan waktu terbaik melihat sunrise di bromo": {
+    question: "When is the best time to see the sunrise at Mount Bromo?",
     answer:
-      "The Blue Fire phenomenon is a natural volcanic process influenced by weather, wind conditions, and volcanic activity. Most of the time, Blue Fire is clearly visible in the early morning hours (02:00 AM - 04:30 AM). However, during heavy rain or when toxic sulfur gas is exceptionally dense, descending to the crater floor may be temporarily restricted by BKSDA/PVMBG authorities for visitor safety.",
+      "Sunrise over Mount Bromo typically appears between 05:15 AM and 05:45 AM. The dry season (April to October) generally offers clearer skies and the sea of mist phenomenon, though tours operate year-round subject to local weather and TNBTS park regulations.",
   },
-  "apakah aman mendaki kawah ijen bersama anak-anak atau lansia": {
-    question: "Is it safe to hike Mount Ijen with children or the elderly?",
+  "apakah aman berkunjung ke bromo bersama anak-anak atau lansia": {
+    question: "Is it safe to visit Mount Bromo with children or the elderly?",
     answer:
-      "Yes, it is very safe with proper preparation. The hiking trail is approximately 3 km one way, taking about 1.5 to 2 hours at a normal pace. For elderly travelers or young children who may tire easily, official local 'Trolley Taxis' (troli tambang) are available at Paltuding Basecamp to transport visitors comfortably round-trip to the crater rim.",
+      "Yes, Mount Bromo is very family-friendly because 4WD jeeps transport guests directly to sunrise viewpoints and across the Sea of Sand. Reaching the crater rim involves a flat ~1.5 km walk (with optional local horses) followed by ~250 concrete stairs, and guests can always stay comfortably at the scenic caldera base if preferred.",
   },
   "kapan waktu penjemputan dan apa saja yang perlu kami bawa": {
     question: "What is the pickup time and what should we bring?",
     answer:
-      "For the Midnight Blue Fire tour, hotel or station pickup in the Banyuwangi city area takes place between 00:00 AM and 00:30 AM (midnight). Essential items to bring include: a warm jacket (night summit temperatures drop to 8-12°C), sturdy trekking shoes, warm clothes, and personal identification. Certified respirator gas masks and headlamps are already included and provided in all our tour packages.",
+      "Midnight sunrise tours typically depart around 23:30 - 00:30 WIB from Malang or Surabaya, or around 02:00 - 03:00 WIB if staying near Cemoro Lawang / Probolinggo. Essential items include a warm jacket (4-10°C before dawn), long pants, closed walking shoes, and a dust mask or scarf for the Sea of Sand.",
   },
   "bagaimana cara melakukan pemesanan dan pembayaran": {
-    question: "How do we make a tour booking and payment?",
+    question: "How do we submit a trip inquiry and confirm our schedule?",
     answer:
-      "Reservations can be placed directly through the booking form on our website package pages or via our official WhatsApp coordinator. Payment can be completed via official bank transfer, after which you will receive an automatic confirmed booking reference code.",
+      "You can submit a trip inquiry directly through our website form or reach out to our team on WhatsApp. Our coordinator will check availability, share the detailed quote and schedule, and confirm your arrangement manually before anything is finalized.",
   },
 };
 
@@ -35,18 +35,18 @@ const FAQ_TRANSLATIONS: Record<string, { question: string; answer: string }> = {
  * Verified English descriptions for official database destinations.
  */
 const DESTINATION_TRANSLATIONS: Record<string, string> = {
-  "kawah-ijen":
-    "Legendary electric Blue Fire phenomenon and the world's largest turquoise acidic crater lake situated at 2,799m asl.",
-  "taman-nasional-baluran":
-    "'Africa van Java' featuring natural Bekol savanna, wild Javan banteng, deer, peacocks, and exotic Bama beach.",
-  "de-djawatan-benculuk":
-    "Magical giant trembesi (rain tree) forest from the colonial era, reminiscent of Lord of the Rings' Fangorn Forest.",
-  "kawah-wurung":
-    "Rolling green teletubbies hills with panoramic expansive savanna vistas and cool mountain breeze.",
-  "pantai-pulau-merah":
-    "Reddish sand beach featuring an iconic hill island and premier sunset viewing spots along East Java's southern coast.",
-  "pantai-sukamade":
-    "Natural sea turtle conservation sanctuary in Meru Betiri where giant green turtles nest on the beach at night.",
+  "mount-bromo-viewpoint":
+    "Iconic highland viewpoints including Penanjakan and King Kong Hill offering sweeping sunrise panoramas of Mount Bromo, Mount Batok, and Mount Semeru.",
+  "mount-penanjakan":
+    "The classic elevated sunrise ridge overlooking the vast Tengger Caldera and misty Sea of Sand.",
+  "sea-of-sand":
+    "Dramatic expanse of fine volcanic sand encircling Mount Bromo, explored aboard classic 4WD Land Cruiser jeeps.",
+  "savanna-teletubbies":
+    "Lush emerald undulating hills on the southern floor of the Tengger Caldera, known locally as Bukit Teletubbies.",
+  "whispering-sands":
+    "Scenic wind-carved volcanic sand dunes named Pasir Berbisik along the eastern approach of the caldera.",
+  "madakaripura-waterfall":
+    "Towering 200-meter canyon waterfall nestled in the foothills of Probolinggo along the route to Mount Bromo.",
 };
 
 function normalizeKey(text: string): string {
