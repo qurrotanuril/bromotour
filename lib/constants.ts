@@ -11,7 +11,7 @@ export const APP_DESCRIPTION =
   "Mount Bromo tour organizer offering golden sunrise viewpoints, 4WD Land Cruiser jeep expeditions across the Sea of Sand, Savanna Teletubbies, and Madakaripura Waterfall.";
 export const APP_URL = process.env.NEXT_PUBLIC_APP_URL || "https://mountbromotrip.com";
 
-export const OFFICIAL_PHONE = process.env.NEXT_PUBLIC_COMPANY_PHONE || "+62 822-6817-7188";
+export const OFFICIAL_PHONE = process.env.NEXT_PUBLIC_COMPANY_PHONE || "+62 857-4871-1646";
 export const OFFICIAL_EMAIL = process.env.NEXT_PUBLIC_COMPANY_EMAIL || "hello@mountbromotrip.com";
 export const OFFICIAL_ADDRESS =
   process.env.NEXT_PUBLIC_COMPANY_ADDRESS || "Cemoro Lawang / Probolinggo Area, East Java, Indonesia";

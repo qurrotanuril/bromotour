@@ -12,48 +12,6 @@ export default function Footer() {
   return (
     <footer className="bg-[#17191C] text-[#FCFAF6] border-t border-[#2C2F35]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-10">
-        {/* Top Brand + Quick CTA Strip */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-12 border-b border-[#2C2F35]">
-          <div className="max-w-xl">
-            <Link href="/" className="inline-flex items-center gap-3 mb-4 group">
-              <div className="w-10 h-10 rounded-xl bg-primary-500 flex items-center justify-center text-white">
-                <Mountain className="w-5 h-5" />
-              </div>
-              <div>
-                <span className="font-heading text-xl font-extrabold tracking-tight text-white">
-                  Mount Bromo <span className="text-primary-500">Trip</span>
-                </span>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-secondary-400">
-                  East Java Volcanic Expeditions
-                </p>
-              </div>
-            </Link>
-            <p className="text-sm text-secondary-400 leading-relaxed">
-              Curated Mount Bromo sunrise expeditions, private 4WD Land Cruiser adventures across the Sea of Sand, and authentic East Java journeys led by local Tenggerese specialists.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3">
-            <button
-              type="button"
-              onClick={() => openBookingModal()}
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-primary-500 hover:bg-primary-600 text-white text-sm font-bold transition cursor-pointer"
-            >
-              <span>Plan Your Trip</span>
-              <ArrowUpRight className="w-4 h-4" />
-            </button>
-            <a
-              href={OFFICIAL_SOCIAL_LINKS.whatsapp}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-3.5 rounded-full bg-[#22252A] hover:bg-[#2C2F35] border border-[#32363E] text-white text-sm font-semibold transition"
-            >
-              <FaWhatsapp className="w-4 h-4 text-emerald-400" />
-              <span>WhatsApp Concierge</span>
-            </a>
-          </div>
-        </div>
-
         {/* Links Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 py-12">
           <div>

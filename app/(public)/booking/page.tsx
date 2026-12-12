@@ -70,7 +70,7 @@ export default function BookingLookupPage() {
                 required
                 value={bookingCode}
                 onChange={(e) => setBookingCode(e.target.value.toUpperCase())}
-                placeholder="e.g. BRM-20261201-A1B2 or legacy IJN-..."
+                placeholder="e.g. BRM-20261201-A1B2 or legacy BRM-..."
                 className="grow px-4 py-3 bg-secondary-50 dark:bg-[#17191C] border border-secondary-200 dark:border-[#32363E] text-secondary-950 dark:text-white rounded-2xl text-sm font-mono font-bold uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-primary-500"
               />
               <button
@@ -85,7 +85,7 @@ export default function BookingLookupPage() {
           </form>
 
           <p className="mt-4 pt-4 border-t border-secondary-100 dark:border-[#32363E] text-xs text-secondary-500 dark:text-secondary-400">
-            Supports both new <span className="font-mono font-bold text-primary-600 dark:text-primary-400">BRM-*</span> codes and historical <span className="font-mono font-bold">IJN-*</span> booking references.
+            Supports both new <span className="font-mono font-bold text-primary-600 dark:text-primary-400">BRM-*</span> codes and historical <span className="font-mono font-bold">BRM-*</span> booking references.
           </p>
 
           {error && (
@@ -149,15 +149,14 @@ export default function BookingLookupPage() {
               </div>
               <div className="text-left sm:text-right">
                 <span
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-black uppercase tracking-wider ${
-                    booking.status === "CONFIRMED"
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-black uppercase tracking-wider ${booking.status === "CONFIRMED"
                       ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300"
                       : booking.status === "COMPLETED"
-                      ? "bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300"
-                      : booking.status === "CANCELLED"
-                      ? "bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300"
-                      : "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
-                  }`}
+                        ? "bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300"
+                        : booking.status === "CANCELLED"
+                          ? "bg-red-100 text-red-800 dark:bg-red-950/60 dark:text-red-300"
+                          : "bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300"
+                    }`}
                 >
                   {booking.status === "CONFIRMED" && <CheckCircle2 className="w-3.5 h-3.5" />}
                   {booking.status === "PENDING" && <Clock className="w-3.5 h-3.5" />}
@@ -177,7 +176,7 @@ export default function BookingLookupPage() {
               let parsed: any = null;
               try {
                 parsed = typeof booking.customDetails === "string" ? JSON.parse(booking.customDetails) : booking.customDetails;
-              } catch {}
+              } catch { }
               if (!parsed) return null;
 
               return (
