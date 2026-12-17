@@ -28,6 +28,7 @@ export default function AdminDashboardPage() {
   const [bookings, setBookings] = useState<any[]>([]);
   const [packages, setPackages] = useState<any[]>([]);
   const [destinations, setDestinations] = useState<any[]>([]);
+  const [currentUserRole, setCurrentUserRole] = useState<string>("ADMIN");
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("ALL");
@@ -35,13 +36,15 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     Promise.all([
       fetch("/api/bookings").then((r) => r.json()),
-      fetch("/api/trips").then((r) => r.json()),
+      fetch("/api/trips?includeInactive=true").then((r) => r.json()),
       fetch("/api/destinations").then((r) => r.json()),
+      fetch("/api/auth/me").then((r) => r.json()),
     ])
-      .then(([dataBookings, dataTrips, dataDestinations]) => {
+      .then(([dataBookings, dataTrips, dataDestinations, dataMe]) => {
         if (dataBookings.success) setBookings(dataBookings.bookings || []);
         if (dataTrips.success) setPackages(dataTrips.packages || []);
         if (dataDestinations.success) setDestinations(dataDestinations.destinations || []);
+        if (dataMe.success && dataMe.user?.role) setCurrentUserRole(dataMe.user.role);
       })
       .catch((e) => console.error("Dashboard fetch error:", e))
       .finally(() => setLoading(false));
@@ -65,9 +68,10 @@ export default function AdminDashboardPage() {
   };
 
   const confirmedBookings = bookings.filter((b) => b.status === "CONFIRMED" || b.status === "COMPLETED");
+  const paidBookings = bookings.filter((b) => b.paymentStatus === "PAID" && b.status !== "CANCELLED");
   const pendingBookings = bookings.filter((b) => b.status === "PENDING");
   const cancelledBookings = bookings.filter((b) => b.status === "CANCELLED");
-  const totalRevenue = confirmedBookings.reduce((sum, b) => sum + (Number(b.totalPrice) || 0), 0);
+  const totalRevenue = paidBookings.reduce((sum, b) => sum + (Number(b.finalPrice ?? b.totalPrice) || 0), 0);
   const totalTravelers = confirmedBookings.reduce((sum, b) => sum + (Number(b.numParticipants) || 1), 0);
 
   const filteredBookings = bookings.filter((b) => {
@@ -164,7 +168,7 @@ export default function AdminDashboardPage() {
         <div className="rounded-2xl bg-white dark:bg-[#22252A] border border-secondary-200 dark:border-[#32363E] p-5">
           <div className="flex items-center justify-between mb-3">
             <span className="text-xs font-bold uppercase tracking-wider text-secondary-500 dark:text-secondary-400">
-              Confirmed Revenue
+              Paid Revenue
             </span>
             <div className="w-9 h-9 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
               <DollarSign className="w-4 h-4" />
@@ -174,7 +178,7 @@ export default function AdminDashboardPage() {
             {formatCurrency(totalRevenue)}
           </p>
           <p className="text-xs text-secondary-500 dark:text-secondary-400 mt-1">
-            From {confirmedBookings.length} confirmed trips
+            From {paidBookings.length} paid trips ({confirmedBookings.length} confirmed)
           </p>
         </div>
 
@@ -249,7 +253,9 @@ export default function AdminDashboardPage() {
                 { label: "Reservations", href: "/admin/bookings", icon: Calendar },
                 { label: "Tour Packages", href: "/admin/trips", icon: Compass },
                 { label: "Destinations", href: "/admin/destinations", icon: MapPin },
-                { label: "Admin Accounts", href: "/admin/users", icon: Users },
+                ...(currentUserRole === "SUPER_ADMIN"
+                  ? [{ label: "Admin Accounts", href: "/admin/users", icon: Users }]
+                  : []),
               ].map((q) => {
                 const Icon = q.icon;
                 return (

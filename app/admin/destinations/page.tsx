@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import {
   Plus,
   Edit3,
@@ -10,7 +11,6 @@ import {
   Search,
   CheckCircle2,
   X,
-  MapPin,
 } from "lucide-react";
 import { AdminTableSkeleton } from "@/app/component/ui/skeleton";
 
@@ -146,12 +146,15 @@ export default function AdminDestinationsPage() {
                     <tr key={dest.id} className="hover:bg-secondary-50/60 transition">
                       <td className="py-4 px-6 align-middle">
                         <div className="flex items-center gap-3">
-                          <img
+                          <Image
                             src={dest.image || "/images/bromo/bromo-hero-sunrise.jpg"}
                             alt={dest.name}
+                            width={56}
+                            height={40}
+                            unoptimized
                             className="w-14 h-10 rounded-xl object-cover border border-secondary-200 shrink-0"
                             onError={(e) => {
-                              (e.target as HTMLImageElement).src = "/images/bromo/bromo-hero-sunrise.jpg";
+                              (e.currentTarget as HTMLImageElement).src = "/images/bromo/bromo-hero-sunrise.jpg";
                             }}
                           />
                           <div>

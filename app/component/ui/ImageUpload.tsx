@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef } from "react";
+import Image from "next/image";
 import { UploadCloud, X, Loader2, RefreshCw, AlertCircle, CheckCircle2 } from "lucide-react";
 
 interface ImageUploadProps {
@@ -160,10 +161,12 @@ export default function ImageUpload({
         {value ? (
           /* Preview state */
           <div className="relative w-full h-full">
-            <img
+            <Image
               src={value}
               alt="Uploaded photo preview"
-              className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
+              fill
+              unoptimized
+              className="object-cover transition-transform duration-300 group-hover:scale-105"
             />
             <div className="absolute inset-0 bg-secondary-950/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-3 backdrop-blur-[2px]">
               <button

@@ -1,14 +1,24 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireAdmin } from "@/lib/auth";
+import { getAdminSession, requireAdmin } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
     const category = searchParams.get("category");
+    const includeInactive = searchParams.get("includeInactive") === "true";
 
-    const where: any = { isActive: true };
+    const where: Record<string, unknown> = {};
+    if (includeInactive) {
+      const admin = await getAdminSession(request);
+      if (!admin) {
+        where.isActive = true;
+      }
+    } else {
+      where.isActive = true;
+    }
+
     if (category && category !== "all") {
       where.category = category;
     }
@@ -18,10 +28,13 @@ export async function GET(request: Request) {
       orderBy: { sortOrder: "asc" },
     });
 
-    return NextResponse.json({ success: true, faqs });
+    return NextResponse.json({ success: true, source: "database", faqs });
   } catch (error) {
     console.error("GET /api/faqs error:", error);
-    return NextResponse.json({ success: true, faqs: [] });
+    return NextResponse.json(
+      { success: false, source: "error", faqs: [], error: "Failed to load FAQs." },
+      { status: 500 }
+    );
   }
 }
 

@@ -78,8 +78,13 @@ export default function AdminBookingsPage() {
     setIsUpdating(true);
 
     try {
+      const parsedFinalPrice =
+        editFinalPrice.trim() !== "" && !Number.isNaN(Number(editFinalPrice))
+          ? Math.max(0, Number(editFinalPrice))
+          : selectedBooking.totalPrice;
+
       const payload: any = {
-        finalPrice: Number(editFinalPrice) || selectedBooking.totalPrice,
+        finalPrice: parsedFinalPrice,
         adminNotes: editAdminNotes.trim(),
         paymentStatus: editPaymentStatus,
       };

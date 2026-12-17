@@ -220,6 +220,26 @@ export async function PUT(
       data: dataToUpdate,
     });
 
+    // Replace departure schedules when Admin explicitly sends schedules array
+    if (Array.isArray(body.schedules)) {
+      const cleanSchedules = body.schedules
+        .filter((s: any) => Boolean(s?.departureDate?.trim()))
+        .map((s: any) => ({
+          tripPackageId: existing.id,
+          departureDate: String(s.departureDate).trim(),
+          availableSlots: Math.max(0, Number(s.availableSlots) || 0),
+          bookedSlots: Math.max(0, Number(s.bookedSlots) || 0),
+          status: ["OPEN", "FULL", "CLOSED"].includes(String(s.status || "").toUpperCase())
+            ? String(s.status).toUpperCase()
+            : "OPEN",
+        }));
+
+      await prisma.tripSchedule.deleteMany({ where: { tripPackageId: existing.id } });
+      if (cleanSchedules.length > 0) {
+        await prisma.tripSchedule.createMany({ data: cleanSchedules });
+      }
+    }
+
     try {
       revalidatePath("/");
       revalidatePath("/packages");

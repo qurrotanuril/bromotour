@@ -52,7 +52,7 @@ async function testAll() {
   console.log("Answer excerpt:", weatherRes.answerText?.slice(0, 150) + "...");
 
   console.log("\n=== TEST 7: WHATSAPP HANDOFF ===");
-  const waRes = buildWhatsAppResponse({ selectedPackageTitle: "Midnight Blue Fire" });
+  const waRes = buildWhatsAppResponse({ selectedPackageTitle: "Mount Bromo Sunrise 4WD Jeep" });
   console.log("WhatsApp link starts with:", waRes.whatsappLink?.slice(0, 30));
   console.log("WhatsApp message:", waRes.whatsappMessage);
 

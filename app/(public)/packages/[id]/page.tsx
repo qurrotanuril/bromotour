@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, use } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import {
   Star,
   Clock,
@@ -439,10 +440,13 @@ export default function PackageDetailPage({ params }: PageProps) {
                 galleryList.length > 1 ? 'lg:col-span-8' : 'lg:col-span-12'
               } relative aspect-16/10 max-h-[520px] rounded-3xl overflow-hidden bg-secondary-900 border border-secondary-200 dark:border-[#32363E] shadow-xl group`}
             >
-              <img
+              <Image
                 src={activePhoto}
                 alt={`${currentPkg.title} - Cover photo`}
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+                fill
+                unoptimized
+                sizes="(max-width: 1024px) 100vw, 66vw"
+                className="object-cover transition-transform duration-700 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-secondary-950/70 via-transparent to-black/20 pointer-events-none" />
 
@@ -475,10 +479,13 @@ export default function PackageDetailPage({ params }: PageProps) {
                         : 'border-white/80 dark:border-[#32363E] hover:border-secondary-300 opacity-80 hover:opacity-100'
                     }`}
                   >
-                    <img
+                    <Image
                       src={imgUrl}
                       alt={`${currentPkg.title} photo ${idx + 1}`}
-                      className="w-full h-full object-cover"
+                      fill
+                      unoptimized
+                      sizes="(max-width: 1024px) 50vw, 33vw"
+                      className="object-cover"
                     />
                     <div className="absolute bottom-2 left-2 bg-secondary-950/70 text-white text-[10px] font-bold px-2 py-0.5 rounded-md backdrop-blur-xs">
                       Photo {idx + 1}
@@ -1018,6 +1025,90 @@ export default function PackageDetailPage({ params }: PageProps) {
           </div>
         </div>
 
+        {/* DEPARTURE SCHEDULES & PACKAGE REVIEWS (shown strictly when present) */}
+        {((Array.isArray(currentPkg.schedules) &&
+          currentPkg.schedules.some((s: any) => s.status === 'OPEN')) ||
+          (Array.isArray(currentPkg.reviews) && currentPkg.reviews.length > 0)) && (
+          <div className="mt-12 grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {Array.isArray(currentPkg.schedules) &&
+              currentPkg.schedules.some((s: any) => s.status === 'OPEN') && (
+                <div className="bg-white dark:bg-[#22252A] rounded-3xl p-6 sm:p-7 border border-secondary-200/80 dark:border-[#32363E] shadow-xs space-y-4">
+                  <div>
+                    <span className="text-xs font-bold uppercase tracking-wider text-primary-600 dark:text-primary-400">
+                      Availability Calendar
+                    </span>
+                    <h3 className="text-xl font-black text-secondary-950 dark:text-white mt-1">
+                      Open Departure Schedules
+                    </h3>
+                  </div>
+                  <div className="space-y-2.5">
+                    {currentPkg.schedules
+                      .filter((s: any) => s.status === 'OPEN')
+                      .map((sch: any) => {
+                        const remaining = Math.max(0, (Number(sch.availableSlots) || 0) - (Number(sch.bookedSlots) || 0));
+                        return (
+                          <div
+                            key={sch.id || sch.departureDate}
+                            className="flex items-center justify-between gap-3 p-3.5 rounded-2xl bg-secondary-50 dark:bg-[#17191C] border border-secondary-200/70 dark:border-[#32363E] text-xs"
+                          >
+                            <div className="flex items-center gap-2.5 font-bold text-secondary-950 dark:text-white">
+                              <Calendar className="w-4 h-4 text-primary-500" />
+                              <span>{sch.departureDate}</span>
+                            </div>
+                            <span className="px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold">
+                              {remaining} slot{remaining !== 1 ? 's' : ''} left
+                            </span>
+                          </div>
+                        );
+                      })}
+                  </div>
+                </div>
+              )}
+
+            {Array.isArray(currentPkg.reviews) && currentPkg.reviews.length > 0 && (
+              <div className="bg-white dark:bg-[#22252A] rounded-3xl p-6 sm:p-7 border border-secondary-200/80 dark:border-[#32363E] shadow-xs space-y-4">
+                <div>
+                  <span className="text-xs font-bold uppercase tracking-wider text-primary-600 dark:text-primary-400">
+                    Verified Feedback
+                  </span>
+                  <h3 className="text-xl font-black text-secondary-950 dark:text-white mt-1">
+                    Traveler Reviews
+                  </h3>
+                </div>
+                <div className="space-y-3">
+                  {currentPkg.reviews.slice(0, 4).map((rev: any) => (
+                    <div
+                      key={rev.id}
+                      className="p-4 rounded-2xl bg-secondary-50 dark:bg-[#17191C] border border-secondary-200/70 dark:border-[#32363E] space-y-1.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-xs font-extrabold text-secondary-950 dark:text-white">
+                          {rev.authorName}
+                        </span>
+                        <div className="flex items-center gap-0.5">
+                          {[1, 2, 3, 4, 5].map((s) => (
+                            <Star
+                              key={s}
+                              className={`w-3.5 h-3.5 ${
+                                s <= (Number(rev.rating) || 5)
+                                  ? 'fill-amber-400 text-amber-400'
+                                  : 'text-secondary-300 dark:text-secondary-600'
+                              }`}
+                            />
+                          ))}
+                        </div>
+                      </div>
+                      <p className="text-xs text-secondary-700 dark:text-secondary-300 leading-relaxed italic">
+                        &ldquo;{rev.comment}&rdquo;
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
         {/* RELATED PACKAGES SECTION */}
         {relatedPackages.length > 0 && (
           <div className="mt-20 pt-12 border-t border-secondary-200/80 dark:border-[#32363E]">
@@ -1050,10 +1141,13 @@ export default function PackageDetailPage({ params }: PageProps) {
                     <div>
                       <div className="relative aspect-16/10 overflow-hidden bg-secondary-100 dark:bg-[#17191C] flex items-center justify-center">
                         {hasText(pkg.coverImage || pkg.image) ? (
-                          <img
+                          <Image
                             src={pkg.coverImage || pkg.image}
                             alt={pkg.title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                            fill
+                            unoptimized
+                            sizes="(max-width: 1024px) 100vw, 33vw"
+                            className="object-cover group-hover:scale-105 transition duration-500"
                           />
                         ) : (
                           <Mountain className="w-8 h-8 text-secondary-400" />
@@ -1139,9 +1233,12 @@ export default function PackageDetailPage({ params }: PageProps) {
             className="relative max-w-5xl max-h-[75vh] mx-auto w-full flex items-center justify-center my-auto"
             onClick={(e) => e.stopPropagation()}
           >
-            <img
+            <Image
               src={activePhoto}
               alt="Lightbox photo"
+              width={1600}
+              height={1067}
+              unoptimized
               className="max-h-[75vh] w-auto object-contain rounded-2xl shadow-2xl"
             />
           </div>
@@ -1157,7 +1254,7 @@ export default function PackageDetailPage({ params }: PageProps) {
                     activeImageIndex === i ? 'border-primary-500 scale-110' : 'border-white/40 opacity-60'
                   }`}
                 >
-                  <img src={img} alt="thumb" className="w-full h-full object-cover" />
+                  <Image src={img} alt="thumb" width={64} height={48} unoptimized className="w-full h-full object-cover" />
                 </button>
               ))}
             </div>

@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { defaultStories } from "@/app/lib/stories";
 import { requireAdmin } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 
@@ -9,24 +8,23 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const category = searchParams.get("category");
 
-    const where: any = {};
+    const where: Record<string, unknown> = {};
     if (category && category !== "all") {
       where.category = category;
     }
 
     const items = await prisma.galleryItem.findMany({
       where,
-      orderBy: { sortOrder: "asc" },
+      orderBy: [{ sortOrder: "asc" }, { createdAt: "desc" }],
     });
 
-    if (items.length === 0) {
-      return NextResponse.json({ success: true, items: defaultStories, gallery: defaultStories });
-    }
-
-    return NextResponse.json({ success: true, items, gallery: items });
+    return NextResponse.json({ success: true, source: "database", items, gallery: items });
   } catch (error) {
     console.error("GET /api/gallery error:", error);
-    return NextResponse.json({ success: true, items: defaultStories, gallery: defaultStories });
+    return NextResponse.json(
+      { success: false, source: "error", items: [], gallery: [], error: "Failed to load gallery." },
+      { status: 500 }
+    );
   }
 }
 

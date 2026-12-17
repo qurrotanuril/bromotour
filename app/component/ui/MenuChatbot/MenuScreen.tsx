@@ -25,7 +25,7 @@ export default function MenuScreen({
   onPackageSelect,
   onDestinationSelect,
 }: MenuScreenProps) {
-  const { screen, title, subtitle, answerText, menuItems, packages, destinations, navigation, whatsappLink, whatsappMessage } = response;
+  const { screen, title, subtitle, answerText, menuItems, packages, destinations, navigation, whatsappLink } = response;
 
   const isMainMenu = screen === "MAIN_MENU";
 

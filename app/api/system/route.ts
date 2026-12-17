@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin, requireSuperAdmin } from "@/lib/auth";
 import { getAdminWhatsAppNumber } from "@/lib/whatsapp";
+import { getResendEmailConfig } from "@/lib/email";
 
 export async function GET(request: NextRequest) {
   try {
@@ -60,6 +61,10 @@ export async function GET(request: NextRequest) {
           databaseUrlConfigured: Boolean(process.env.DATABASE_URL),
           directUrlConfigured: Boolean(process.env.DIRECT_URL),
           jwtSecretConfigured: Boolean(process.env.JWT_SECRET && process.env.JWT_SECRET.length >= 16),
+          resendEmailConfigured: getResendEmailConfig().configured,
+          resendApiKeyConfigured: getResendEmailConfig().hasApiKey,
+          emailFromConfigured: getResendEmailConfig().hasFrom,
+          adminNotificationEmailConfigured: getResendEmailConfig().hasAdminEmail,
           geminiApiConfigured: Boolean(process.env.GEMINI_API_KEY),
           supabaseUrlConfigured: Boolean(process.env.NEXT_PUBLIC_SUPABASE_URL),
           supabaseServiceRoleConfigured: Boolean(process.env.SUPABASE_SERVICE_ROLE_KEY),

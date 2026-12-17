@@ -6,16 +6,12 @@ Bromo Tour merupakan platform website pariwisata yang menyediakan informasi dest
 
 ## 🚀 Fitur Utama
 
-- Informasi dan pengelolaan destinasi wisata.
-- Katalog paket perjalanan.
-- Sistem pemesanan tur.
-- Artikel dan panduan wisata.
-- Galeri dokumentasi wisata.
-- Dashboard administrasi.
-- Chatbot untuk membantu pengunjung.
-- AI Travel Assistant.
-- Integrasi WhatsApp.
-- Sistem FAQ dan Rule Engine chatbot.
+- Katalog paket perjalanan dan jadwal keberangkatan.
+- Sistem Plan Your Trip, Custom Package, dan pelacakan status booking (`Track Booking`) dengan lanjutan WhatsApp.
+- Artikel dan panduan wisata (didukung generator artikel opsional Google Gemini di Admin).
+- Galeri dokumentasi wisata dan ulasan pelanggan (*Customer Reviews*) dengan moderasi Admin.
+- Dashboard administrasi dengan pemisahan hak akses (`ADMIN` & `SUPER_ADMIN`).
+- Interactive Menu Chatbot terhubung ke data paket & destinasi database serta integrasi WhatsApp.
 
 ---
 

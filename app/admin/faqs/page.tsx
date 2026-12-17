@@ -14,9 +14,10 @@ export default function AdminFaqsPage() {
   const [question, setQuestion] = useState("");
   const [answer, setAnswer] = useState("");
   const [category, setCategory] = useState("general");
+  const [isActive, setIsActive] = useState(true);
 
   const loadFaqs = () => {
-    fetch("/api/faqs")
+    fetch("/api/faqs?includeInactive=true")
       .then((res) => res.json())
       .then((data) => {
         if (data.success && data.faqs) {
@@ -36,6 +37,7 @@ export default function AdminFaqsPage() {
     setQuestion("");
     setAnswer("");
     setCategory("general");
+    setIsActive(true);
     setError("");
   };
 
@@ -44,8 +46,25 @@ export default function AdminFaqsPage() {
     setQuestion(faq.question || "");
     setAnswer(faq.answer || "");
     setCategory(faq.category || "general");
+    setIsActive(faq.isActive ?? true);
     setError("");
     window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const handleToggleActive = async (faq: any) => {
+    try {
+      const nextActive = !(faq.isActive ?? true);
+      const res = await fetch(`/api/faqs/${faq.id}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isActive: nextActive }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to update FAQ status.");
+      setFaqs((prev) => prev.map((f) => (f.id === faq.id ? data.faq : f)));
+    } catch (err: any) {
+      setError(err.message || "Failed to update FAQ status.");
+    }
   };
 
   const handleSaveFaq = async (e: React.FormEvent) => {
@@ -60,7 +79,7 @@ export default function AdminFaqsPage() {
         const res = await fetch(`/api/faqs/${editingId}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ question, answer, category }),
+          body: JSON.stringify({ question, answer, category, isActive }),
         });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || "Failed to update FAQ.");
@@ -180,7 +199,20 @@ export default function AdminFaqsPage() {
             ></textarea>
           </div>
 
-          <div className="flex justify-end">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            {editingId ? (
+              <label className="inline-flex items-center gap-2 text-xs font-bold text-secondary-800 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={isActive}
+                  onChange={(e) => setIsActive(e.target.checked)}
+                  className="w-4 h-4 rounded accent-primary-500"
+                />
+                <span>Published on Public FAQ Page</span>
+              </label>
+            ) : (
+              <span />
+            )}
             <button
               type="submit"
               disabled={submitting}
@@ -195,7 +227,7 @@ export default function AdminFaqsPage() {
 
       <div className="bg-white rounded-3xl p-4 sm:p-8 border border-secondary-200/80 shadow-xs space-y-4">
         <h2 className="text-base font-black text-secondary-950 uppercase tracking-wider pb-3 border-b border-secondary-100">
-          Active FAQ List ({faqs.length})
+          FAQ List ({faqs.length})
         </h2>
 
         {loading ? (
@@ -208,9 +240,23 @@ export default function AdminFaqsPage() {
           faqs.map((faq) => (
             <div key={faq.id} className="p-4 sm:p-5 rounded-2xl bg-secondary-50 border border-secondary-200/70 flex flex-col sm:flex-row sm:items-start justify-between gap-3 sm:gap-4">
               <div className="space-y-1">
-                <span className="text-[10px] font-bold text-primary-700 uppercase tracking-wider bg-primary-100 px-2 py-0.5 rounded">
-                  {faq.category}
-                </span>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-[10px] font-bold text-primary-700 uppercase tracking-wider bg-primary-100 px-2 py-0.5 rounded">
+                    {faq.category}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => handleToggleActive(faq)}
+                    className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded cursor-pointer transition ${
+                      faq.isActive !== false
+                        ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200"
+                        : "bg-secondary-200 text-secondary-700 hover:bg-secondary-300"
+                    }`}
+                    title="Click to toggle visibility"
+                  >
+                    {faq.isActive !== false ? "Active" : "Hidden"}
+                  </button>
+                </div>
                 <h3 className="font-bold text-sm text-secondary-950">{faq.question}</h3>
                 <p className="text-xs text-secondary-600 leading-relaxed">{faq.answer}</p>
               </div>

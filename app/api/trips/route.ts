@@ -157,6 +157,7 @@ export async function POST(request: Request) {
       packingList = [],
       faqs = [],
       addons = [],
+      schedules = [],
       isFeatured = true,
       isTrending = false,
       isRecent = false,
@@ -227,6 +228,18 @@ export async function POST(request: Request) {
     const cleanAddons = Array.isArray(addons)
       ? addons.filter((ad: any) => Boolean(ad?.name?.trim()))
       : [];
+    const cleanSchedules = Array.isArray(schedules)
+      ? schedules
+          .filter((s: any) => Boolean(s?.departureDate?.trim()))
+          .map((s: any) => ({
+            departureDate: String(s.departureDate).trim(),
+            availableSlots: Math.max(0, Number(s.availableSlots) || 0),
+            bookedSlots: Math.max(0, Number(s.bookedSlots) || 0),
+            status: ["OPEN", "FULL", "CLOSED"].includes(String(s.status || "").toUpperCase())
+              ? String(s.status).toUpperCase()
+              : "OPEN",
+          }))
+      : [];
 
     const parsedBasePrice = Number(basePrice) || 0;
 
@@ -278,6 +291,16 @@ export async function POST(request: Request) {
         isRecent: Boolean(isRecent),
         isActive: Boolean(isActive),
         sortOrder: Number(sortOrder) || 0,
+        ...(cleanSchedules.length > 0
+          ? {
+              schedules: {
+                create: cleanSchedules,
+              },
+            }
+          : {}),
+      },
+      include: {
+        schedules: true,
       },
     });
 

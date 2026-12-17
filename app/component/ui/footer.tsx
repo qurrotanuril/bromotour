@@ -1,14 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { Mountain, Mail, Phone, MapPin, ArrowUpRight, Instagram, Facebook, Youtube } from 'lucide-react';
+import { Mail, Phone, MapPin, Instagram, Facebook, Youtube } from 'lucide-react';
 import { FaWhatsapp } from 'react-icons/fa';
 import { COMPANY_INFO, OFFICIAL_SOCIAL_LINKS } from '@/lib/constants';
-import { useBookingModal } from '@/lib/bookingModalStore';
 
 export default function Footer() {
-  const { openBookingModal } = useBookingModal();
-
   return (
     <footer className="bg-[#17191C] text-[#FCFAF6] border-t border-[#2C2F35]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-10">

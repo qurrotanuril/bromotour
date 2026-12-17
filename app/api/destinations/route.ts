@@ -1,7 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { createSlug } from "@/lib/utils";
-import { defaultDestinations } from "@/app/lib/destinationsStorage";
 import { requireAdmin } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 
@@ -11,14 +10,13 @@ export async function GET() {
       orderBy: { sortOrder: "asc" },
     });
 
-    if (destinations.length === 0) {
-      return NextResponse.json({ success: true, destinations: defaultDestinations });
-    }
-
-    return NextResponse.json({ success: true, destinations });
+    return NextResponse.json({ success: true, source: "database", destinations });
   } catch (error) {
     console.error("GET /api/destinations error:", error);
-    return NextResponse.json({ success: true, destinations: defaultDestinations });
+    return NextResponse.json(
+      { success: false, source: "error", destinations: [], error: "Failed to load destinations." },
+      { status: 500 }
+    );
   }
 }
 

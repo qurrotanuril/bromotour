@@ -1,8 +1,8 @@
 import HeroSection from "../component/ui/heroSection";
 import ExperienceSections from "../component/ui/experienceSections";
 import DestinationInspiration from "../component/ui/destinationInspiration";
-import PackagesSections from "../component/ui/packagesSections";
 import ChooseUs from "../component/ui/chooseUs";
+import ReviewsSection from "../component/ui/ReviewsSection";
 import GallerySection from "../component/ui/gallerySection";
 import ArticleSection from "../component/ui/articleSection";
 import FinalCta from "../component/ui/finalCta";
@@ -44,11 +44,11 @@ export default function Home() {
       {/* 3. Popular Destinations */}
       <DestinationInspiration />
 
-      {/* 4. Popular Tour Packages */}
-      <PackagesSections />
-
-      {/* 5. Why Choose Us */}
+      {/* 4. Why Choose Us */}
       <ChooseUs />
+
+      {/* 5. Customer Reviews & Testimonials */}
+      <ReviewsSection />
 
       {/* 6. Immersive Travel Gallery */}
       <GallerySection />

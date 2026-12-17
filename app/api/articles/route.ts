@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { defaultArticles } from "@/app/lib/articlesStorage";
 import { createSlug } from "@/lib/utils";
 import { requireAdmin } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
@@ -10,7 +9,7 @@ export async function GET(request: Request) {
     const { searchParams } = new URL(request.url);
     const category = searchParams.get("category");
 
-    const where: any = {};
+    const where: Record<string, unknown> = {};
     if (category && category !== "Semua" && category !== "All") {
       where.category = category;
     }
@@ -20,14 +19,13 @@ export async function GET(request: Request) {
       orderBy: { createdAt: "desc" },
     });
 
-    if (posts.length === 0) {
-      return NextResponse.json({ success: true, articles: defaultArticles });
-    }
-
-    return NextResponse.json({ success: true, articles: posts });
+    return NextResponse.json({ success: true, source: "database", articles: posts });
   } catch (error) {
     console.error("GET /api/articles error:", error);
-    return NextResponse.json({ success: true, articles: defaultArticles });
+    return NextResponse.json(
+      { success: false, source: "error", articles: [], error: "Failed to load articles." },
+      { status: 500 }
+    );
   }
 }
 

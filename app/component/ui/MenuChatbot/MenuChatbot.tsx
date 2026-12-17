@@ -31,7 +31,7 @@ export default function MenuChatbot({ isOpen, onClose }: MenuChatbotProps) {
   const prevPathnameRef = useRef(pathname);
 
   const [currentResponse, setCurrentResponse] = useState<MenuChatbotResponse | null>(null);
-  const [history, setHistory] = useState<MenuChatbotResponse[]>([]);
+  const [, setHistory] = useState<MenuChatbotResponse[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [context, setContext] = useState<ChatbotContext>({});
   const [errorMessage, setErrorMessage] = useState<string | null>(null);

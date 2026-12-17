@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { Plus, Edit3, Trash2, Eye, Search, Sparkles, Filter, CheckCircle2 } from "lucide-react";
+import Image from "next/image";
+import { Plus, Edit3, Trash2, Eye, Search, CheckCircle2 } from "lucide-react";
 import { formatCurrency } from "@/lib/utils";
 import { AdminTableSkeleton } from "@/app/component/ui/skeleton";
 
@@ -207,9 +208,12 @@ export default function AdminTripsPage() {
                     <tr key={pkg.id} className="hover:bg-secondary-50/60 transition">
                       <td className="py-4 px-6">
                         <div className="flex items-center gap-3">
-                          <img
+                          <Image
                             src={pkg.coverImage || pkg.image || "/images/bromo/bromo-hero-sunrise.jpg"}
                             alt={pkg.title}
+                            width={56}
+                            height={44}
+                            unoptimized
                             className="w-14 h-11 rounded-xl object-cover border border-secondary-200 shrink-0 bg-secondary-100"
                           />
                           <div className="min-w-0 max-w-xs">

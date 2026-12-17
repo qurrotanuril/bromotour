@@ -21,9 +21,6 @@ import {
   Image as ImageIcon,
   Calendar,
   ShieldCheck,
-  Tag,
-  Check,
-  X,
 } from "lucide-react";
 import ImageUpload from "@/app/component/ui/ImageUpload";
 import MultiImageUpload from "@/app/component/ui/MultiImageUpload";
@@ -71,6 +68,14 @@ export interface AddonItem {
   currency?: string;
   pricingUnit?: string;
   isActive: boolean;
+}
+
+export interface ScheduleItem {
+  id?: string;
+  departureDate: string;
+  availableSlots: number;
+  bookedSlots: number;
+  status: string;
 }
 
 type TabKey =
@@ -213,6 +218,20 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
     return [];
   });
 
+  // Schedules & Quotas (TripSchedule relation)
+  const [schedules, setSchedules] = useState<ScheduleItem[]>(() => {
+    if (Array.isArray(initialData?.schedules)) {
+      return initialData.schedules.map((s: any) => ({
+        id: s.id,
+        departureDate: s.departureDate || "",
+        availableSlots: Number(s.availableSlots) || 0,
+        bookedSlots: Number(s.bookedSlots) || 0,
+        status: s.status || "OPEN",
+      }));
+    }
+    return [];
+  });
+
   // SEO & Status
   const [metaTitle, setMetaTitle] = useState(initialData?.metaTitle || "");
   const [metaDescription, setMetaDescription] = useState(initialData?.metaDescription || "");
@@ -294,6 +313,7 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
         packingList: packingList.filter((p) => p.item.trim() !== ""),
         faqs: faqs.filter((f) => f.q.trim() !== "" && f.a.trim() !== ""),
         addons: addons.filter((a) => a.name.trim() !== ""),
+        schedules: schedules.filter((s) => s.departureDate.trim() !== ""),
         metaTitle: metaTitle.trim(),
         metaDescription: metaDescription.trim(),
         ogImage: ogImage.trim() || coverImage,
@@ -456,6 +476,29 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
   };
   const removeAddon = (index: number) => {
     setAddons(addons.filter((_, i) => i !== index));
+  };
+
+  // Schedule helpers
+  const addSchedule = () => {
+    const tomorrow = new Date();
+    tomorrow.setDate(tomorrow.getDate() + 1);
+    setSchedules([
+      ...schedules,
+      {
+        departureDate: tomorrow.toISOString().split("T")[0],
+        availableSlots: 15,
+        bookedSlots: 0,
+        status: "OPEN",
+      },
+    ]);
+  };
+  const updateSchedule = (index: number, field: keyof ScheduleItem, val: string | number) => {
+    const updated = [...schedules];
+    updated[index] = { ...updated[index], [field]: val };
+    setSchedules(updated);
+  };
+  const removeSchedule = (index: number) => {
+    setSchedules(schedules.filter((_, i) => i !== index));
   };
 
   // Current tab index for previous / next navigation
@@ -953,6 +996,101 @@ export default function PackageForm({ initialData, mode, packageId }: PackageFor
                 placeholder="Contoh: Harga menyesuaikan jumlah peserta, hari libur Nasional, dan titik penjemputan."
                 className="w-full px-4 py-2.5 bg-secondary-50 border border-secondary-200 rounded-xl text-xs text-secondary-950 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white transition"
               />
+            </div>
+
+            {/* Departure Schedules & Quotas */}
+            <div className="md:col-span-2 pt-4 border-t border-secondary-100 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div>
+                  <h4 className="text-sm font-black text-secondary-950">Jadwal Keberangkatan &amp; Kuota (Opsional)</h4>
+                  <p className="text-[11px] text-secondary-500">
+                    Tambahkan tanggal keberangkatan khusus jika paket memiliki kuota kursi terbuka (TripSchedule).
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={addSchedule}
+                  className="px-4 py-2 rounded-xl bg-primary-500 hover:bg-primary-400 text-secondary-950 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer self-start"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Tambah Jadwal</span>
+                </button>
+              </div>
+
+              {schedules.length === 0 ? (
+                <p className="text-xs text-secondary-400 italic">
+                  Belum ada jadwal spesifik. Pelanggan dapat memilih tanggal fleksibel saat mengajukan inquiry.
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {schedules.map((sch, idx) => (
+                    <div
+                      key={idx}
+                      className="grid grid-cols-1 sm:grid-cols-12 gap-3 p-3.5 rounded-2xl bg-secondary-50 border border-secondary-200/80 items-end"
+                    >
+                      <div className="sm:col-span-4">
+                        <label className="block text-[10px] font-bold uppercase text-secondary-600 mb-1">
+                          Tanggal Berangkat
+                        </label>
+                        <input
+                          type="date"
+                          value={sch.departureDate}
+                          onChange={(e) => updateSchedule(idx, "departureDate", e.target.value)}
+                          className="w-full px-3 py-2 bg-white border border-secondary-200 rounded-xl text-xs text-secondary-950"
+                        />
+                      </div>
+                      <div className="sm:col-span-3">
+                        <label className="block text-[10px] font-bold uppercase text-secondary-600 mb-1">
+                          Kuota Tersedia
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          value={sch.availableSlots}
+                          onChange={(e) => updateSchedule(idx, "availableSlots", Number(e.target.value))}
+                          className="w-full px-3 py-2 bg-white border border-secondary-200 rounded-xl text-xs text-secondary-950"
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label className="block text-[10px] font-bold uppercase text-secondary-600 mb-1">
+                          Terisi
+                        </label>
+                        <input
+                          type="number"
+                          min={0}
+                          value={sch.bookedSlots}
+                          onChange={(e) => updateSchedule(idx, "bookedSlots", Number(e.target.value))}
+                          className="w-full px-3 py-2 bg-white border border-secondary-200 rounded-xl text-xs text-secondary-950"
+                        />
+                      </div>
+                      <div className="sm:col-span-2">
+                        <label className="block text-[10px] font-bold uppercase text-secondary-600 mb-1">
+                          Status
+                        </label>
+                        <select
+                          value={sch.status}
+                          onChange={(e) => updateSchedule(idx, "status", e.target.value)}
+                          className="w-full px-2.5 py-2 bg-white border border-secondary-200 rounded-xl text-xs font-bold text-secondary-950"
+                        >
+                          <option value="OPEN">OPEN</option>
+                          <option value="FULL">FULL</option>
+                          <option value="CLOSED">CLOSED</option>
+                        </select>
+                      </div>
+                      <div className="sm:col-span-1 flex justify-end">
+                        <button
+                          type="button"
+                          onClick={() => removeSchedule(idx)}
+                          className="w-8 h-8 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 inline-flex items-center justify-center cursor-pointer"
+                          title="Hapus Jadwal"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>

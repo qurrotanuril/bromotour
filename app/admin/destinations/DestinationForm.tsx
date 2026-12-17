@@ -12,8 +12,6 @@ import {
   Sparkles,
   Layers,
   Image as ImageIcon,
-  Tag,
-  Hash,
 } from "lucide-react";
 import ImageUpload from "@/app/component/ui/ImageUpload";
 import { createSlug } from "@/lib/utils";

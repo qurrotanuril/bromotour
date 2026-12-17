@@ -15,20 +15,20 @@ import {
   Save,
   Columns,
 } from "lucide-react";
-import { defaultArticles, Article } from "@/app/lib/articlesStorage";
+import { Article } from "@/app/lib/articlesStorage";
 import ImageUpload from "@/app/component/ui/ImageUpload";
 import GeminiBlogModal from "./GeminiBlogModal";
 import MarkdownRenderer from "@/app/component/ui/MarkdownRenderer";
 import { AdminTableSkeleton } from "@/app/component/ui/skeleton";
 
 export default function AdminBlogPage() {
-  const [articles, setArticles] = useState<Article[]>(defaultArticles);
+  const [articles, setArticles] = useState<Article[]>([]);
   const [loading, setLoading] = useState(true);
 
   // Form state
   const [editingId, setEditingId] = useState<string | null>(null);
   const [title, setTitle] = useState("");
-  const [category, setCategory] = useState("Guide");
+  const [category, setCategory] = useState("Guides");
   const [excerpt, setExcerpt] = useState("");
   const [content, setContent] = useState("");
   const [image, setImage] = useState("/images/bromo/bromo-penanjakan.jpg");
@@ -85,7 +85,7 @@ export default function AdminBlogPage() {
   const handleStartEdit = (art: Article) => {
     setEditingId(art.id);
     setTitle(art.title);
-    setCategory(art.category || "Guide");
+    setCategory(art.category || "Guides");
     setExcerpt(art.excerpt || "");
     setContent(art.content || "");
     setImage(art.image || "/images/bromo/bromo-hero-sunrise.jpg");
@@ -99,7 +99,7 @@ export default function AdminBlogPage() {
   const handleCancelEdit = () => {
     setEditingId(null);
     setTitle("");
-    setCategory("Guide");
+    setCategory("Guides");
     setExcerpt("");
     setContent("");
     setImage("/images/bromo/bromo-hero-sunrise.jpg");
@@ -325,13 +325,14 @@ export default function AdminBlogPage() {
                 onChange={(e) => setCategory(e.target.value)}
                 className="w-full px-4 py-2.5 bg-secondary-50 border border-secondary-200 rounded-xl text-xs text-secondary-800 focus:outline-none focus:ring-2 focus:ring-primary-500"
               >
-                <option value="Guide">Guide</option>
-                <option value="Tips & Tricks">Tips & Tricks</option>
-                <option value="Bromo Geology & Nature">Bromo Geology & Nature</option>
+                <option value="Guides">Guides</option>
+                <option value="Tips & Tricks">Tips &amp; Tricks</option>
+                <option value="Bromo Geology & Nature">Bromo Geology &amp; Nature</option>
                 <option value="Local Culture">Local Culture</option>
                 <option value="Destinations">Destinations</option>
+                <option value="Photography">Photography</option>
                 <option value="Culinary">Culinary</option>
-                {category && !["Guide", "Tips & Tricks", "Bromo Geology & Nature", "Local Culture", "Destinations", "Culinary"].includes(category) && (
+                {category && !["Guides", "Tips & Tricks", "Bromo Geology & Nature", "Local Culture", "Destinations", "Photography", "Culinary"].includes(category) && (
                   <option value={category}>{category}</option>
                 )}
               </select>
@@ -602,71 +603,77 @@ export default function AdminBlogPage() {
             </span>
           </div>
 
-          <div className="overflow-x-auto -mx-2 sm:mx-0 px-2 sm:px-0">
-            <table className="w-full text-left text-xs min-w-[550px]">
-            <thead>
-              <tr className="border-b border-secondary-100 text-[11px] font-bold text-secondary-500 uppercase tracking-wider">
-                <th className="pb-3">Article Title</th>
-                <th className="pb-3">Category</th>
-                <th className="pb-3">Author</th>
-                <th className="pb-3">Date</th>
-                <th className="pb-3 text-right">Actions</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-secondary-100">
-              {articles.map((art) => {
-                const articleSlug = art.slug || art.id;
-                return (
-                  <tr key={art.id} className="hover:bg-secondary-50/70 transition">
-                    <td className="py-3.5 font-bold text-secondary-950 max-w-xs truncate">
-                      {art.title}
-                    </td>
-                    <td className="py-3.5">
-                      <span className="px-2 py-0.5 rounded-md bg-secondary-100 text-secondary-800 text-[10px] font-bold">
-                        {art.category}
-                      </span>
-                    </td>
-                    <td className="py-3.5 text-secondary-600">{art.author || "Mount Bromo Trip Team"}</td>
-                    <td className="py-3.5 text-secondary-500">{art.date}</td>
-                    <td className="py-3.5 text-right whitespace-nowrap align-middle">
-                      <div className="inline-flex items-center justify-end gap-1.5">
-                        {/* View on Blog */}
-                        <Link
-                          href={`/blog/${articleSlug}`}
-                          target="_blank"
-                          className="w-8 h-8 rounded-xl bg-secondary-100 hover:bg-secondary-200 text-secondary-700 hover:text-secondary-950 inline-flex items-center justify-center transition shrink-0"
-                          title="Lihat Tampilan Publik"
-                        >
-                          <Eye className="w-4 h-4 shrink-0" />
-                        </Link>
+          {articles.length === 0 ? (
+            <div className="py-12 text-center text-xs text-secondary-400">
+              No blog articles saved yet. Use the form above or AI Generator to publish your first article.
+            </div>
+          ) : (
+            <div className="overflow-x-auto -mx-2 sm:mx-0 px-2 sm:px-0">
+              <table className="w-full text-left text-xs min-w-[550px]">
+              <thead>
+                <tr className="border-b border-secondary-100 text-[11px] font-bold text-secondary-500 uppercase tracking-wider">
+                  <th className="pb-3">Article Title</th>
+                  <th className="pb-3">Category</th>
+                  <th className="pb-3">Author</th>
+                  <th className="pb-3">Date</th>
+                  <th className="pb-3 text-right">Actions</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-secondary-100">
+                {articles.map((art) => {
+                  const articleSlug = art.slug || art.id;
+                  return (
+                    <tr key={art.id} className="hover:bg-secondary-50/70 transition">
+                      <td className="py-3.5 font-bold text-secondary-950 max-w-xs truncate">
+                        {art.title}
+                      </td>
+                      <td className="py-3.5">
+                        <span className="px-2 py-0.5 rounded-md bg-secondary-100 text-secondary-800 text-[10px] font-bold">
+                          {art.category}
+                        </span>
+                      </td>
+                      <td className="py-3.5 text-secondary-600">{art.author || "Mount Bromo Trip Team"}</td>
+                      <td className="py-3.5 text-secondary-500">{art.date}</td>
+                      <td className="py-3.5 text-right whitespace-nowrap align-middle">
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          {/* View on Blog */}
+                          <Link
+                            href={`/blog/${articleSlug}`}
+                            target="_blank"
+                            className="w-8 h-8 rounded-xl bg-secondary-100 hover:bg-secondary-200 text-secondary-700 hover:text-secondary-950 inline-flex items-center justify-center transition shrink-0"
+                            title="Lihat Tampilan Publik"
+                          >
+                            <Eye className="w-4 h-4 shrink-0" />
+                          </Link>
 
-                        {/* Edit */}
-                        <button
-                          type="button"
-                          onClick={() => handleStartEdit(art)}
-                          className="w-8 h-8 rounded-xl bg-primary-100 hover:bg-primary-200 text-primary-800 hover:text-primary-950 inline-flex items-center justify-center transition cursor-pointer shrink-0"
-                          title="Sunting Artikel"
-                        >
-                          <Edit3 className="w-4 h-4 shrink-0" />
-                        </button>
+                          {/* Edit */}
+                          <button
+                            type="button"
+                            onClick={() => handleStartEdit(art)}
+                            className="w-8 h-8 rounded-xl bg-primary-100 hover:bg-primary-200 text-primary-800 hover:text-primary-950 inline-flex items-center justify-center transition cursor-pointer shrink-0"
+                            title="Sunting Artikel"
+                          >
+                            <Edit3 className="w-4 h-4 shrink-0" />
+                          </button>
 
-                        {/* Delete */}
-                        <button
-                          type="button"
-                          onClick={() => handleDeleteArticle(art.id, art.title)}
-                          className="w-8 h-8 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700 inline-flex items-center justify-center transition cursor-pointer shrink-0"
-                          title="Hapus Artikel"
-                        >
-                          <Trash2 className="w-4 h-4 shrink-0" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
+                          {/* Delete */}
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteArticle(art.id, art.title)}
+                            className="w-8 h-8 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 hover:text-red-700 inline-flex items-center justify-center transition cursor-pointer shrink-0"
+                            title="Hapus Artikel"
+                          >
+                            <Trash2 className="w-4 h-4 shrink-0" />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          )}
       </div>
     )}
 

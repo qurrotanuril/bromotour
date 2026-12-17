@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { defaultArticles } from "@/app/lib/articlesStorage";
 import { requireAdmin } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 
@@ -11,7 +10,7 @@ export async function GET(
   try {
     const { slug } = await params;
 
-    // Search in Prisma database first
+    // Search in Prisma database by slug or id
     const post = await prisma.blogPost.findFirst({
       where: {
         OR: [
@@ -25,27 +24,10 @@ export async function GET(
       return NextResponse.json({ success: true, article: post });
     }
 
-    // Fallback to defaultArticles if not yet in DB
-    const fallback = defaultArticles.find(
-      (a) => a.id === slug || a.title.toLowerCase().includes(slug.replace(/-/g, " ").toLowerCase())
-    );
-
-    if (fallback) {
-      return NextResponse.json({ success: true, article: fallback });
-    }
-
     return NextResponse.json({ error: "Article not found." }, { status: 404 });
-  } catch {
-    try {
-      const { slug } = await params;
-      const fallback = defaultArticles.find(
-        (a) => a.id === slug || a.title.toLowerCase().includes(slug.replace(/-/g, " ").toLowerCase())
-      );
-      if (fallback) {
-        return NextResponse.json({ success: true, article: fallback });
-      }
-    } catch {}
-    return NextResponse.json({ error: "Article not found." }, { status: 404 });
+  } catch (error) {
+    console.error("GET /api/articles/[slug] error:", error);
+    return NextResponse.json({ error: "Failed to load article." }, { status: 500 });
   }
 }
 

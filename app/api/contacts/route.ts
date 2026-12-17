@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
+import { getClientIp, isRateLimited } from "@/lib/rateLimit";
+import { notifyAdminNewContact } from "@/lib/email";
 
 export async function GET(request: Request) {
   try {
@@ -21,6 +23,13 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    if (isRateLimited("contacts-post", getClientIp(request), 5, 10 * 60 * 1000)) {
+      return NextResponse.json(
+        { error: "Too many messages sent. Please wait a few minutes or message us directly on WhatsApp." },
+        { status: 429 }
+      );
+    }
+
     const { name, email, phone, subject, message } = await request.json();
 
     if (!name || !email || !message) {
@@ -50,6 +59,14 @@ export async function POST(request: Request) {
         link: "/admin/contacts",
         unread: true,
       },
+    });
+
+    await notifyAdminNewContact({
+      name: contact.name,
+      email: contact.email,
+      phone: contact.phone,
+      subject: contact.subject,
+      message: contact.message,
     });
 
     return NextResponse.json({

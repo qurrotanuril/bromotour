@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, Suspense } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import {
   Compass,
@@ -520,13 +521,16 @@ function CustomPackageBuilderContent() {
                     >
                       <div>
                         <div className="relative aspect-16/10 rounded-xl overflow-hidden mb-3 bg-secondary-100">
-                          <img
+                          <Image
                             src={dest.image || "/images/bromo/bromo-hero-sunrise.jpg"}
                             alt={dest.name}
+                            fill
+                            unoptimized
+                            sizes="(max-width: 768px) 100vw, 33vw"
                             onError={(e) => {
-                              (e.target as HTMLImageElement).src = "/images/bromo/bromo-hero-sunrise.jpg";
+                              (e.currentTarget as HTMLImageElement).src = "/images/bromo/bromo-hero-sunrise.jpg";
                             }}
-                            className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
+                            className="object-cover group-hover:scale-105 transition duration-500"
                           />
                           <span className="absolute top-2.5 left-2.5 bg-secondary-950/80 backdrop-blur-sm text-white text-[10px] font-bold px-2.5 py-1 rounded-md">
                             {dest.tag || "Destination"}

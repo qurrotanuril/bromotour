@@ -26,10 +26,16 @@ export async function PUT(
     const body = await request.json();
     const dataToUpdate: any = {};
 
-    if (body.authorName !== undefined) dataToUpdate.authorName = String(body.authorName).trim();
-    if (body.rating !== undefined) dataToUpdate.rating = Math.max(1, Math.min(5, Number(body.rating)));
-    if (body.comment !== undefined) dataToUpdate.comment = String(body.comment).trim();
+    if (body.authorName !== undefined) dataToUpdate.authorName = String(body.authorName).trim().slice(0, 80);
+    if (body.rating !== undefined) dataToUpdate.rating = Math.max(1, Math.min(5, Number(body.rating) || 5));
+    if (body.comment !== undefined) dataToUpdate.comment = String(body.comment).trim().slice(0, 1000);
     if (body.isApproved !== undefined) dataToUpdate.isApproved = Boolean(body.isApproved);
+    if (body.tripPackageId !== undefined) {
+      dataToUpdate.tripPackageId =
+        body.tripPackageId && String(body.tripPackageId).trim()
+          ? String(body.tripPackageId).trim()
+          : null;
+    }
     if (body.photoUrls !== undefined) {
       dataToUpdate.photoUrls = JSON.stringify(
         Array.isArray(body.photoUrls) ? body.photoUrls : [body.photoUrls].filter(Boolean)
@@ -39,10 +45,16 @@ export async function PUT(
     const updated = await prisma.review.update({
       where: { id },
       data: dataToUpdate,
+      include: {
+        tripPackage: {
+          select: { id: true, title: true, slug: true },
+        },
+      },
     });
 
     try {
       revalidatePath("/");
+      revalidatePath("/packages");
     } catch {}
 
     return NextResponse.json({

@@ -175,6 +175,17 @@ export async function buildItemListResponse(
       };
     }
 
+    if (packages.length === 0) {
+      return {
+        screen: "ITEM_SELECT",
+        title: "🎒 Tour Packages",
+        subtitle: "No tour packages are currently published in our catalog.",
+        answerText:
+          "Our team is updating our Mount Bromo tour packages. Please reach out on WhatsApp for custom trips, 4WD jeep availability, and pricing.",
+        navigation: [...baseNav, navWhatsApp("Mount Bromo Tour Package Inquiry")],
+      };
+    }
+
     // Apply subAction filter (open_trip / private_trip)
     let filtered = packages;
     let titleSuffix = "All Tour Packages";

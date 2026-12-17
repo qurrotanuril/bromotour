@@ -64,6 +64,7 @@ export default function SuperAdminSystemPage() {
     { label: "PostgreSQL Pooler (DATABASE_URL)", ok: system.integrations.databaseUrlConfigured },
     { label: "PostgreSQL Direct (DIRECT_URL)", ok: system.integrations.directUrlConfigured },
     { label: "Strong JWT Secret (JWT_SECRET)", ok: system.integrations.jwtSecretConfigured },
+    { label: "Resend Email Notifications (RESEND_API_KEY + EMAIL_FROM + ADMIN_NOTIFICATION_EMAIL)", ok: system.integrations.resendEmailConfigured },
     { label: "Google Gemini AI (GEMINI_API_KEY)", ok: system.integrations.geminiApiConfigured },
     { label: "Supabase Storage URL", ok: system.integrations.supabaseUrlConfigured },
     { label: "Supabase Service Role Key", ok: system.integrations.supabaseServiceRoleConfigured },

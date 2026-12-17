@@ -22,6 +22,7 @@ export default function Navbar() {
     pathname === '/' ||
     pathname === '/packages' ||
     pathname === '/destinations' ||
+    pathname?.startsWith('/destinations/') ||
     pathname === '/gallery' ||
     pathname === '/blog' ||
     pathname === '/about' ||

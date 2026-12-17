@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef } from "react";
+import Image from "next/image";
 import { X, Loader2, Plus, AlertCircle } from "lucide-react";
 
 interface MultiImageUploadProps {
@@ -107,10 +108,12 @@ export default function MultiImageUpload({
             key={idx}
             className="group relative rounded-2xl overflow-hidden aspect-4/3 bg-secondary-100 border border-secondary-200"
           >
-            <img
+            <Image
               src={url}
               alt={`Gallery ${idx + 1}`}
-              className="w-full h-full object-cover transition group-hover:scale-105"
+              fill
+              unoptimized
+              className="object-cover transition group-hover:scale-105"
             />
             <button
               type="button"

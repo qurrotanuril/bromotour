@@ -70,7 +70,7 @@ export default function BookingLookupPage() {
                 required
                 value={bookingCode}
                 onChange={(e) => setBookingCode(e.target.value.toUpperCase())}
-                placeholder="e.g. BRM-20261201-A1B2 or legacy BRM-..."
+                placeholder="e.g. BRM-20261201-A1B2 or legacy IJN-..."
                 className="grow px-4 py-3 bg-secondary-50 dark:bg-[#17191C] border border-secondary-200 dark:border-[#32363E] text-secondary-950 dark:text-white rounded-2xl text-sm font-mono font-bold uppercase tracking-wider focus:outline-none focus:ring-2 focus:ring-primary-500"
               />
               <button
@@ -85,7 +85,7 @@ export default function BookingLookupPage() {
           </form>
 
           <p className="mt-4 pt-4 border-t border-secondary-100 dark:border-[#32363E] text-xs text-secondary-500 dark:text-secondary-400">
-            Supports both new <span className="font-mono font-bold text-primary-600 dark:text-primary-400">BRM-*</span> codes and historical <span className="font-mono font-bold">BRM-*</span> booking references.
+            Supports both new <span className="font-mono font-bold text-primary-600 dark:text-primary-400">BRM-*</span> codes and historical <span className="font-mono font-bold">IJN-*</span> booking references.
           </p>
 
           {error && (

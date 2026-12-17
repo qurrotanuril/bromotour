@@ -1,7 +1,5 @@
 import { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
-import { defaultDestinations } from "./lib/destinationsStorage";
-import { defaultArticles } from "./lib/articlesStorage";
 
 export const dynamic = "force-dynamic";
 
@@ -46,7 +44,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   } catch {}
 
-  let destinationRoutes: any[] = [];
+  let destinationRoutes: MetadataRoute.Sitemap = [];
   try {
     const dbDestinations = await prisma.destination.findMany({
       select: { id: true, slug: true, createdAt: true },
@@ -60,16 +58,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }));
     }
   } catch {}
-  if (destinationRoutes.length === 0) {
-    destinationRoutes = defaultDestinations.map((dest) => ({
-      url: `${baseUrl}/destinations/${dest.id}`,
-      lastModified: now,
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
-    }));
-  }
 
-  let blogRoutes: any[] = [];
+  let blogRoutes: MetadataRoute.Sitemap = [];
   try {
     const dbArticles = await prisma.blogPost.findMany({
       select: { id: true, slug: true, updatedAt: true },
@@ -83,14 +73,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }));
     }
   } catch {}
-  if (blogRoutes.length === 0) {
-    blogRoutes = defaultArticles.map((article) => ({
-      url: `${baseUrl}/blog/${article.slug || article.id}`,
-      lastModified: now,
-      changeFrequency: "monthly" as const,
-      priority: 0.7,
-    }));
-  }
 
   return [...staticRoutes, ...packageRoutes, ...destinationRoutes, ...blogRoutes];
 }

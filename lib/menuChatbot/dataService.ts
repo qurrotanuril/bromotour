@@ -5,8 +5,6 @@
 
 import { prisma, safeJsonParse } from "@/lib/prisma";
 import { formatCurrency } from "@/lib/utils";
-import { defaultPackages } from "@/app/lib/packagesStorage";
-import { defaultDestinations } from "@/app/lib/destinationsStorage";
 import type { PackageSummary, DestinationSummary } from "./types";
 
 export interface CleanPackageData {
@@ -120,46 +118,10 @@ async function getAllActivePackages(): Promise<CleanPackageData[]> {
         },
       },
     });
-    if (dbPackages.length > 0) {
-      return dbPackages.map(mapPrismaPackage);
-    }
+    return dbPackages.map(mapPrismaPackage);
   } catch {
-    // Fallback below if DB is unavailable
+    return [];
   }
-
-  return defaultPackages.map((p) => ({
-    id: p.id,
-    title: p.title,
-    slug: p.slug || p.id,
-    category: p.category,
-    description: p.description || "",
-    shortDescription: p.description || "",
-    duration: p.duration,
-    durationDays: 1,
-    durationNights: 0,
-    price: p.price,
-    basePrice: parseInt(p.price.replace(/[^0-9]/g, ""), 10) || 850000,
-    groupDiscountPercent: 10,
-    minParticipants: 1,
-    maxParticipants: 12,
-    difficulty: p.difficulty || "Easy – Moderate",
-    altitude: p.altitude || "2,770m ASL",
-    meetingPoint: p.meetingPoint || "Surabaya / Malang / Probolinggo",
-    departureTime: p.departureTime || "00:30 AM",
-    pickupArea: p.pickupArea || "Surabaya & Malang",
-    safetyInfo: p.safetyInfo || null,
-    importantNotes: p.importantNotes || null,
-    badge: p.badge || null,
-    rating: p.rating || 5.0,
-    isActive: true,
-    coverImage: p.image,
-    highlights: p.highlights || [],
-    includedItems: p.included || [],
-    excludedItems: p.excluded || [],
-    itineraries: p.itinerary || [],
-    faqs: p.faqs || [],
-    schedules: [],
-  }));
 }
 
 export async function getActivePackageSummaries(): Promise<PackageSummary[]> {
@@ -195,30 +157,18 @@ async function getAllDestinations(): Promise<CleanDestinationData[]> {
     const dbDestinations = await prisma.destination.findMany({
       orderBy: { sortOrder: "asc" },
     });
-    if (dbDestinations.length > 0) {
-      return dbDestinations.map((d) => ({
-        id: d.id,
-        name: d.name,
-        slug: d.slug,
-        description: d.description,
-        image: d.image,
-        tag: d.tag,
-        isFeatured: d.isFeatured,
-      }));
-    }
+    return dbDestinations.map((d) => ({
+      id: d.id,
+      name: d.name,
+      slug: d.slug,
+      description: d.description,
+      image: d.image,
+      tag: d.tag,
+      isFeatured: d.isFeatured,
+    }));
   } catch {
-    // Fallback below
+    return [];
   }
-
-  return defaultDestinations.map((d) => ({
-    id: d.id,
-    name: d.name,
-    slug: d.slug || d.id,
-    description: d.description,
-    image: d.image,
-    tag: d.tag || "Mount Bromo",
-    isFeatured: true,
-  }));
 }
 
 export async function getDestinationSummaries(): Promise<DestinationSummary[]> {

@@ -3,6 +3,8 @@ import { prisma, safeJsonParse } from "@/lib/prisma";
 import { generateBookingCode } from "@/lib/utils";
 import { requireAdmin } from "@/lib/auth";
 import { calculateCustomTourEstimate } from "@/lib/customTour";
+import { getClientIp, isRateLimited } from "@/lib/rateLimit";
+import { notifyAdminNewBooking } from "@/lib/email";
 import { revalidatePath } from "next/cache";
 
 export async function GET(request: Request) {
@@ -50,6 +52,13 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
+    if (isRateLimited("bookings-post", getClientIp(request), 10, 5 * 60 * 1000)) {
+      return NextResponse.json(
+        { error: "Too many inquiry submissions. Please wait a few minutes or contact us directly via WhatsApp." },
+        { status: 429 }
+      );
+    }
+
     const body = await request.json();
     const {
       bookingType = "REGULAR",
@@ -220,7 +229,7 @@ export async function POST(request: Request) {
         },
       });
 
-      // Notify Admin
+      // Notify Admin in database & via Resend email (non-blocking if email not configured)
       await prisma.notification.create({
         data: {
           type: "booking",
@@ -229,6 +238,20 @@ export async function POST(request: Request) {
           link: "/admin/bookings",
           unread: true,
         },
+      });
+
+      await notifyAdminNewBooking({
+        bookingCode,
+        bookingType: "CUSTOM",
+        packageName: customTripTitle,
+        customerName: cleanName,
+        customerEmail: cleanEmail,
+        whatsappNumber: sanitizedWhatsApp,
+        departureDate: validDepartureDate,
+        numParticipants: pax,
+        estimatedAmount: breakdown.estimatedTotal,
+        pickupLocation: pickupLocation ? String(pickupLocation).trim() : null,
+        specialRequests: specialRequests ? String(specialRequests).trim() : null,
       });
 
       try {
@@ -313,7 +336,7 @@ export async function POST(request: Request) {
       },
     });
 
-    // Notify Administrator in database
+    // Notify Administrator in database & via Resend email (non-blocking if email not configured)
     await prisma.notification.create({
       data: {
         type: "booking",
@@ -322,6 +345,20 @@ export async function POST(request: Request) {
         link: "/admin/bookings",
         unread: true,
       },
+    });
+
+    await notifyAdminNewBooking({
+      bookingCode,
+      bookingType: "REGULAR",
+      packageName: booking.packageName,
+      customerName: cleanName,
+      customerEmail: cleanEmail,
+      whatsappNumber: sanitizedWhatsApp,
+      departureDate: validDepartureDate,
+      numParticipants: pax,
+      estimatedAmount: totalPrice,
+      pickupLocation: pickupLocation ? String(pickupLocation).trim() : null,
+      specialRequests: specialRequests ? String(specialRequests).trim() : null,
     });
 
     try {
