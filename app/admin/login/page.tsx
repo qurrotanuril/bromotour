@@ -13,8 +13,8 @@ import {
   ShieldCheck,
   AlertCircle,
   Loader2,
-  Mountain,
 } from "lucide-react";
+import BrandLogo from "@/app/component/ui/BrandLogo";
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -79,18 +79,8 @@ export default function AdminLoginPage() {
         <div className="absolute inset-0 bg-gradient-to-t from-[#17191C] via-[#17191C]/50 to-[#17191C]/70" />
 
         <div className="relative z-10">
-          <Link href="/" className="inline-flex items-center gap-3 group">
-            <div className="w-10 h-10 rounded-xl bg-primary-500 flex items-center justify-center text-white shadow-lg">
-              <Mountain className="w-5 h-5" />
-            </div>
-            <div>
-              <span className="font-heading text-xl font-extrabold tracking-tight text-white">
-                Mount Bromo <span className="text-primary-500">Trip</span>
-              </span>
-              <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-white/70">
-                Operations &amp; CMS Portal
-              </p>
-            </div>
+          <Link href="/" className="inline-flex items-center group" aria-label="Bromo Travel & Tour Home">
+            <BrandLogo variant="dark-bg" size="login" priority />
           </Link>
         </div>
 
@@ -112,13 +102,8 @@ export default function AdminLoginPage() {
       <div className="lg:col-span-6 flex flex-col justify-center items-center p-6 sm:p-12 bg-[#FCFAF6] dark:bg-[#17191C]">
         <div className="w-full max-w-md">
           <div className="lg:hidden flex items-center justify-between mb-8">
-            <Link href="/" className="inline-flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-primary-500 flex items-center justify-center text-white">
-                <Mountain className="w-5 h-5" />
-              </div>
-              <span className="font-heading text-lg font-extrabold text-secondary-950 dark:text-white">
-                Mount Bromo <span className="text-primary-500">Trip</span>
-              </span>
+            <Link href="/" className="inline-flex items-center" aria-label="Bromo Travel & Tour Home">
+              <BrandLogo variant="auto" size="navbar" priority />
             </Link>
             <Link
               href="/"

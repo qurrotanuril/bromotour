@@ -19,12 +19,12 @@ import {
   Star,
   Users,
   LogOut,
-  Mountain,
   PanelLeftClose,
   PanelLeftOpen,
   ShieldCheck,
   Settings2,
 } from "lucide-react";
+import BrandLogo from "@/app/component/ui/BrandLogo";
 import ThemeToggle from "@/app/component/ui/themeToggle";
 
 interface SidebarGroup {
@@ -180,13 +180,8 @@ export default function AdminClientLayout({ children }: { children: React.ReactN
             {collapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
           </button>
 
-          <Link href="/admin/dashboard" className="flex items-center gap-2.5 truncate">
-            <div className="w-8 h-8 rounded-lg bg-primary-500 flex items-center justify-center text-white shrink-0">
-              <Mountain className="w-4 h-4" />
-            </div>
-            <span className="font-heading text-base sm:text-lg font-extrabold tracking-tight text-secondary-950 dark:text-white truncate">
-              Mount Bromo <span className="text-primary-500">Trip</span>
-            </span>
+          <Link href="/admin/dashboard" className="flex items-center gap-3 min-w-0 shrink-0" aria-label="Bromo Travel & Tour Admin Dashboard">
+            <BrandLogo variant="auto" size="admin" priority />
             <span className={`hidden sm:inline-flex items-center gap-1 text-[10px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider shrink-0 border ${
               isSuperAdmin
                 ? "bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30"

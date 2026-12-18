@@ -3,9 +3,10 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState, useEffect, useRef } from 'react';
-import { Menu, X, Mountain, ArrowUpRight, ChevronDown } from 'lucide-react';
+import { Menu, X, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { MAIN_NAV_ITEMS, NavItem } from './navConfig';
+import BrandLogo from './BrandLogo';
 import ThemeToggle from './themeToggle';
 import { useBookingModal } from '@/lib/bookingModalStore';
 
@@ -94,26 +95,8 @@ export default function Navbar() {
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
         {/* Brand Logo */}
-        <Link href="/" className="flex items-center gap-2.5 shrink-0 group">
-          <div className="w-9 h-9 rounded-xl bg-primary-500 flex items-center justify-center text-white shadow-sm group-hover:bg-primary-600 transition-colors">
-            <Mountain className="w-5 h-5" />
-          </div>
-          <div className="flex flex-col leading-none">
-            <span
-              className={`font-heading text-base sm:text-lg font-extrabold tracking-tight transition-colors ${
-                isTransparent ? 'text-white' : 'text-secondary-950 dark:text-white'
-              }`}
-            >
-              Mount Bromo <span className="text-primary-500">Trip</span>
-            </span>
-            <span
-              className={`text-[10px] font-semibold uppercase tracking-[0.18em] transition-colors ${
-                isTransparent ? 'text-white/75' : 'text-secondary-500 dark:text-secondary-400'
-              }`}
-            >
-              East Java Expeditions
-            </span>
-          </div>
+        <Link href="/" className="flex items-center shrink-0 group" aria-label="Bromo Travel & Tour Home">
+          <BrandLogo variant={isTransparent ? 'dark-bg' : 'auto'} size="navbar" priority />
         </Link>
 
         {/* Desktop Navigation (5 Concise Items with Dropdowns) */}

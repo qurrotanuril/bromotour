@@ -1,6 +1,15 @@
 import { NextResponse } from "next/server";
 import { GoogleGenAI, Type } from "@google/genai";
 import { requireAdmin } from "@/lib/auth";
+import {
+  GEMINI_MODEL_CHAIN,
+  SYSTEM_BLOG_CATEGORIES,
+  normalizeSystemBlogCategory,
+  parseGeminiError,
+  validateBromoBlogScope,
+  type ExtractedGeminiError,
+  type SystemBlogCategory,
+} from "@/lib/ai/bromo-topic-guard";
 
 export const runtime = "nodejs";
 
@@ -49,7 +58,7 @@ export interface GenerateBlogRequest {
 export interface GeneratedBlogResponse {
   title: string;
   slug: string;
-  category: string;
+  category: SystemBlogCategory;
   excerpt: string;
   metaDescription: string;
   readTime: string;
@@ -57,105 +66,6 @@ export interface GeneratedBlogResponse {
   keywords: string[];
   tags: string[];
   faq: Array<{ question: string; answer: string }>;
-}
-
-interface ExtractedError {
-  code: number;
-  status: string;
-  message: string;
-  isRetryable: boolean;
-}
-
-function parseGeminiError(err: any): ExtractedError {
-  let code = 500;
-  let status = "INTERNAL";
-  let message = "";
-
-  if (typeof err === "string") {
-    message = err;
-  } else if (err) {
-    message = err.message || "";
-
-    // Check nested err.error from API response
-    if (err.error) {
-      if (typeof err.error.code === "number") code = err.error.code;
-      if (typeof err.error.status === "string") status = err.error.status;
-      if (typeof err.error.message === "string" && !message) message = err.error.message;
-    }
-
-    if (typeof err.status === "number") {
-      code = err.status;
-    } else if (typeof err.status === "string") {
-      status = err.status;
-    }
-
-    if (typeof err.code === "number") {
-      code = err.code;
-    }
-  }
-
-  // Check if message is a JSON string from SDK
-  if (message && message.trim().startsWith("{")) {
-    try {
-      const parsed = JSON.parse(message);
-      if (parsed.error) {
-        if (parsed.error.code) code = Number(parsed.error.code);
-        if (parsed.error.status) status = parsed.error.status;
-        if (parsed.error.message) message = parsed.error.message;
-      }
-    } catch {
-      // Keep original message if parsing fails
-    }
-  }
-
-  const combined = (message + " " + status).toUpperCase();
-
-  if (
-    code === 503 ||
-    status === "UNAVAILABLE" ||
-    combined.includes("503") ||
-    combined.includes("UNAVAILABLE") ||
-    combined.includes("HIGH DEMAND") ||
-    combined.includes("OVERLOADED")
-  ) {
-    code = 503;
-    status = "UNAVAILABLE";
-  } else if (
-    code === 429 ||
-    status === "RESOURCE_EXHAUSTED" ||
-    combined.includes("429") ||
-    combined.includes("RESOURCE_EXHAUSTED") ||
-    combined.includes("QUOTA") ||
-    combined.includes("RATE LIMIT")
-  ) {
-    code = 429;
-    status = "RESOURCE_EXHAUSTED";
-  } else if (
-    code === 401 ||
-    code === 403 ||
-    status === "PERMISSION_DENIED" ||
-    status === "UNAUTHENTICATED" ||
-    combined.includes("API_KEY_INVALID") ||
-    combined.includes("API KEY NOT VALID") ||
-    combined.includes("PERMISSION_DENIED") ||
-    combined.includes("UNAUTHENTICATED")
-  ) {
-    code = code === 403 ? 403 : 401;
-    status = "UNAUTHENTICATED";
-  } else if (
-    code === 400 ||
-    status === "INVALID_ARGUMENT" ||
-    combined.includes("INVALID_ARGUMENT") ||
-    combined.includes("SAFETY") ||
-    combined.includes("BLOCKED")
-  ) {
-    code = 400;
-    status = "INVALID_ARGUMENT";
-  }
-
-  const isRetryable = code === 503 || code === 429;
-
-  return { code, status, message, isRetryable };
 }
 
 export async function POST(request: Request) {
@@ -250,6 +160,40 @@ export async function POST(request: Request) {
       );
     }
 
+    // 4. Enforce strict Mount Bromo & surrounding area topic scope
+    const scopeCheck = await validateBromoBlogScope({
+      apiKey,
+      topic: trimmedTopic,
+      category,
+      focus,
+      primaryKeyword,
+      secondaryKeywords,
+      targetAudience,
+      purpose,
+      allowEmptyTopic: false,
+    });
+
+    if (scopeCheck.outcome === "rejected") {
+      return NextResponse.json(
+        {
+          success: false,
+          code: "OFF_TOPIC",
+          error: scopeCheck.reason,
+        },
+        { status: 422 }
+      );
+    }
+
+    if (scopeCheck.outcome === "error") {
+      return NextResponse.json(
+        {
+          success: false,
+          error: scopeCheck.error,
+        },
+        { status: scopeCheck.code }
+      );
+    }
+
     const audienceStr = Array.isArray(targetAudience)
       ? targetAudience.join(", ")
       : targetAudience;
@@ -261,8 +205,12 @@ export async function POST(request: Request) {
     else if (articleLength === "Long" || articleLength === "1200 words") targetWordCount = "1200 words";
     else if (articleLength === "Comprehensive" || articleLength === "1500 words") targetWordCount = "1500 words";
 
-    // 4. Construct System Instruction & Prompt
+    // 5. Construct System Instruction & Prompt
     const systemInstruction = `You are a senior travel content writer and editorial strategist for "Mount Bromo Trip" (mountbromotrip.com), a premier expedition and 4WD jeep tour operator for Mount Bromo and the Tengger Caldera in East Java, Indonesia.
+
+STRICT TOPIC BOUNDARY:
+- Every article MUST strictly stay focused on trips, tourism, nature, culture, preparation, and logistics located in and around Mount Bromo, Bromo Tengger Semeru National Park, and its East Java access routes/nearby paired spots (Penanjakan, King Kong Hill, Seruni Point, Sea of Sand, Whispering Sands, Savanna Teletubbies, Cemoro Lawang, Wonokitri, Probolinggo, Malang, Surabaya transit, Madakaripura Waterfall, Tumpak Sewu, Mount Semeru).
+- NEVER write content about unrelated non-travel topics or unrelated destinations outside the Mount Bromo region.
 
 Your writing standards:
 1. Tone & Persona: Natural, engaging, inspiring, and informative. The content must feel human-crafted by seasoned local Tenggerese expedition guides and travel writers, NEVER robotic or generic AI text.
@@ -319,16 +267,16 @@ ${purpose ? `5. Editorial Intent: Structure the flow to serve as a high-value "$
    }
 `;
 
-    const userPrompt = `Generate a complete, engaging blog post about the following:
+    const userPrompt = `Generate a complete, engaging blog post about the following Mount Bromo trip topic. Automatically determine the best system category, focal angle, target audience, SEO keywords, tags, slug, excerpt, meta description, and FAQs if not explicitly supplied:
 Topic: "${trimmedTopic}"
-${category ? `Category: "${category}"` : ""}
-${focus ? `Focal Angle: "${focus}"` : ""}
-${audienceStr ? `Target Audience: "${audienceStr}"` : ""}
-${purpose ? `Article Purpose: "${purpose}"` : ""}
+${category ? `Preferred System Category: "${category}"` : `System Category Choices (pick strictly ONE): ${SYSTEM_BLOG_CATEGORIES.join(", ")}`}
+${focus ? `Focal Angle: "${focus}"` : "Focal Angle: Determine the most practical, engaging Mount Bromo perspective"}
+${audienceStr ? `Target Audience: "${audienceStr}"` : "Target Audience: Determine the ideal Mount Bromo traveler profile(s)"}
+${purpose ? `Article Purpose: "${purpose}"` : "Article Purpose: Comprehensive Mount Bromo Travel Guide"}
 Writing Style: ${writingStyle}
 Target Length: Approximately ${targetWordCount}
-${primaryKeyword ? `Primary Keyword: "${primaryKeyword}"` : ""}
-${secondaryKeywords && secondaryKeywords.length > 0 ? `Secondary Keywords: ${secondaryKeywords.join(", ")}` : ""}
+${primaryKeyword ? `Primary Keyword: "${primaryKeyword}"` : "Primary Keyword: Generate the best natural SEO keyword"}
+${secondaryKeywords && secondaryKeywords.length > 0 ? `Secondary Keywords: ${secondaryKeywords.join(", ")}` : "Secondary Keywords: Generate relevant LSI keywords"}
 
 Preferences:
 - Title: ${seoOptions.generateTitle !== false ? "Yes" : "Standard"}
@@ -359,7 +307,8 @@ Remember: "content" must be clean, structured PURE MARKDOWN without HTML and wit
         },
         category: {
           type: Type.STRING,
-          description: "Category matching or reflecting the topic/category specified",
+          enum: [...SYSTEM_BLOG_CATEGORIES],
+          description: `Must be strictly one of the system categories: ${SYSTEM_BLOG_CATEGORIES.join(", ")}`,
         },
         excerpt: {
           type: Type.STRING,
@@ -405,19 +354,10 @@ Remember: "content" must be clean, structured PURE MARKDOWN without HTML and wit
     };
 
     // Priority fallback model chain verified via models.list() and direct generateContent tests
-    const modelsToTry = [
-      "gemini-flash-lite-latest",
-      "gemini-flash-latest",
-      "gemini-3.5-flash-lite",
-      "gemini-3.1-flash-lite",
-      "gemini-3.8-flash",
-      "gemini-3.5-flash",
-      "gemini-3.7-flash",
-      "gemini-pro-latest",
-    ];
+    const modelsToTry = GEMINI_MODEL_CHAIN;
 
     let rawText = "";
-    const errorsHistory: ExtractedError[] = [];
+    const errorsHistory: ExtractedGeminiError[] = [];
 
     for (let i = 0; i < modelsToTry.length; i++) {
       const modelName = modelsToTry[i];
@@ -552,13 +492,10 @@ Remember: "content" must be clean, structured PURE MARKDOWN without HTML and wit
       );
     }
 
-    // 7. Sanitize and validate fields
-    const validCategories = ["Guides", "Tips & Tricks", "Volcano & Nature", "Local Culture", "Culinary", "Destinations", "Photography"];
-    const resolvedCategory = (category && category.trim())
-      ? category.trim()
-      : validCategories.includes(parsedData.category)
-      ? parsedData.category
-      : "Guides";
+    // 7. Sanitize and validate fields (always enforce valid system category)
+    const resolvedCategory = normalizeSystemBlogCategory(
+      category && category.trim() ? category.trim() : parsedData.category
+    );
 
     const cleanSlug = (parsedData.slug || parsedData.title || trimmedTopic)
       .toLowerCase()

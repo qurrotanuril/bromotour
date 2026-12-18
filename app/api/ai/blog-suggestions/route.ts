@@ -1,6 +1,13 @@
 import { NextResponse } from "next/server";
 import { GoogleGenAI, Type } from "@google/genai";
 import { requireAdmin } from "@/lib/auth";
+import {
+  GEMINI_MODEL_CHAIN,
+  SYSTEM_BLOG_CATEGORIES,
+  normalizeSystemBlogCategory,
+  validateBromoBlogScope,
+  type SystemBlogCategory,
+} from "@/lib/ai/bromo-topic-guard";
 
 export const runtime = "nodejs";
 
@@ -12,6 +19,15 @@ export type SuggestionType =
   | "purposes"
   | "primaryKeywords"
   | "secondaryKeywords";
+
+export interface TopicSuggestionOption {
+  title: string;
+  description: string;
+  category: SystemBlogCategory;
+  focus: string;
+  targetAudience: string;
+  primaryKeyword: string;
+}
 
 export interface BlogSuggestionRequest {
   type: SuggestionType;
@@ -27,25 +43,8 @@ export interface BlogSuggestionRequest {
   };
 }
 
-const FALLBACK_MODELS = [
-  "gemini-flash-lite-latest",
-  "gemini-flash-latest",
-  "gemini-3.5-flash-lite",
-  "gemini-3.1-flash-lite",
-  "gemini-3.8-flash",
-  "gemini-3.5-flash",
-  "gemini-3.7-flash",
-  "gemini-pro-latest",
-];
-
-const SYSTEM_CATEGORIES = [
-  "Guides",
-  "Tips & Tricks",
-  "Volcano & Nature",
-  "Local Culture",
-  "Destinations",
-  "Photography",
-];
+const FALLBACK_MODELS = GEMINI_MODEL_CHAIN;
+const SYSTEM_CATEGORIES = SYSTEM_BLOG_CATEGORIES;
 
 export async function POST(request: Request) {
   try {
@@ -88,6 +87,39 @@ export async function POST(request: Request) {
       primaryKeyword = "",
     } = context;
 
+    // Enforce strict Mount Bromo & surrounding area topic scope on user-provided fields
+    const scopeCheck = await validateBromoBlogScope({
+      apiKey,
+      topic,
+      category,
+      focus,
+      primaryKeyword,
+      targetAudience,
+      purpose,
+      allowEmptyTopic: true,
+    });
+
+    if (scopeCheck.outcome === "rejected") {
+      return NextResponse.json(
+        {
+          success: false,
+          code: "OFF_TOPIC",
+          error: scopeCheck.reason,
+        },
+        { status: 422 }
+      );
+    }
+
+    if (scopeCheck.outcome === "error") {
+      return NextResponse.json(
+        {
+          success: false,
+          error: scopeCheck.error,
+        },
+        { status: scopeCheck.code }
+      );
+    }
+
     const audienceStr = Array.isArray(targetAudience)
       ? targetAudience.join(", ")
       : targetAudience;
@@ -95,17 +127,24 @@ export async function POST(request: Request) {
     let instruction = "";
     let userPrompt = "";
 
+    const scopeSuffix =
+      "\nSTRICT RULE: All suggestions MUST strictly focus on travel and trips located in and around Mount Bromo, Tengger Caldera, and its East Java access routes/nearby attractions (Penanjakan, King Kong Hill, Seruni Point, Sea of Sand, Cemoro Lawang, Malang/Surabaya Bromo transit, Madakaripura, Tumpak Sewu). Do NOT suggest unrelated destinations or non-travel subjects.";
+
     switch (type) {
       case "topics":
         instruction = `You are an expert travel editor and editorial strategist for Mount Bromo Trip (mountbromotrip.com) in East Java, Indonesia.
-Mount Bromo is famous for its golden sunrise from Mount Penanjakan, 4WD Land Cruiser jeep expeditions across the Sea of Sand, Savanna Teletubbies, Whispering Sands, Tenggerese culture, and Madakaripura Waterfall.
-Your goal is to suggest 5 to 6 compelling, engaging article topics / titles in English.
-- If the user provides a topic or keyword, suggest creative, engaging variations and angles around that theme.
-- If the user provides no topic or a general phrase, suggest top Mount Bromo expedition topics (sunrise viewpoint guides, 4WD jeep itineraries, Surabaya/Malang transit, highland packing lists, best season, etc.).
-- Titles should be clear, enticing, and professional. Avoid clickbait.`;
+Mount Bromo is famous for its golden sunrise from Mount Penanjakan, King Kong Hill, Seruni Point, 4WD Land Cruiser jeep expeditions across the Sea of Sand, Savanna Teletubbies, Whispering Sands, Tenggerese culture, and nearby Madakaripura Waterfall & Tumpak Sewu.
+Your goal is to propose 5 to 6 curated Mount Bromo article topic options in English so the admin simply chooses one without manual configuration.
+For each topic option, provide:
+- "title": A clear, compelling article topic title focused strictly on trips around Mount Bromo.
+- "description": A helpful 1-2 sentence explanation describing what the article will cover and why it helps travelers.
+- "category": Pick strictly ONE exact system category from: ${SYSTEM_CATEGORIES.join(", ")}.
+- "focus": A concise focal angle sentence the article will take.
+- "targetAudience": The most suitable target traveler segment(s), e.g. "First-Time Visitors, International Travelers".
+- "primaryKeyword": One natural main SEO search phrase for this topic.`;
         userPrompt = topic.trim()
-          ? `User seed topic/keyword: "${topic.trim()}". Suggest 5 to 6 specific, captivating article topic titles in English expanding or refining this topic.`
-          : `Suggest 5 to 6 popular, highly engaging article topic titles in English for an expedition tour blog about Mount Bromo & the Tengger Caldera.`;
+          ? `User topic request: "${topic.trim()}". Propose 5 to 6 tailored Mount Bromo trip article topics with explanations and auto-assigned system categories/metadata.`
+          : `Propose 5 to 6 popular, high-value Mount Bromo & East Java trip article topics with explanations and auto-assigned system categories/metadata.`;
         break;
 
       case "categories":
@@ -180,17 +219,52 @@ Suggest 6 to 8 supporting phrases and tags.`;
 
     const ai = new GoogleGenAI({ apiKey });
 
-    const responseSchema = {
-      type: Type.OBJECT,
-      properties: {
-        suggestions: {
-          type: Type.ARRAY,
-          items: { type: Type.STRING },
-          description: "List of recommended suggestions for the requested type",
-        },
-      },
-      required: ["suggestions"],
-    };
+    const responseSchema =
+      type === "topics"
+        ? {
+            type: Type.OBJECT,
+            properties: {
+              topicOptions: {
+                type: Type.ARRAY,
+                items: {
+                  type: Type.OBJECT,
+                  properties: {
+                    title: { type: Type.STRING },
+                    description: { type: Type.STRING },
+                    category: {
+                      type: Type.STRING,
+                      enum: [...SYSTEM_CATEGORIES],
+                    },
+                    focus: { type: Type.STRING },
+                    targetAudience: { type: Type.STRING },
+                    primaryKeyword: { type: Type.STRING },
+                  },
+                  required: [
+                    "title",
+                    "description",
+                    "category",
+                    "focus",
+                    "targetAudience",
+                    "primaryKeyword",
+                  ],
+                },
+                description:
+                  "List of 5-6 curated Mount Bromo topic options with explanations and system metadata",
+              },
+            },
+            required: ["topicOptions"],
+          }
+        : {
+            type: Type.OBJECT,
+            properties: {
+              suggestions: {
+                type: Type.ARRAY,
+                items: { type: Type.STRING },
+                description: "List of recommended suggestions for the requested type",
+              },
+            },
+            required: ["suggestions"],
+          };
 
     let rawText = "";
 
@@ -200,7 +274,7 @@ Suggest 6 to 8 supporting phrases and tags.`;
           model: modelName,
           contents: userPrompt,
           config: {
-            systemInstruction: instruction,
+            systemInstruction: `${instruction}${scopeSuffix}`,
             responseMimeType: "application/json",
             responseSchema,
           },
@@ -228,6 +302,40 @@ Suggest 6 to 8 supporting phrases and tags.`;
     try {
       const cleanJson = rawText.replace(/^```json\s*/i, "").replace(/```\s*$/i, "").trim();
       const parsed = JSON.parse(cleanJson);
+
+      if (type === "topics") {
+        const rawOptions = Array.isArray(parsed.topicOptions) ? parsed.topicOptions : [];
+        const topicOptions: TopicSuggestionOption[] = rawOptions
+          .filter((o: any) => o && typeof o.title === "string" && o.title.trim().length > 0)
+          .map((o: any) => ({
+            title: o.title.trim(),
+            description:
+              typeof o.description === "string" && o.description.trim()
+                ? o.description.trim()
+                : "Comprehensive travel guide focused on Mount Bromo expeditions.",
+            category: normalizeSystemBlogCategory(o.category),
+            focus:
+              typeof o.focus === "string" && o.focus.trim()
+                ? o.focus.trim()
+                : `Practical Mount Bromo insights on ${o.title.trim()}`,
+            targetAudience:
+              typeof o.targetAudience === "string" && o.targetAudience.trim()
+                ? o.targetAudience.trim()
+                : "International Travelers, First-Time Visitors",
+            primaryKeyword:
+              typeof o.primaryKeyword === "string" && o.primaryKeyword.trim()
+                ? o.primaryKeyword.trim()
+                : o.title.trim(),
+          }));
+
+        return NextResponse.json({
+          success: true,
+          type,
+          suggestions: topicOptions.map((o) => o.title),
+          topicOptions,
+        });
+      }
+
       const suggestions = Array.isArray(parsed.suggestions)
         ? parsed.suggestions.filter((s: any) => typeof s === "string" && s.trim().length > 0)
         : [];

@@ -4,13 +4,21 @@ import Link from 'next/link';
 import { Mail, Phone, MapPin, Instagram, Facebook, Youtube } from 'lucide-react';
 import { FaWhatsapp } from 'react-icons/fa';
 import { COMPANY_INFO, OFFICIAL_SOCIAL_LINKS } from '@/lib/constants';
+import BrandLogo from './BrandLogo';
 
 export default function Footer() {
   return (
     <footer className="bg-[#17191C] text-[#FCFAF6] border-t border-[#2C2F35]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-10">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12 pb-10">
+        {/* Brand Identity */}
+        <div className="pb-8 border-b border-[#2C2F35]">
+          <Link href="/" className="inline-flex items-center" aria-label="Bromo Travel & Tour Home">
+            <BrandLogo variant="dark-bg" size="footer" />
+          </Link>
+        </div>
+
         {/* Links Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 py-12">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 py-10">
           <div>
             <h3 className="text-xs font-bold uppercase tracking-[0.18em] text-primary-500 mb-4">
               Explore

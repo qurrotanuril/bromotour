@@ -46,6 +46,14 @@ export const metadata: Metadata = {
   authors: [{ name: "Mount Bromo Trip" }],
   creator: "Mount Bromo Trip",
   publisher: "Mount Bromo Trip",
+  icons: {
+    icon: [
+      { url: "/images/brand/bromo-favicon.png", type: "image/png", sizes: "512x512" },
+    ],
+    apple: [
+      { url: "/images/brand/bromo-favicon.png", type: "image/png", sizes: "512x512" },
+    ],
+  },
   robots: {
     index: true,
     follow: true,
